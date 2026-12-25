@@ -1,65 +1,52 @@
 import XCTest
 
-/// Temporary: which set-up lets a swipe from the middle go back?
+/// Temporary: how often each kind of swipe from the middle of an entry goes back.
 final class ProbeTests: XCTestCase {
-    private enum Start { case middle, edge, swipeRight, slow, blank }
-
-    @MainActor
-    private func probe(_ name: String, _ arguments: [String], _ start: Start = .middle) {
-        let app = XCUIApplication()
-        app.launchArguments = arguments
-        app.launch()
-        let isBare = arguments.first?.hasPrefix("-probe-") ?? false
-        let open = isBare
-            ? app.staticTexts["open"].firstMatch
-            : app.descendants(matching: .any).matching(identifier: "topic:pazar sabahı kahvaltısı").firstMatch
-        let target = isBare
-            ? app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'probe metni'")).firstMatch
-            : app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'bunu ilk'")).firstMatch
-        if !isBare {
-            let window = app.windows.firstMatch
-            XCTAssertTrue(app.descendants(matching: .any)
-                .matching(identifier: "topic:formula 1").firstMatch.waitForExistence(timeout: 30))
-            window.swipeUp()
-        }
-        guard open.waitForExistence(timeout: 20) else { return print("back swipe PROBE \(name): no row") }
-        open.tap()
-        guard target.waitForExistence(timeout: 10) else { return print("back swipe PROBE \(name): no page") }
-        Thread.sleep(forTimeInterval: 1)
-        let window = app.windows.firstMatch
-        let from: XCUICoordinate = switch start {
-        case .edge: window.coordinate(withNormalizedOffset: CGVector(dx: 0, dy: 0.5)).withOffset(CGVector(dx: 2, dy: 0))
-        case .blank: window.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.02))
-        default: window.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.4))
-        }
-        switch start {
-        case .swipeRight:
-            target.swipeRight()
-        case .slow:
-            from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: 300, dy: 0)),
-                       withVelocity: .slow, thenHoldForDuration: 0.1)
-        default:
-            from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: 230, dy: 0)),
-                       withVelocity: .fast, thenHoldForDuration: 0)
-        }
-        print("back swipe PROBE \(name): went back = \(target.waitForNonExistence(timeout: 5))")
-    }
-
     @MainActor
     func testProbe() {
-        probe("plain stack", ["-probe-plain"])
-        probe("plain stack, selectable", ["-probe-plain-select"])
-        probe("bare split", ["-probe-split"])
-        probe("bare split, selectable", ["-probe-split-select"])
-        probe("bare split with stack", ["-probe-splitstack"])
-        probe("bare split, edge", ["-probe-split"], .edge)
-        probe("app", ["-sample"])
-        probe("app, swipeRight", ["-sample"], .swipeRight)
-        probe("app, slow", ["-sample"], .slow)
-        probe("app, edge", ["-sample"], .edge)
-        probe("app, blank top", ["-sample"], .blank)
-        probe("app, no selection", ["-sample", "-noselect"])
-        probe("app, no detail stack", ["-sample", "-nostack"])
-        probe("app, neither", ["-sample", "-nostack", "-noselect"])
+        for select in [true, false] {
+            let app = XCUIApplication()
+            app.launchArguments = select ? ["-sample"] : ["-sample", "-noselect"]
+            app.launch()
+            XCTAssertTrue(app.descendants(matching: .any)
+                .matching(identifier: "topic:formula 1").firstMatch.waitForExistence(timeout: 30))
+            app.windows.firstMatch.swipeUp()
+            for kind in ["swipeRight", "slow", "default", "fast", "default 130pt", "800pt/s"] {
+                var went = 0
+                var tried = 0
+                for _ in 1...6 {
+                    let open = app.descendants(matching: .any)
+                        .matching(identifier: "topic:pazar sabahı kahvaltısı").firstMatch
+                    guard open.waitForExistence(timeout: 10) else { break }
+                    open.tap()
+                    let entry = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'bunu ilk'")).firstMatch
+                    guard entry.waitForExistence(timeout: 10) else { break }
+                    Thread.sleep(forTimeInterval: 1)
+                    tried += 1
+                    if kind == "swipeRight" {
+                        entry.swipeRight()
+                    } else {
+                        let velocity: XCUIGestureVelocity = switch kind {
+                        case "slow": .slow
+                        case "fast": .fast
+                        case "800pt/s": 800
+                        default: .default
+                        }
+                        let from = entry.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+                        from.press(forDuration: 0.05,
+                                   thenDragTo: from.withOffset(CGVector(dx: kind.hasSuffix("130pt") ? 130 : 230, dy: 0)),
+                                   withVelocity: velocity, thenHoldForDuration: 0)
+                    }
+                    if entry.waitForNonExistence(timeout: 4) {
+                        went += 1
+                    } else {
+                        app.buttons["BackButton"].firstMatch.tap()
+                        _ = entry.waitForNonExistence(timeout: 4)
+                    }
+                }
+                print("back swipe PROBE selectable=\(select) \(kind): \(went)/\(tried)")
+            }
+            app.terminate()
+        }
     }
 }
