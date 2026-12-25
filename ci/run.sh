@@ -29,7 +29,12 @@ tests() {
   shift 2
   rm -rf "${out:?}/${log:?}.xcresult"
   xcode "$log" "$show" test-without-building -destination "id=$HINGE_DEVICE" -derivedDataPath "$derived" \
-    -parallel-testing-enabled NO -collect-test-diagnostics never -resultBundlePath "$out/$log.xcresult" "$@"
+    -parallel-testing-enabled NO -collect-test-diagnostics never -resultBundlePath "$out/$log.xcresult" "$@" || return
+  # xcodebuild also succeeds when a test name matches nothing.
+  if ! grep -qE "Test Case '.*' passed|✔ Test ([^ ]+\(|\")" "$out/$log.log"; then
+    echo "error: no test ran. Is the name right?"
+    return 1
+  fi
 }
 
 build() {

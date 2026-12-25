@@ -1,12 +1,14 @@
 #!/bin/bash
 # Try the working tree on a Mac that is already running, without committing to your branch.
 #
-#   ci/mac.sh build unit                     compile, then run the unit tests
-#   ci/mac.sh build ui=BackSwipeTests        compile, then run one UI test class
-#   ci/mac.sh build shots                    compile, then take the pictures
+#   ci/mac.sh unit                     run the unit tests
+#   ci/mac.sh ui=BackSwipeTests        run one UI test class (or Class/test)
+#   ci/mac.sh unit ui shots            unit tests, all UI tests, pictures in every pose
+#   ci/mac.sh build                    only compile
 #   ci/mac.sh start | stop | status
 #
-# Steps are those of ci/run.sh and stop at the first failure. Results land in .mac/<commit>/.
+# It always compiles first. Steps are those of ci/run.sh and stop at the first failure.
+# Results land in .mac/<commit>/. Exit code 3 means that nothing was tested.
 # One try at a time: a new one replaces the one that is running.
 # The repository is public, so whatever is tried is public too.
 set -euo pipefail
@@ -36,35 +38,57 @@ snapshot() { # the working tree as a commit, leaving the branch and the index al
   git commit-tree "$(git write-tree)" -p HEAD -m "try: $*"
 }
 
+answered() { # sha: fetch the newest result and see whether it is ours
+  git fetch -q --depth 1 origin "+refs/heads/mac-results:refs/mac/results" 2>/dev/null \
+    && [[ $(git show refs/mac/results:sha) == "$1" ]]
+}
+
 try() {
-  local sha limit=$((SECONDS + 45 * 60)) seen="" now code dir
+  local sha dir refs newest result code alive began=$SECONDS seen="" replaced=""
   [[ -n $(running) ]] || start
   sha=$(snapshot "$@")
   dir=.mac/${sha:0:7}
-  git push -qf origin "$sha:refs/heads/try"
+  git push -qf origin "$sha:refs/heads/try" 2>/dev/null
   echo "Sent ${sha:0:7}: $*"
-  while ((SECONDS < limit)); do
-    now=$(git ls-remote origin refs/heads/mac-results | cut -f1) || now=$seen
-    if [[ -n $now && $now != "$seen" ]]; then
-      seen=$now
-      git fetch -q --depth 1 origin "+refs/heads/mac-results:refs/mac/results"
-      if [[ $(git show refs/mac/results:sha) == "$sha" ]]; then
+  while ((SECONDS - began < 45 * 60)); do
+    sleep 3
+    # A failed look is no news, not a failed test.
+    refs=$(git ls-remote origin refs/heads/try refs/heads/mac-results 2>/dev/null) || continue
+    newest=$(awk '$2 == "refs/heads/try" { print $1 }' <<< "$refs")
+    result=$(awk '$2 == "refs/heads/mac-results" { print $1 }' <<< "$refs")
+    if [[ -n $result && $result != "$seen" ]]; then
+      if answered "$sha"; then
         mkdir -p "$dir"
         git archive refs/mac/results | tar -x -C "$dir"
         cat "$dir/summary.txt"
         code=$(cat "$dir/exit")
-        echo "Exit $code. Log and pictures: $dir"
+        echo "Exit $code after $((SECONDS - began)) s. Log and pictures: $dir"
         return "$code"
       fi
+      [[ $(git rev-parse -q --verify refs/mac/results) != "$result" ]] || seen=$result
     fi
-    sleep 4
+    if [[ $newest != "$sha" ]]; then
+      # The result of a try that was stopped still comes, so wait a little for it.
+      replaced=${replaced:-$SECONDS}
+      if ((SECONDS - replaced > 60)); then
+        echo "Replaced by a newer try before it finished. Nothing was tested."
+        return 3
+      fi
+    fi
+    if ((SECONDS - began > 60 && (SECONDS - began) % 60 < 5)); then
+      alive=$(running) || alive=unknown
+      if [[ -z $alive ]] && ! answered "$sha"; then
+        echo "The Mac stopped before it answered. Send the try again to start a new one."
+        return 3
+      fi
+    fi
   done
   echo "No answer after 45 minutes. See: ci/mac.sh status"
-  return 1
+  return 3
 }
 
 case "${1:-}" in
-  "") sed -n '2,12p' "$0"; exit 2 ;;
+  "") sed -n '2,14p' "$0"; exit 2 ;;
   start) start ;;
   stop) id=$(running); [[ -z $id ]] || gh run cancel --repo "$repo" "$id" ;;
   status) gh run list --repo "$repo" --branch warm-mac --limit 3 ;;

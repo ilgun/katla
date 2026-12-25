@@ -20,7 +20,9 @@ jobs:
         with:
           persist-credentials: false
       - run: brew install --quiet xcodegen
+      # Only saves time later, so a branch that does not compile must not stop the Mac from starting.
       - name: Compile once
+        continue-on-error: true
         run: ci/serve.sh warm
         env:
           GITHUB_TOKEN: ${{ github.token }}

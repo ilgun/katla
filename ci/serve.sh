@@ -7,10 +7,12 @@ repo="https://github.com/$GITHUB_REPOSITORY"
 work="${RUNNER_TEMP:?}/try"
 export OUT="${RUNNER_TEMP:?}/out" DERIVED="${RUNNER_TEMP:?}/derived"
 idle_limit=$((60 * 60))      # stop after an hour without work
-life_limit=$((335 * 60))     # GitHub ends a job after six hours
+life_limit=$((315 * 60))     # leaves room for the setup and one last try in the job's 355 minutes
 default_limit=$((15 * 60))   # for one try
 
-# The token is only for these git calls. The code being tried never sees it.
+# The token is only for these git calls and is not passed on. That is tidiness, not a wall: code
+# running here as the same user could still find it. Only people who can push to the repository can
+# send code to this Mac, and it must stay that way.
 token=$GITHUB_TOKEN
 unset GITHUB_TOKEN
 remote() {
@@ -22,7 +24,7 @@ remote() {
 wanted() { remote ls-remote "$repo" refs/heads/try 2>/dev/null | cut -f1; }
 
 publish() { # sha, exit code
-  local dir
+  local dir i
   dir=$(mktemp -d "${RUNNER_TEMP:?}/results.XXXXXX")
   # The result bundles are big, and what matters in them is already in the logs and pictures.
   rsync -a --exclude '*.xcresult' "$OUT/" "$dir/"
@@ -31,11 +33,12 @@ publish() { # sha, exit code
   git -C "$dir" init -q -b mac-results
   git -C "$dir" add -A
   git -C "$dir" -c user.name=warm-mac -c user.email=warm-mac@users.noreply.github.com commit -qm "Result of $1"
-  for _ in 1 2 3; do
+  for ((i = 0; i < 30; i++)); do
     remote -C "$dir" push -qf "$repo" mac-results && return
-    sleep 5
+    sleep 10
   done
   echo "Could not publish the result of $1"
+  return 1
 }
 
 prepare() { # sha
@@ -45,10 +48,12 @@ prepare() { # sha
     && (cd "$work" && xcodegen generate --use-cache --quiet)
 }
 
-run() { # sha: runs the steps in the commit's subject, such as "try: build unit ui=BackSwipeTests"
+run() { # sha: runs the steps in the commit's subject, such as "try: unit ui=BackSwipeTests"
   local steps step began result
   prepare "$1" || return
   read -ra steps <<< "$(git -C "$work" log -1 --format=%s | sed 's/^try: //')"
+  # Always compile, or the tests would run on the code of the try before.
+  [[ ${steps[0]} == build || ${steps[*]} == release ]] || steps=(build "${steps[@]}")
   for step in "${steps[@]}"; do
     began=$SECONDS
     result=0
@@ -110,8 +115,7 @@ while ((SECONDS < life_limit && SECONDS - idle_since < idle_limit)); do
   [[ -z $verdict ]] || { result=124; echo "== $verdict" >> "$OUT/summary.txt"; }
   echo "== total $((SECONDS - began)) s on the Mac" >> "$OUT/summary.txt"
   cat "$OUT/summary.txt"
-  publish "$sha" "$result"
-  done_sha=$sha
+  publish "$sha" "$result" && done_sha=$sha
   idle_since=$SECONDS
 done
 echo "Stopping: no work for a while, or the six hours are nearly over"
