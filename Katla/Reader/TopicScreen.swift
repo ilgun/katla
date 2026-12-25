@@ -7,7 +7,10 @@ struct TopicScreen: View {
 
     @Environment(Library.self) private var library
     @Environment(ReaderState.self) private var reader
+    @Environment(\.isOpenLayout) private var isOpen
     @State private var isChoosingPage = false
+
+    private var sidePadding: CGFloat { isOpen ? 28 : 20 }
 
     private var state: TopicState { reader.screen(for: path) }
 
@@ -71,7 +74,7 @@ struct TopicScreen: View {
             .id(page.number)
         } else if let failure = state.failure {
             VStack(spacing: 0) {
-                heading.padding(.horizontal, 20)
+                heading.padding(.horizontal, sidePadding)
                 FailureView(title: "Başlık açılamadı", message: failure) { state.retry() }
             }
         } else {
@@ -87,14 +90,14 @@ struct TopicScreen: View {
         return ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) { views }
                 .frame(maxWidth: 514)
-                .padding(.horizontal, 20)
+                .padding(.horizontal, sidePadding)
                 .frame(maxWidth: .infinity)
         }
     }
 
     private var heading: some View {
         Text(title)
-            .font(Typeface.topicTitle)
+            .font(isOpen ? Typeface.topicTitleOpen : Typeface.topicTitle)
             .foregroundStyle(Palette.textPrimary)
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityAddTraits(.isHeader)

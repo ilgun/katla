@@ -46,9 +46,32 @@ unit() {
   tests unit "✔|✘|Test run" -skip-testing:KatlaUITests
 }
 
+load() { sysctl -n vm.loadavg | awk '{ print $2 }'; }
+
+busy() { awk -v load="$(load)" 'BEGIN { exit !(load > 20) }'; }
+
+# A simulator that has just started spends minutes on wallpapers and indexing. On the 3-core Mac
+# that left the app paged out, and UI queries timed out. So wait for it, and if that is not enough,
+# stop this simulator's wallpaper processes. The tests run either way.
+settle() {
+  local began=$SECONDS label
+  echo "Load before the UI tests: $(load) on $(sysctl -n hw.ncpu) cores"
+  while ((SECONDS - began < 90)) && busy; do sleep 10; done
+  echo "Load after waiting $((SECONDS - began)) s: $(load)"
+  busy || return 0
+  while read -r label; do
+    echo "Stopping $label in the simulator"
+    xcrun simctl spawn "$HINGE_DEVICE" launchctl stop "$label" || true
+  done < <(xcrun simctl spawn "$HINGE_DEVICE" launchctl list | awk 'tolower($3) ~ /poster|backgroundshortcutrunner/ { print $3 }')
+  began=$SECONDS
+  while ((SECONDS - began < 60)) && busy; do sleep 10; done
+  if busy; then echo "The load did not settle: $(load)"; else echo "Load now: $(load)"; fi
+}
+
 ui() {
   local result=0 angle
   hinge close --wait
+  settle
   tests ui "back swipe|Test Case|Executed" "-only-testing:KatlaUITests${1:+/$1}" || result=$?
   # The pictures the tests took, such as the list after going back.
   xcrun xcresulttool export attachments --path "$out/ui.xcresult" --output-path "$out/tests" || true

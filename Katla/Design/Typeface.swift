@@ -22,6 +22,7 @@ enum Typeface {
     }
 
     static let topicTitle = font(24, .title2).weight(.semibold)
+    static let topicTitleOpen = font(25, .title2).weight(.semibold)
     static let entry = font(18, .body)
     static let topicRow = font(17, .body)
     static let count = font(15, .subheadline).monospacedDigit()

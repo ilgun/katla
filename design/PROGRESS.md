@@ -41,12 +41,30 @@ full check on the pull request is the run that counts.
 - **A short drag does not always go back.** 230 pt is half the screen: it missed 2 times in 13,
   while 270 pt and a faster 230 pt went back 13 of 13. The test drags 270 pt. These are system
   behaviours, so try them by hand: rest a finger before swiping, and swipe short and slowly.
-- One run failed in round 20 although the list was back: a single accessibility query took 9 s.
-  The waits in the test are 30 s now.
+
+### Runs that stalled
+
+Three full runs failed on a query after a back swipe: try 93f3e27 (round 20, 10 s wait) and check
+run 51819057701, attempt 2 (round 8) and attempt 5 (round 15, where the app then did not answer
+for about four minutes). In the two I could look at afterwards, the list was on screen with the
+row marked and in place. Longer waits (30 s) did not solve it.
+
+- **Measured, in try 0ea2942 only** (fresh boot, 3 cores, 7 GB): host load 250 to 490, app CPU 0
+  to 3 % during the stalls, the app paged down from 390 MB to 57 MB, and a stack sample with the
+  main thread inside XCTest's own query. A second sample from that try came out empty. The stall
+  there was before a swipe, not after one.
+- **Inferred, not measured:** that the three failures above had the same cause. Nothing was
+  recorded that could show it. An app hang is not ruled out for them.
+- The overload was mostly a freshly booted simulator busy with wallpaper and other background
+  work. `ci/run.sh` now waits for it and then stops that simulator's poster processes before the
+  UI tests. The test asks for elements by label and type only. Rounds, gesture, assertions and
+  waits are unchanged from before the failures.
 
 ### Not checked
 
 - The live site, a real phone, a TestFlight upload.
+- **To try by hand on a real Duo:** swipe back many times in a row, and see that the list always
+  answers at once.
 - Loading and failure screens, the site check screen, VoiceOver, larger text sizes.
 - Opening the phone on the list and closing it again, on the simulator (unit tested only).
 
@@ -73,7 +91,6 @@ full check on the pull request is the run that counts.
 - Error messages in `PageError` and the tab names are not in the String Catalog, to leave
   `Katla/Site/` alone. The one change there is debe's symbol, `trophy` to `star`.
 
-## Next: milestone 2, fold continuity
+## Next
 
-Store the anchor (entry id and character offset), put it back after a width change, and show the
-marker. It waits for the owner to try the back swipe on their phone.
+Milestone 2 (fold continuity) is on hold until the owner says to start it.

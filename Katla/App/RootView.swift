@@ -1,6 +1,12 @@
 import SwiftUI
 import WebKit
 
+extension EnvironmentValues {
+    /// Whether there is room for both columns. Decided once, by the window: a column inside a
+    /// split view reports its own size class.
+    @Entry var isOpenLayout = false
+}
+
 /// One split view for every pose: topics on the left and entries on the right when there is
 /// room, one column with the system's back gesture when there isn't.
 struct RootView: View {
@@ -22,6 +28,7 @@ struct RootView: View {
                 .accessibilityHidden(library.session?.needsReader ?? false)
         }
         .tint(Palette.textPrimary)
+        .environment(\.isOpenLayout, sizeClass == .regular)
         .onChange(of: sizeClass, initial: true) {
             if sizeClass == .regular { reader.widen() } else { reader.narrow() }
         }
@@ -46,6 +53,15 @@ struct RootView: View {
                 .toolbar(removing: .sidebarToggle)
                 .toolbar {
                     if !isOpen { tabItems }
+                }
+                // The system draws no line between the columns on this background.
+                .overlay(alignment: .trailing) {
+                    if isOpen {
+                        Palette.separator
+                            .frame(width: 1)
+                            .ignoresSafeArea(edges: .vertical)
+                            .allowsHitTesting(false)
+                    }
                 }
                 .navigationSplitViewColumnWidth(min: 260, ideal: 312, max: 380)
         } detail: {
