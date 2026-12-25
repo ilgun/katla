@@ -6,7 +6,7 @@ import Testing
 struct PageParserTests {
     @Test func readsTopicsAndSkipsAds() throws {
         let topics = try PageParser.topics(in: SampleSource.feed)
-        #expect(topics.count == 14)
+        try #require(topics.count == 14)
         #expect(topics[2].title == "formula 1")
         #expect(topics[2].count == "2,1b")
         #expect(topics[0].path.value == "/ornek-baslik--1?a=popular")
@@ -26,13 +26,14 @@ struct PageParserTests {
         #expect(page.number == 2)
         #expect(page.count == 13)
         #expect(page.entries.map(\.id) == ["101", "102", "103", "104"])
+        try #require(page.entries.count == 4)
         #expect(page.entries[0].author == "ornek yazar")
         #expect(page.entries[0].favorites == 42)
         #expect(page.entries[1].date == "25.12.2026 09:31 ~ 09:40")
     }
 
     @Test func rendersTextBreaksAndLinks() throws {
-        let body = try PageParser.topicPage(in: SampleSource.topic).entries[0].body
+        let body = try #require(try PageParser.topicPage(in: SampleSource.topic).entries.first?.body)
         let text = String(body.characters)
         #expect(text.hasPrefix("açınca iki sayfa"))
         #expect(text.hasSuffix("hissediyor.\n\n(bkz: cep kitabı)"))
@@ -45,7 +46,7 @@ struct PageParserTests {
         <h1 id="title" data-title="t"></h1><ul id="entry-item-list"><li data-id="1">
         <div class="content"><a href="javascript:alert(1)">tıkla</a><script>x()</script></div></li></ul>
         """
-        let body = try PageParser.topicPage(in: html).entries[0].body
+        let body = try #require(try PageParser.topicPage(in: html).entries.first?.body)
         #expect(String(body.characters) == "tıkla")
         #expect(body.runs.allSatisfy { $0.link == nil })
     }
