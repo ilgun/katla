@@ -39,11 +39,13 @@ final class ReaderState {
     /// The list the current topic was picked from; next and previous topic walk down it.
     private var origin: [TopicSummary] = []
 
-    @ObservationIgnored private var screens: [Int: TopicState] = [:]
+    @ObservationIgnored private var screens: [Screen: TopicState] = [:]
     @ObservationIgnored private var pushes = 0
 
     /// A link in an entry leads on from the current topic.
     func push(_ path: SitePath) {
+        // Forget the pages backed out of. Not when they are popped: they are still animating out.
+        screens = screens.filter { $0.key.isFromList || detailPath.contains($0.key) }
         pushes += 1
         detailPath.append(Screen(id: pushes, path: path))
         keepOpen()
@@ -60,9 +62,9 @@ final class ReaderState {
 
     /// The page and contents of a topic on screen.
     func state(of screen: Screen) -> TopicState {
-        if let state = screens[screen.id] { return state }
+        if let state = screens[screen] { return state }
         let state = TopicState(path: screen.path)
-        screens[screen.id] = state
+        screens[screen] = state
         return state
     }
 

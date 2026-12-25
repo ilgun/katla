@@ -33,11 +33,13 @@ struct TopicScreen: View {
                 PagePicker(current: state.page?.number ?? 1, count: state.page?.count ?? 1) { turn(to: $0) }
             }
             .sheet(isPresented: $isSharing) {
-                ShareSheet(url: state.address.url)
+                ShareSheet(url: state.address.url) { isSharing = false }
                     .presentationDetents([.medium, .large])
             }
             .task(id: state.request) { await state.load(from: library) }
             .environment(\.openURL, OpenURLAction { url in
+                // Following any link is using the topic, wherever it leads.
+                reader.keepOpen()
                 guard let path = SitePath(href: url.absoluteString), path.isReadable else { return .systemAction }
                 reader.follow(path, from: state.address)
                 return .handled
@@ -174,16 +176,23 @@ struct TopicScreen: View {
                 reader.keepOpen()
                 isSharing = true
             }
-            Button("Safari'de aç", systemImage: "safari") { openURL(state.address.url) }
+            Button("Safari'de aç", systemImage: "safari") {
+                reader.keepOpen()
+                openURL(state.address.url)
+            }
         }
     }
 }
 
 private struct ShareSheet: UIViewControllerRepresentable {
     let url: URL
+    let close: () -> Void
 
     func makeUIViewController(context: Context) -> UIActivityViewController {
-        UIActivityViewController(activityItems: [url], applicationActivities: nil)
+        let controller = UIActivityViewController(activityItems: [url], applicationActivities: nil)
+        // Inside a sheet the controller cannot close the sheet itself, after "Copy" for one.
+        controller.completionWithItemsHandler = { _, _, _, _ in close() }
+        return controller
     }
 
     func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}

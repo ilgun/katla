@@ -106,6 +106,17 @@ struct ReaderStateTests {
         #expect(reader.state(of: pushed) === state)
     }
 
+    @Test func aPageBackedOutOfIsForgottenAtTheNextLink() throws {
+        let reader = reader()
+        reader.selection = topics[0].path
+        reader.push(topics[1].path)
+        let popped = try #require(reader.detailPath.last)
+        let state = reader.state(of: popped)
+        reader.detailPath = []
+        reader.push(topics[2].path)
+        #expect(reader.state(of: popped) !== state)
+    }
+
     @Test func aLinkToThePageOnScreenStaysThere() {
         let reader = reader()
         reader.selection = topics[0].path
