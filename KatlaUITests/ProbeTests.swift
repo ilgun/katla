@@ -4,17 +4,17 @@ import XCTest
 final class ProbeTests: XCTestCase {
     @MainActor
     func testProbe() {
-        for select in [true, false] {
+        for plain in [true, false] {
             let app = XCUIApplication()
-            app.launchArguments = select ? ["-sample"] : ["-sample", "-noselect"]
+            app.launchArguments = plain ? ["-sample", "-plain"] : ["-sample"]
             app.launch()
             XCTAssertTrue(app.descendants(matching: .any)
                 .matching(identifier: "topic:formula 1").firstMatch.waitForExistence(timeout: 30))
-            app.windows.firstMatch.swipeUp()
-            for kind in ["swipeRight", "slow", "default", "fast", "default 130pt", "800pt/s"] {
+            if !plain { app.windows.firstMatch.swipeUp() }
+            for kind in ["swipeRight", "default", "slow", "no hold"] {
                 var went = 0
                 var tried = 0
-                for _ in 1...6 {
+                for _ in 1...5 {
                     let open = app.descendants(matching: .any)
                         .matching(identifier: "topic:pazar sabahı kahvaltısı").firstMatch
                     guard open.waitForExistence(timeout: 10) else { break }
@@ -33,7 +33,7 @@ final class ProbeTests: XCTestCase {
                         default: .default
                         }
                         let from = entry.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-                        from.press(forDuration: 0.05,
+                        from.press(forDuration: kind == "no hold" ? 0 : 0.05,
                                    thenDragTo: from.withOffset(CGVector(dx: kind.hasSuffix("130pt") ? 130 : 230, dy: 0)),
                                    withVelocity: velocity, thenHoldForDuration: 0)
                     }
@@ -44,7 +44,7 @@ final class ProbeTests: XCTestCase {
                         _ = entry.waitForNonExistence(timeout: 4)
                     }
                 }
-                print("back swipe PROBE selectable=\(select) \(kind): \(went)/\(tried)")
+                print("back swipe PROBE plain=\(plain) \(kind): \(went)/\(tried)")
             }
             app.terminate()
         }
