@@ -191,7 +191,10 @@ private struct ShareSheet: UIViewControllerRepresentable {
     func makeUIViewController(context: Context) -> UIActivityViewController {
         let controller = UIActivityViewController(activityItems: [url], applicationActivities: nil)
         // Inside a sheet the controller cannot close the sheet itself, after "Copy" for one.
-        controller.completionWithItemsHandler = { _, _, _, _ in close() }
+        // Not when an action was cancelled: a discarded mail draft comes back to the choices.
+        controller.completionWithItemsHandler = { activity, completed, _, _ in
+            if completed || activity == nil { close() }
+        }
         return controller
     }
 

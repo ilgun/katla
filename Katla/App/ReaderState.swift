@@ -100,7 +100,9 @@ final class ReaderState {
         isOnlyRestored = false
     }
 
-    /// The reader is using the topic, so it stays open when the phone closes.
+    /// The reader is using the topic, so it stays open when the phone closes. Selecting text
+    /// does not reach this: SwiftUI reports nothing for it without a gesture over the text, which
+    /// would compete with the back swipe.
     func keepOpen() {
         isOnlyRestored = false
     }
