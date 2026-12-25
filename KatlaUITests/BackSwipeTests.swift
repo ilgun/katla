@@ -59,17 +59,14 @@ final class BackSwipeTests: XCTestCase {
             XCTAssertTrue(entry.waitForExistence(timeout: 10), "Round \(round): the topic did not open")
             wait(until: entry, isHittable: true)
 
-            // XCUITest's own swipe, on the text itself. A hand-made drag that rests 0.05 s before
-            // it moves went back 0 times in 5, in this app and in a bare NavigationStack alike.
             let text = entry.frame
-            XCTAssertGreaterThan(text.midX, 100, "Round \(round): the middle of the text is near the edge")
-            entry.swipeRight()
+            let x = swipeBack(on: entry)
 
             XCTAssertTrue(entry.waitForNonExistence(timeout: 10), "Round \(round): the swipe did not go back")
             wait(until: row, isHittable: true)
             XCTAssertTrue(row.isSelected, "Round \(round): the topic is not marked")
             XCTAssertEqual(row.frame, before, "Round \(round): the list moved")
-            print("back swipe \(round)/20: on text \(text), list back, row selected=\(row.isSelected), row \(row.frame)")
+            print("back swipe \(round)/20: from x=\(Int(x)) on text \(text), list back, row selected=\(row.isSelected), row \(row.frame)")
             if round == 1 { attach(app, "after-back") }
         }
     }
@@ -103,12 +100,26 @@ final class BackSwipeTests: XCTestCase {
         print("back swipe: went back after the next topic, and it is marked")
     }
 
-    /// The same swipe as above, on an entry.
+    /// The system's own gesture, from the middle of an entry. The drag does not rest before it
+    /// moves: with 0.05 s of rest it went back 0 times in 5, in a bare NavigationStack too.
+    /// `swipeRight()` would start near the left of the text. It ends near the right edge: 230 pt is
+    /// half of the 466 pt screen, where the system decides between going back and staying.
+    /// Returns where the swipe started.
     @MainActor
-    private func swipeBack(on text: XCUIElement) {
+    @discardableResult
+    private func swipeBack(on text: XCUIElement) -> CGFloat {
         XCTAssertTrue(text.waitForExistence(timeout: 10))
         wait(until: text, isHittable: true)
-        text.swipeRight()
+        let start = text.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        let x = start.screenPoint.x
+        XCTAssertGreaterThan(x, 100, "The swipe would start at the edge")
+        start.press(
+            forDuration: 0,
+            thenDragTo: start.withOffset(CGVector(dx: 270, dy: 0)),
+            withVelocity: .default,
+            thenHoldForDuration: 0
+        )
+        return x
     }
 
     /// The tabs are toolbar items when closed, and say which one is chosen.

@@ -40,6 +40,9 @@ struct RootView: View {
                 .navigationBarTitleDisplayMode(.inline)
                 // Open, the picker names the list and takes the place of the bar.
                 .toolbarVisibility(isOpen ? .hidden : .automatic, for: .navigationBar)
+                // By default the bar leaves as the list scrolls down and is back on return from a
+                // topic, which pushed every row down. The list must not move.
+                .toolbarMinimizationBehavior(.never, for: .navigationBar)
                 .toolbar(removing: .sidebarToggle)
                 .toolbar {
                     if !isOpen { tabItems }

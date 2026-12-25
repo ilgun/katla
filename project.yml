@@ -68,5 +68,3 @@ schemes:
         KatlaUITests: [test]
     test:
       targets: [KatlaTests, KatlaUITests]
-      # Keeps screen recordings and touch paths of tests that pass, to show where a swipe started.
-      deleteScreenshotsWhenEachTestSucceeds: false
