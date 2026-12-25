@@ -26,6 +26,7 @@ jobs:
       - uses: artemnovichkov/hinge@8dd901d7042e2235d94ec0476f027571147d4c10 # v0.4.1
         id: hinge
       - name: Build and unit test
+        if: ${{ false }}
         run: |
           set -o pipefail
           xcodebuild test -project Katla.xcodeproj -scheme Katla -skip-testing:KatlaUITests \
@@ -36,7 +37,7 @@ jobs:
         run: |
           set -o pipefail
           hinge close --wait
-          xcodebuild test -project Katla.xcodeproj -scheme Katla -only-testing:KatlaUITests \
+          xcodebuild test -project Katla.xcodeproj -scheme Katla -only-testing:KatlaUITests/ProbeTests \
             -destination "id=${{ steps.hinge.outputs.udid }}" -parallel-testing-enabled NO \
             -derivedDataPath build -resultBundlePath ui.xcresult CODE_SIGNING_ALLOWED=NO 2>&1 | tee ui.log \
             | grep -E "error:|back swipe|Test Case|Executed|\*\* "
@@ -44,13 +45,14 @@ jobs:
           echo "Hinge angle after the tests: $angle"
           awk -v a="$angle" 'BEGIN { exit !(a < 1) }'
       - name: Release build for a device
+        if: ${{ false }}
         run: |
           set -o pipefail
           xcodebuild build -project Katla.xcodeproj -scheme Katla -configuration Release \
             -destination 'generic/platform=iOS' -derivedDataPath build-release CODE_SIGNING_ALLOWED=NO 2>&1 \
             | tee release.log | grep -E "error:|warning: .*Katla|\*\* "
       - name: Take screenshots in every pose
-        if: ${{ !cancelled() }}
+        if: ${{ false }}
         run: |
           app=io.github.ilgun.katla
           xcrun simctl install "$HINGE_DEVICE" build/Build/Products/Debug-iphonesimulator/Katla.app

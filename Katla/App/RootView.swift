@@ -46,7 +46,7 @@ struct RootView: View {
                 }
                 .navigationSplitViewColumnWidth(min: 260, ideal: 312, max: 380)
         } detail: {
-            NavigationStack(path: $reader.detailPath) {
+            ProbeStack(path: $reader.detailPath) {
                 Group {
                     if let topic = reader.currentTopic {
                         TopicScreen(path: topic, isFromList: true)
@@ -134,4 +134,17 @@ private struct BrowserHost: UIViewRepresentable {
 
     func makeUIView(context: Context) -> WKWebView { webView }
     func updateUIView(_ view: WKWebView, context: Context) {}
+}
+
+private struct ProbeStack<Content: View>: View {
+    @Binding var path: [SitePath]
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        if ProcessInfo.processInfo.arguments.contains("-nostack") {
+            content
+        } else {
+            NavigationStack(path: $path) { content }
+        }
+    }
 }

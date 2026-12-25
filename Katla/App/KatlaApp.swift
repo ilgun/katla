@@ -11,9 +11,13 @@ struct KatlaApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView()
-                .environment(library)
-                .environment(reader)
+            if let kind = SwipeProbe.kind {
+                SwipeProbe(kind: kind)
+            } else {
+                RootView()
+                    .environment(library)
+                    .environment(reader)
+            }
         }
     }
 }

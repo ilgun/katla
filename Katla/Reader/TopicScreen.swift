@@ -161,7 +161,7 @@ private struct EntryView: View {
                 .tint(Palette.link)
                 // Tokens ask for 28-point lines at size 18; the typeface gives about 23.5 by itself.
                 .lineSpacing(4.5)
-                .textSelection(.enabled)
+                .probeSelection()
                 .frame(maxWidth: .infinity, alignment: .leading)
             HStack(spacing: 12) {
                 Text(entry.author)
@@ -221,5 +221,12 @@ private struct PagePicker: View {
             }
         }
         .presentationDetents([.medium, .large])
+    }
+}
+
+extension View {
+    @ViewBuilder
+    fileprivate func probeSelection() -> some View {
+        if ProcessInfo.processInfo.arguments.contains("-noselect") { self } else { textSelection(.enabled) }
     }
 }
