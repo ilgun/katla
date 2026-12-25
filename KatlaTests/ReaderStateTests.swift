@@ -24,19 +24,19 @@ struct ReaderStateTests {
     @Test func openingATopicAgainStartsItFresh() {
         let reader = reader()
         reader.selection = topics[0].path
-        let first = reader.screen(for: topics[0].path)
+        let first = reader.state(of: .fromList(topics[0].path))
         first.turn(to: 4)
-        reader.detailPath = [topics[2].path]
+        reader.push(topics[2].path)
         reader.selection = nil
         reader.selection = topics[0].path
-        #expect(reader.screen(for: topics[0].path) !== first)
+        #expect(reader.state(of: .fromList(topics[0].path)) !== first)
         #expect(reader.detailPath.isEmpty)
     }
 
     @Test func wideningReopensTheTopicWithoutStartingItAgain() {
         let reader = reader()
         reader.selection = topics[0].path
-        let screen = reader.screen(for: topics[0].path)
+        let screen = reader.state(of: .fromList(topics[0].path))
         screen.turn(to: 3)
         reader.push(topics[2].path)
         let visit = reader.visit
@@ -44,9 +44,9 @@ struct ReaderStateTests {
         reader.widen()
         #expect(reader.selection == topics[0].path)
         #expect(reader.visit == visit)
-        #expect(reader.screen(for: topics[0].path) === screen)
+        #expect(reader.state(of: .fromList(topics[0].path)) === screen)
         #expect(screen.request.path.value == "/konu--1?p=3")
-        #expect(reader.detailPath == [topics[2].path])
+        #expect(reader.detailPath.map(\.path) == [topics[2].path])
     }
 
     @Test func closingAfterOnlyLookingGoesBackToTheList() {
@@ -77,14 +77,42 @@ struct ReaderStateTests {
         #expect(reader.selection == topics[0].path)
     }
 
-    @Test func aPageReachedAgainByALinkStartsFresh() {
+    @Test func twoCopiesOfOneAddressTurnTheirPagesApart() throws {
+        let reader = reader()
+        reader.selection = topics[0].path
+        let below = reader.state(of: .fromList(topics[0].path))
+        reader.push(topics[0].path)
+        let first = reader.state(of: try #require(reader.detailPath.last))
+        first.turn(to: 5)
+        reader.detailPath = []
+        #expect(below.request.path == topics[0].path)
+
+        reader.push(topics[0].path)
+        let again = reader.state(of: try #require(reader.detailPath.last))
+        #expect(again !== first)
+        #expect(again.request.path == topics[0].path)
+    }
+
+    @Test func aPushedPageKeepsItsStateAcrossFolding() throws {
         let reader = reader()
         reader.selection = topics[0].path
         reader.push(topics[1].path)
-        let first = reader.screen(for: topics[1].path)
-        reader.detailPath = []
-        reader.push(topics[1].path)
-        #expect(reader.screen(for: topics[1].path) !== first)
+        let pushed = try #require(reader.detailPath.last)
+        let state = reader.state(of: pushed)
+        state.turn(to: 3)
+        reader.narrow()
+        reader.widen()
+        #expect(reader.detailPath == [pushed])
+        #expect(reader.state(of: pushed) === state)
+    }
+
+    @Test func aLinkToThePageOnScreenStaysThere() {
+        let reader = reader()
+        reader.selection = topics[0].path
+        reader.follow(topics[0].path, from: topics[0].path)
+        #expect(reader.detailPath.isEmpty)
+        reader.follow(topics[1].path, from: topics[0].path)
+        #expect(reader.detailPath.map(\.path) == [topics[1].path])
     }
 
     @Test func wideningWithNothingReadSelectsNothing() {

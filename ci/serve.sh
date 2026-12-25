@@ -115,7 +115,10 @@ while ((SECONDS < life_limit && SECONDS - idle_since < idle_limit)); do
   [[ -z $verdict ]] || { result=124; echo "== $verdict" >> "$OUT/summary.txt"; }
   echo "== total $((SECONDS - began)) s on the Mac" >> "$OUT/summary.txt"
   cat "$OUT/summary.txt"
-  publish "$sha" "$result" && done_sha=$sha
+  # publish retries by itself. If it still fails the result is lost and ci/mac.sh ends with exit 3;
+  # running the try again would not get it published.
+  publish "$sha" "$result"
+  done_sha=$sha
   idle_since=$SECONDS
 done
 echo "Stopping: no work for a while, or the six hours are nearly over"

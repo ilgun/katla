@@ -24,7 +24,8 @@ struct TopicList: View {
         .background(Palette.background)
         .refreshable {
             await load(feed)
-            refreshFailed = failures[feed] != nil && !topics.isEmpty
+            // The list as it is now: `topics` is the one from before the refresh.
+            refreshFailed = failures[feed] != nil && !(reader.lists[feed] ?? []).isEmpty
         }
         .alert("Liste yenilenemedi", isPresented: $refreshFailed) {} message: { Text(failures[feed] ?? "") }
         .overlay(alignment: .top) {
@@ -57,16 +58,23 @@ struct TopicList: View {
     }
 }
 
-private struct TopicRow: View {
+struct TopicRow: View {
     let topic: TopicSummary
     let isCurrent: Bool
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 14) {
-            Text(topic.title)
-                .font(isCurrent ? Typeface.topicRow.weight(.semibold) : Typeface.topicRow)
-                .foregroundStyle(isCurrent ? Palette.textPrimary : Palette.text)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            // Semibold is wider and can take another line. Every row makes room for it, so that
+            // marking a row cannot move the rows below.
+            ZStack(alignment: .topLeading) {
+                Text(topic.title)
+                    .font(Typeface.topicRow.weight(.semibold))
+                    .hidden()
+                Text(topic.title)
+                    .font(isCurrent ? Typeface.topicRow.weight(.semibold) : Typeface.topicRow)
+                    .foregroundStyle(isCurrent ? Palette.textPrimary : Palette.text)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
             if !topic.count.isEmpty {
                 Text(topic.count)
                     .font(Typeface.count)

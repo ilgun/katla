@@ -41,7 +41,8 @@ struct RootView: View {
         return NavigationSplitView {
             TopicList()
                 .safeAreaInset(edge: .top) {
-                    if isOpen { tabPicker }
+                    // Opaque, or the rows would show through it as they scroll past.
+                    if isOpen { tabPicker.background(Palette.background) }
                 }
                 .navigationTitle(reader.tab.title)
                 .navigationBarTitleDisplayMode(.inline)
@@ -68,13 +69,13 @@ struct RootView: View {
             NavigationStack(path: $reader.detailPath) {
                 Group {
                     if let topic = reader.currentTopic {
-                        TopicScreen(path: topic, isFromList: true)
+                        TopicScreen(screen: .fromList(topic))
                             .id(reader.visit)
                     } else {
                         nothingChosen
                     }
                 }
-                .navigationDestination(for: SitePath.self) { TopicScreen(path: $0, isFromList: false) }
+                .navigationDestination(for: ReaderState.Screen.self) { TopicScreen(screen: $0) }
             }
         }
         .navigationSplitViewStyle(.balanced)

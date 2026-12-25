@@ -64,6 +64,28 @@ row marked and in place. Longer waits (30 s) did not solve it.
   the step's target (it ended at 97 and 206), and some runs passed at load 400 before it existed.
   So it is a sensible precaution, not a proven cure. If the stall comes back, look at it again.
 
+### Two more failed runs
+
+- **Try 87e4617, round 1, "the swipe did not go back".** Measured: host load about 280 to 510, the
+  main thread unresponsive for 18 to 28 s at a time, app CPU 0 to 5 %, the app paged down to
+  108 MB. That try booted the simulator twice. **The cause is not known**: that the overload
+  delayed or lost the touch events is an inference.
+- **Run 51838468148, attempt 2, screenshot step.** Measured: the 32 unit tests had passed and
+  `hinge open --wait` gave up after 30 s because the display had not finished switching. That the
+  simulator was slow, and not the app, is inferred. The rerun of the job passed.
+
+### Review of the finished milestone
+
+Eight findings, all fixed: a current row can no longer take an extra line; the open list's picker
+is opaque; every pushed page has its own state; retry, the page picker and share count as using
+the topic; a link to the page on screen stays there; a refresh shows one message, not two;
+`ci/serve.sh` no longer repeats a try whose result it cannot publish; a failed topic's title sits
+in the text column.
+
+Selecting text does not count as using the topic: SwiftUI reports nothing that could be used
+without a gesture over the text, which would compete with the back swipe. Whether VoiceOver
+scrolling is reported has not been tried.
+
 ### Not checked
 
 - The live site, a real phone, a TestFlight upload.

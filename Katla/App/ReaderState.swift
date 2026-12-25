@@ -4,6 +4,17 @@ import Observation
 /// Where the reader is. It lives outside the views, so that a change of pose cannot lose it.
 @Observable
 final class ReaderState {
+    /// One topic on screen. Each link followed gets its own, even to an address already open.
+    struct Screen: Hashable {
+        let id: Int
+        let path: SitePath
+
+        /// The topic picked from the list, as opposed to one pushed over it by a link.
+        var isFromList: Bool { id == 0 }
+
+        static func fromList(_ path: SitePath) -> Screen { Screen(id: 0, path: path) }
+    }
+
     var tab: Feed = .popular
 
     /// What the split view has open. The system clears it when the reader goes back on a closed phone.
@@ -21,21 +32,26 @@ final class ReaderState {
     private(set) var visit = 0
 
     /// Topics pushed over the current one by links.
-    var detailPath: [SitePath] = []
+    var detailPath: [Screen] = []
 
     private(set) var lists: [Feed: [TopicSummary]] = [:]
 
     /// The list the current topic was picked from; next and previous topic walk down it.
     private var origin: [TopicSummary] = []
 
-    @ObservationIgnored private var screens: [SitePath: TopicState] = [:]
+    @ObservationIgnored private var screens: [Int: TopicState] = [:]
+    @ObservationIgnored private var pushes = 0
 
     /// A link in an entry leads on from the current topic.
     func push(_ path: SitePath) {
-        // Reached again, a page starts where the link points, unless a copy is still underneath.
-        if path != currentTopic, !detailPath.contains(path) { screens[path] = nil }
-        detailPath.append(path)
+        pushes += 1
+        detailPath.append(Screen(id: pushes, path: path))
         keepOpen()
+    }
+
+    /// A link to the page on screen leads nowhere.
+    func follow(_ path: SitePath, from address: SitePath) {
+        if path != address { push(path) }
     }
 
     func setTopics(_ topics: [TopicSummary], in feed: Feed) {
@@ -43,11 +59,11 @@ final class ReaderState {
     }
 
     /// The page and contents of a topic on screen.
-    func screen(for path: SitePath) -> TopicState {
-        if let screen = screens[path] { return screen }
-        let screen = TopicState(path: path)
-        screens[path] = screen
-        return screen
+    func state(of screen: Screen) -> TopicState {
+        if let state = screens[screen.id] { return state }
+        let state = TopicState(path: screen.path)
+        screens[screen.id] = state
+        return state
     }
 
     var currentTitle: String? {

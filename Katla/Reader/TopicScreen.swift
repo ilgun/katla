@@ -1,22 +1,23 @@
 import SwiftUI
 
 struct TopicScreen: View {
-    let path: SitePath
-    /// The topic picked from the list, as opposed to one pushed over it by a link.
-    let isFromList: Bool
+    let screen: ReaderState.Screen
 
     @Environment(Library.self) private var library
     @Environment(ReaderState.self) private var reader
     @Environment(\.isOpenLayout) private var isOpen
+    /// The system's own, which leaves the app; the one set below reads links here.
+    @Environment(\.openURL) private var openURL
     @State private var isChoosingPage = false
+    @State private var isSharing = false
 
     private var sidePadding: CGFloat { isOpen ? 28 : 20 }
 
-    private var state: TopicState { reader.screen(for: path) }
+    private var state: TopicState { reader.state(of: screen) }
 
     /// Known from the list before the page has arrived.
     private var title: String {
-        state.title ?? (isFromList ? reader.currentTitle : nil) ?? ""
+        state.title ?? (screen.isFromList ? reader.currentTitle : nil) ?? ""
     }
 
     var body: some View {
@@ -31,12 +32,14 @@ struct TopicScreen: View {
             .sheet(isPresented: $isChoosingPage) {
                 PagePicker(current: state.page?.number ?? 1, count: state.page?.count ?? 1) { turn(to: $0) }
             }
+            .sheet(isPresented: $isSharing) {
+                ShareSheet(url: state.address.url)
+                    .presentationDetents([.medium, .large])
+            }
             .task(id: state.request) { await state.load(from: library) }
             .environment(\.openURL, OpenURLAction { url in
-                // "Safari'de aç" asks for the page on screen, and means Safari.
-                guard url != state.address.url, let path = SitePath(href: url.absoluteString), path.isReadable
-                else { return .systemAction }
-                reader.push(path)
+                guard let path = SitePath(href: url.absoluteString), path.isReadable else { return .systemAction }
+                reader.follow(path, from: state.address)
                 return .handled
             })
     }
@@ -66,16 +69,24 @@ struct TopicScreen: View {
                 }
                 if page.count > 1 { pager(for: page) }
             }
-            // Scrolling is reading: the topic stays open if the phone closes now.
+            // Scrolling is reading: the topic stays open if the phone closes now. A scroll that no
+            // finger drags, as VoiceOver's may be, is reported as animating.
             .onScrollPhaseChange { _, phase in
-                if phase == .interacting { reader.keepOpen() }
+                if phase == .interacting || phase == .animating { reader.keepOpen() }
             }
             // A new page starts at its top.
             .id(page.number)
         } else if let failure = state.failure {
             VStack(spacing: 0) {
-                heading.padding(.horizontal, sidePadding)
-                FailureView(title: "Başlık açılamadı", message: failure) { state.retry() }
+                // The same column as the entries, so the title does not jump sideways.
+                heading
+                    .frame(maxWidth: 514)
+                    .padding(.horizontal, sidePadding)
+                    .frame(maxWidth: .infinity)
+                FailureView(title: "Başlık açılamadı", message: failure) {
+                    reader.keepOpen()
+                    state.retry()
+                }
             }
         } else {
             column {
@@ -142,27 +153,40 @@ struct TopicScreen: View {
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
         ToolbarItemGroup(placement: .bottomBar) {
-            if isFromList {
+            if screen.isFromList {
                 Button("Sonraki başlık", systemImage: "chevron.down") { reader.step(1) }
                     .disabled(reader.neighbor(1) == nil)
             }
-            Button("Sayfaya git", systemImage: "doc.text") { isChoosingPage = true }
+            Button("Sayfaya git", systemImage: "doc.text") {
+                reader.keepOpen()
+                isChoosingPage = true
+            }
                 .disabled((state.page?.count ?? 1) <= 1)
         }
         .visibilityPriority(.high)
         ToolbarOverflowMenu {
-            if isFromList {
+            if screen.isFromList {
                 Button("Önceki başlık", systemImage: "chevron.up") { reader.step(-1) }
                     .disabled(reader.neighbor(-1) == nil)
             }
-            ShareLink(item: state.address.url) {
-                Label("Başlığı paylaş", systemImage: "square.and.arrow.up")
+            // A button and not ShareLink, which cannot say that the reader is using the topic.
+            Button("Başlığı paylaş", systemImage: "square.and.arrow.up") {
+                reader.keepOpen()
+                isSharing = true
             }
-            Link(destination: state.address.url) {
-                Label("Safari'de aç", systemImage: "safari")
-            }
+            Button("Safari'de aç", systemImage: "safari") { openURL(state.address.url) }
         }
     }
+}
+
+private struct ShareSheet: UIViewControllerRepresentable {
+    let url: URL
+
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        UIActivityViewController(activityItems: [url], applicationActivities: nil)
+    }
+
+    func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
 }
 
 private struct EntryView: View {
