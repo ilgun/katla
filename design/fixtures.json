@@ -1,0 +1,220 @@
+{
+  "note": "Invented content. Not real entries.",
+  "topics": [
+    {
+      "title": "katlanan telefonla kitap okumak",
+      "count": "128"
+    },
+    {
+      "title": "sabah vapurunda çay içmek",
+      "count": "94"
+    },
+    {
+      "title": "formula 1",
+      "count": "2,1b"
+    },
+    {
+      "title": "evde ekmek yapmanın püf noktaları",
+      "count": "61"
+    },
+    {
+      "title": "satrançta vezir feda etmenin verdiği o tarifsiz ve kısa süren mutluluk",
+      "count": "26"
+    },
+    {
+      "title": "trende cam kenarı",
+      "count": "15"
+    },
+    {
+      "title": "bozuk şemsiyeyi atamamak",
+      "count": "12"
+    },
+    {
+      "title": "yağmurdan sonra toprak kokusu",
+      "count": "73"
+    },
+    {
+      "title": "gece yarısı acıkmak",
+      "count": "52"
+    },
+    {
+      "title": "kütüphanede uyuyakalmak",
+      "count": "44"
+    },
+    {
+      "title": "kayıp eldivenin teki",
+      "count": "19"
+    },
+    {
+      "title": "eski radyolardan çıkan cızırtı",
+      "count": "8"
+    },
+    {
+      "title": "pazar sabahı kahvaltısı",
+      "count": "37"
+    },
+    {
+      "title": "mahalle fırınından sıcak simit almak",
+      "count": "33"
+    },
+    {
+      "title": "pencere önünde uyuyan kedi",
+      "count": "86"
+    },
+    {
+      "title": "asansörde hava durumundan bahsetmek",
+      "count": "21"
+    },
+    {
+      "title": "çekmecedeki tanımadığın anahtar",
+      "count": "17"
+    },
+    {
+      "title": "defterin ilk sayfasına yazamamak",
+      "count": "40"
+    },
+    {
+      "title": "kışın dondurma yemek",
+      "count": "29"
+    },
+    {
+      "title": "ıslak çorapla eve dönmek",
+      "count": "14"
+    },
+    {
+      "title": "bir kitabı yarıda bırakmanın verdiği suçluluk duygusu",
+      "count": "58"
+    },
+    {
+      "title": "komşudan gelen piyano sesi",
+      "count": "11"
+    },
+    {
+      "title": "ütüyü fişte unuttum mu şüphesi",
+      "count": "65"
+    },
+    {
+      "title": "ilk karın sessizliği",
+      "count": "23"
+    }
+  ],
+  "debe": [
+    {
+      "title": "pazar sabahı kahvaltısı"
+    },
+    {
+      "title": "mahalle fırınından sıcak simit almak"
+    },
+    {
+      "title": "pencere önünde uyuyan kedi"
+    },
+    {
+      "title": "asansörde hava durumundan bahsetmek"
+    },
+    {
+      "title": "çekmecedeki tanımadığın anahtar"
+    },
+    {
+      "title": "defterin ilk sayfasına yazamamak"
+    },
+    {
+      "title": "kışın dondurma yemek"
+    },
+    {
+      "title": "ıslak çorapla eve dönmek"
+    },
+    {
+      "title": "bir kitabı yarıda bırakmanın verdiği suçluluk duygusu"
+    },
+    {
+      "title": "komşudan gelen piyano sesi"
+    },
+    {
+      "title": "ütüyü fişte unuttum mu şüphesi"
+    },
+    {
+      "title": "ilk karın sessizliği"
+    }
+  ],
+  "entries": {
+    "katlanan telefonla kitap okumak": [
+      {
+        "text": "açınca iki sayfa, kapatınca cep kitabı. sol tarafta başlıklar, sağ tarafta yazı durunca insan gerçekten okuduğunu hissediyor. (bkz: cep kitabı)",
+        "author": "ornek yazar",
+        "date": "25.12.2026 09:14",
+        "favourites": 42
+      },
+      {
+        "text": "kağıdın yerini tutmaz diyenlerdenim ama şunu da kabul edeyim: gece lambasız okumak için bundan iyisi yok. yine de kenarına not alamadığım bir şeye kitap diyemiyorum.",
+        "author": "kagit kokusu",
+        "date": "25.12.2026 10:02",
+        "favourites": 0
+      },
+      {
+        "text": "ekranı ortadan katlayınca masada kendi kendine duruyor. kahvaltıda iki elim boş okuyorum, ekmek kırıntısı da kitaba düşmüyor.",
+        "author": "kahvalti masasi",
+        "date": "25.12.2026 10:31",
+        "favourites": 17
+      },
+      {
+        "text": "metroda tek elle kapalı, eve varınca açık. aynı cümleden devam ediyorsun, işin güzel yanı bu.",
+        "author": "son vagon",
+        "date": "25.12.2026 10:47",
+        "favourites": 9
+      }
+    ],
+    "sabah vapurunda çay içmek": [
+      {
+        "text": "vapur iskeleden ayrılırken bardağın camında oluşan buğu, sabahın en iyi haberi.",
+        "author": "son vagon",
+        "date": "25.12.2026 07:52",
+        "favourites": 12
+      }
+    ],
+    "formula 1": [
+      {
+        "text": "pazar günü sesini kısıp açık bıraktığın tek yayın.",
+        "author": "ornek yazar",
+        "date": "25.12.2026 11:05",
+        "favourites": 8
+      }
+    ],
+    "evde ekmek yapmanın püf noktaları": [
+      {
+        "text": "hamuru acele ettirmeyeceksin. gerisi un, su, tuz ve biraz da sabır.",
+        "author": "kahvalti masasi",
+        "date": "25.12.2026 08:10",
+        "favourites": 21
+      }
+    ],
+    "satrançta vezir feda etmenin verdiği o tarifsiz ve kısa süren mutluluk": [
+      {
+        "text": "rakip iki dakika düşünür, sen o iki dakikada dünyanın en zeki insanısındır. sonrası genelde hüsran.",
+        "author": "kagit kokusu",
+        "date": "25.12.2026 09:40",
+        "favourites": 33
+      }
+    ],
+    "trende cam kenarı": [
+      {
+        "text": "kitabı açarsın, ilk tünele kadar tek satır okumazsın.",
+        "author": "son vagon",
+        "date": "25.12.2026 10:20",
+        "favourites": 19
+      }
+    ],
+    "bozuk şemsiyeyi atamamak": [
+      {
+        "text": "üç teli kırık, bir yanı sarkık, ama hâlâ kapının arkasında.",
+        "author": "ornek yazar",
+        "date": "25.12.2026 10:58",
+        "favourites": 6
+      }
+    ]
+  },
+  "blockedAuthors": [
+    "gurultucu komsu",
+    "capslock acik",
+    "bes para etmez"
+  ]
+}
