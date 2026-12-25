@@ -38,8 +38,8 @@ struct RootView: View {
                 }
                 .navigationTitle(reader.tab.title)
                 .navigationBarTitleDisplayMode(.inline)
-                // Open, the picker names the list.
-                .toolbar(removing: isOpen ? .title : nil)
+                // Open, the picker names the list and takes the place of the bar.
+                .toolbarVisibility(isOpen ? .hidden : .automatic, for: .navigationBar)
                 .toolbar(removing: .sidebarToggle)
                 .toolbar {
                     if !isOpen { tabItems }
