@@ -47,7 +47,7 @@ final class BackSwipeTests: XCTestCase {
         )
 
         let row = row(topic, in: app)
-        XCTAssertTrue(row.waitForExistence(timeout: 10))
+        XCTAssertTrue(row.waitForExistence(timeout: 30))
         XCTAssertTrue(row.isHittable)
         let before = row.frame
         XCTAssertFalse(first.exists && first.frame == firstBefore, "The list was not scrolled")
@@ -56,13 +56,13 @@ final class BackSwipeTests: XCTestCase {
         for round in 1...20 {
             row.tap()
             let entry = entry(entryStart, in: app)
-            XCTAssertTrue(entry.waitForExistence(timeout: 10), "Round \(round): the topic did not open")
+            XCTAssertTrue(entry.waitForExistence(timeout: 30), "Round \(round): the topic did not open")
             wait(until: entry, isHittable: true)
 
             let text = entry.frame
             let x = swipeBack(on: entry)
 
-            XCTAssertTrue(entry.waitForNonExistence(timeout: 10), "Round \(round): the swipe did not go back")
+            XCTAssertTrue(entry.waitForNonExistence(timeout: 30), "Round \(round): the swipe did not go back")
             wait(until: row, isHittable: true)
             XCTAssertTrue(row.isSelected, "Round \(round): the topic is not marked")
             XCTAssertEqual(row.frame, before, "Round \(round): the list moved")
@@ -80,18 +80,18 @@ final class BackSwipeTests: XCTestCase {
         first.tap()
 
         let link = app.links["cep kitabı"].firstMatch
-        XCTAssertTrue(link.waitForExistence(timeout: 10))
+        XCTAssertTrue(link.waitForExistence(timeout: 30))
         link.tap()
         let pushed = app.staticTexts["cep kitabı"].firstMatch
-        XCTAssertTrue(pushed.waitForExistence(timeout: 10), "The link did not push its page")
+        XCTAssertTrue(pushed.waitForExistence(timeout: 30), "The link did not push its page")
         swipeBack(on: entry(entryStart, in: app))
-        XCTAssertTrue(pushed.waitForNonExistence(timeout: 10), "The swipe did not leave the pushed page")
-        XCTAssertTrue(link.waitForExistence(timeout: 10), "The topic is not back")
+        XCTAssertTrue(pushed.waitForNonExistence(timeout: 30), "The swipe did not leave the pushed page")
+        XCTAssertTrue(link.waitForExistence(timeout: 30), "The topic is not back")
         print("back swipe: left the page a link pushed")
 
         app.buttons["Sonraki başlık"].firstMatch.tap()
         let nextTitle = app.staticTexts["sabah vapurunda çay içmek"].firstMatch
-        XCTAssertTrue(nextTitle.waitForExistence(timeout: 10), "The next topic did not open")
+        XCTAssertTrue(nextTitle.waitForExistence(timeout: 30), "The next topic did not open")
         swipeBack(on: entry("vapur iskeleden", in: app))
         let second = row("sabah vapurunda çay içmek", in: app)
         wait(until: second, isHittable: true)
@@ -108,7 +108,7 @@ final class BackSwipeTests: XCTestCase {
     @MainActor
     @discardableResult
     private func swipeBack(on text: XCUIElement) -> CGFloat {
-        XCTAssertTrue(text.waitForExistence(timeout: 10))
+        XCTAssertTrue(text.waitForExistence(timeout: 30))
         wait(until: text, isHittable: true)
         let start = text.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
         let x = start.screenPoint.x
@@ -137,12 +137,12 @@ final class BackSwipeTests: XCTestCase {
         }
         XCTAssertTrue(tab("gündem").isSelected)
         tab("debe").tap()
-        XCTAssertTrue(row("pazar sabahı kahvaltısı", in: app).waitForExistence(timeout: 10))
+        XCTAssertTrue(row("pazar sabahı kahvaltısı", in: app).waitForExistence(timeout: 30))
         XCTAssertTrue(tab("debe").isSelected)
         XCTAssertFalse(tab("gündem").isSelected)
         attach(app, "debe")
         tab("gündem").tap()
-        XCTAssertTrue(row("katlanan telefonla kitap okumak", in: app).waitForExistence(timeout: 10))
+        XCTAssertTrue(row("katlanan telefonla kitap okumak", in: app).waitForExistence(timeout: 30))
     }
 
     @MainActor
@@ -153,11 +153,12 @@ final class BackSwipeTests: XCTestCase {
         add(attachment)
     }
 
+    // The waits are long because one query alone can take 9 s on a busy simulator.
     @MainActor
     private func wait(until element: XCUIElement, isHittable: Bool) {
         let expectation = XCTNSPredicateExpectation(
             predicate: NSPredicate(format: "hittable == %d", isHittable), object: element
         )
-        XCTAssertEqual(XCTWaiter().wait(for: [expectation], timeout: 10), .completed)
+        XCTAssertEqual(XCTWaiter().wait(for: [expectation], timeout: 30), .completed)
     }
 }
