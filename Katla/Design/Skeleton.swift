@@ -12,11 +12,14 @@ struct Skeleton: View {
                 .font(Typeface.meta)
                 .foregroundStyle(Palette.textSecondary)
             ForEach(Array(lines.enumerated()), id: \.offset) { _, share in
-                Capsule()
-                    .fill(Palette.control)
-                    .frame(height: 12)
-                    .containerRelativeFrame(.horizontal, alignment: .leading) { width, _ in width * share }
-                    .accessibilityHidden(true)
+                // The bar's own space, not the whole column, which is wider than the text.
+                GeometryReader { space in
+                    Capsule()
+                        .fill(Palette.control)
+                        .frame(width: space.size.width * share)
+                }
+                .frame(height: 12)
+                .accessibilityHidden(true)
             }
         }
     }

@@ -30,6 +30,14 @@ final class ReaderState {
 
     @ObservationIgnored private var screens: [SitePath: TopicState] = [:]
 
+    /// A link in an entry leads on from the current topic.
+    func push(_ path: SitePath) {
+        // Reached again, a page starts where the link points, unless a copy is still underneath.
+        if path != currentTopic, !detailPath.contains(path) { screens[path] = nil }
+        detailPath.append(path)
+        keepOpen()
+    }
+
     func setTopics(_ topics: [TopicSummary], in feed: Feed) {
         lists[feed] = topics
     }
@@ -60,18 +68,32 @@ final class ReaderState {
 
     /// With room for both columns, the topic last read is open again.
     func widen() {
-        if selection == nil, let currentTopic {
-            // Not a new visit: the page and its contents stay as they were.
-            restoring = true
-            selection = currentTopic
-            restoring = false
-        }
+        guard selection == nil, let currentTopic else { return }
+        // Not a new visit: the page and its contents stay as they were.
+        isRestoring = true
+        selection = currentTopic
+        isRestoring = false
+        isOnlyRestored = true
     }
 
-    @ObservationIgnored private var restoring = false
+    /// One column again. A reader who only looked while it was open goes back to the list.
+    func narrow() {
+        if isOnlyRestored { selection = nil }
+        isOnlyRestored = false
+    }
+
+    /// The reader is using the topic, so it stays open when the phone closes.
+    func keepOpen() {
+        isOnlyRestored = false
+    }
+
+    @ObservationIgnored private var isRestoring = false
+    /// Set while the topic is open only because there is room for it.
+    @ObservationIgnored private var isOnlyRestored = false
 
     private func open(_ path: SitePath) {
-        guard !restoring else { return }
+        guard !isRestoring else { return }
+        isOnlyRestored = false
         if let list = lists[tab], list.contains(where: { $0.path == path }) { origin = list }
         currentTopic = path
         detailPath = []
@@ -92,6 +114,8 @@ final class TopicState {
     var request: Request
     private(set) var page: TopicPage?
     private(set) var failure: String?
+    /// Kept while another page of the same topic loads, or fails to.
+    private(set) var title: String?
     @ObservationIgnored private var shown: Request?
 
     init(path: SitePath) {
@@ -124,6 +148,7 @@ final class TopicState {
             let loaded = try await library.topicPage(at: wanted.path)
             guard !Task.isCancelled, wanted == request else { return }
             page = loaded
+            title = loaded.title
             shown = wanted
         } catch {
             guard !Task.isCancelled, wanted == request else { return }

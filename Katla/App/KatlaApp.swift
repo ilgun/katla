@@ -11,13 +11,9 @@ struct KatlaApp: App {
 
     var body: some Scene {
         WindowGroup {
-            if ProcessInfo.processInfo.arguments.contains("-plain") {
-                SwipeProbe()
-            } else {
-                RootView()
-                    .environment(library)
-                    .environment(reader)
-            }
+            RootView()
+                .environment(library)
+                .environment(reader)
         }
     }
 }

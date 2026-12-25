@@ -1,0 +1,94 @@
+#!/bin/bash
+# The steps of the check, on a Mac. Used by build.yml and by the Mac that stays on (serve.sh).
+#
+#   ci/run.sh build            compile the app and its tests for the simulator
+#   ci/run.sh unit             unit tests
+#   ci/run.sh ui [Class/test]  UI tests on the closed phone, all of them or one
+#   ci/run.sh shots            pictures in every pose
+#   ci/run.sh release          a Release build for a device, not signed
+#
+# unit, ui and shots need "build" first and a booted iPhone Duo in HINGE_DEVICE.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+out=${OUT:-$PWD/out}
+derived=${DERIVED:-$PWD/build}
+app=io.github.ilgun.katla
+mkdir -p "$out"
+
+# Shows the lines that matter and keeps the whole log in $out.
+# Collecting diagnostics after a failed test takes minutes, so it is off.
+xcode() {
+  local log=$1 show=$2
+  shift 2
+  xcodebuild "$@" -project Katla.xcodeproj -scheme Katla CODE_SIGNING_ALLOWED=NO 2>&1 \
+    | tee "$out/$log.log" | grep --line-buffered -E "error:|\*\* |$show"
+}
+
+tests() {
+  local log=$1 show=$2
+  shift 2
+  rm -rf "${out:?}/${log:?}.xcresult"
+  xcode "$log" "$show" test-without-building -destination "id=$HINGE_DEVICE" -derivedDataPath "$derived" \
+    -parallel-testing-enabled NO -collect-test-diagnostics never -resultBundlePath "$out/$log.xcresult" "$@" || return
+  # xcodebuild also succeeds when a test name matches nothing.
+  if ! grep -qE "Test Case '.*' passed|✔ Test ([^ ]+\(|\")" "$out/$log.log"; then
+    echo "error: no test ran. Is the name right?"
+    return 1
+  fi
+}
+
+build() {
+  xcode build "warning: .*Katla" build-for-testing -destination 'generic/platform=iOS Simulator' \
+    -derivedDataPath "$derived" ARCHS=arm64
+}
+
+unit() {
+  tests unit "✔|✘|Test run" -skip-testing:KatlaUITests
+}
+
+ui() {
+  local result=0 angle
+  hinge close --wait
+  tests ui "back swipe|Test Case|Executed" "-only-testing:KatlaUITests${1:+/$1}" || result=$?
+  # The pictures the tests took, such as the list after going back.
+  xcrun xcresulttool export attachments --path "$out/ui.xcresult" --output-path "$out/tests" || true
+  angle=$(hinge get)
+  echo "Hinge angle after the tests: $angle"
+  awk -v a="$angle" 'BEGIN { exit !(a < 1) }' || result=1
+  return "$result"
+}
+
+shoot() {
+  sleep 3
+  hinge screenshot "$out/$1.png"
+}
+
+start() {
+  xcrun simctl launch --terminate-running-process "$HINGE_DEVICE" "$app" "$@"
+  sleep 5
+}
+
+shots() {
+  xcrun simctl install "$HINGE_DEVICE" "$derived/Build/Products/Debug-iphonesimulator/Katla.app"
+  hinge close --wait
+  start -sample; shoot closed-list
+  start -sample -open-first; shoot closed-topic
+  # Folding must keep the topic: open and close again without starting over.
+  hinge open --wait; shoot folded-open-topic
+  hinge close --wait; shoot folded-closed-topic
+  hinge open --wait
+  start -sample; shoot open-list
+  start -sample -open-first; shoot open-topic
+  hinge half --wait; shoot half-topic
+}
+
+release() {
+  xcode release "warning: .*Katla" build -configuration Release -destination 'generic/platform=iOS' \
+    -derivedDataPath "$derived-release"
+}
+
+case "${1:-}" in
+  build | unit | shots | release) "$1" ;;
+  ui) ui "${2:-}" ;;
+  *) sed -n '2,10p' "$0"; exit 2 ;;
+esac
