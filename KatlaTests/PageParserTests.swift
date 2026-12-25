@@ -4,6 +4,10 @@ import Testing
 
 @MainActor
 struct PageParserTests {
+    private func page(_ html: String) -> SourcePage {
+        SourcePage(path: SitePath(href: "/konu--12")!, html: html)
+    }
+
     @Test func readsTopicsAndSkipsAds() throws {
         let topics = try PageParser.topics(in: SampleSource.feed)
         try #require(topics.count == 14)
@@ -21,7 +25,8 @@ struct PageParserTests {
     }
 
     @Test func readsEntries() throws {
-        let page = try PageParser.topicPage(in: SampleSource.topic)
+        let page = try PageParser.topicPage(in: page(SampleSource.topic))
+        #expect(page.path.value == "/konu--12")
         #expect(page.title == "katlanan telefonla kitap okumak")
         #expect(page.number == 2)
         #expect(page.count == 13)
@@ -33,7 +38,7 @@ struct PageParserTests {
     }
 
     @Test func rendersTextBreaksAndLinks() throws {
-        let body = try #require(try PageParser.topicPage(in: SampleSource.topic).entries.first?.body)
+        let body = try #require(try PageParser.topicPage(in: page(SampleSource.topic)).entries.first?.body)
         let text = String(body.characters)
         #expect(text.hasPrefix("açınca iki sayfa"))
         #expect(text.hasSuffix("hissediyor.\n\n(bkz: cep kitabı)"))
@@ -46,13 +51,13 @@ struct PageParserTests {
         <h1 id="title" data-title="t"></h1><ul id="entry-item-list"><li data-id="1">
         <div class="content"><a href="javascript:alert(1)">tıkla</a><script>x()</script></div></li></ul>
         """
-        let body = try #require(try PageParser.topicPage(in: html).entries.first?.body)
+        let body = try #require(try PageParser.topicPage(in: page(html)).entries.first?.body)
         #expect(String(body.characters) == "tıkla")
         #expect(body.runs.allSatisfy { $0.link == nil })
     }
 
     @Test func reportsUnknownPages() {
         #expect(throws: PageError.unexpectedPage) { try PageParser.topics(in: "<p>merhaba</p>") }
-        #expect(throws: PageError.unexpectedPage) { try PageParser.topicPage(in: "") }
+        #expect(throws: PageError.unexpectedPage) { try PageParser.topicPage(in: page("")) }
     }
 }

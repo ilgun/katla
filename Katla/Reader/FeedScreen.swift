@@ -7,6 +7,7 @@ struct FeedScreen: View {
     @Environment(Library.self) private var library
     @State private var topics: [TopicSummary] = []
     @State private var failure: String?
+    @State private var refreshFailed = false
     @State private var selection: SitePath?
     @State private var trail: [SitePath] = []
 
@@ -37,7 +38,11 @@ struct FeedScreen: View {
             TopicRow(topic: topic).tag(topic.path)
         }
         .listStyle(.plain)
-        .refreshable { await load() }
+        .refreshable {
+            await load()
+            refreshFailed = failure != nil && !topics.isEmpty
+        }
+        .alert("Liste yenilenemedi", isPresented: $refreshFailed) {} message: { Text(failure ?? "") }
         .overlay {
             if topics.isEmpty {
                 if let failure {

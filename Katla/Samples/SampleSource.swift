@@ -3,8 +3,9 @@ import Foundation
 
 /// Invented pages in the site's markup, for tests and screenshots. No real entries.
 final class SampleSource: PageSource {
-    func html(for path: SitePath) async throws -> String {
-        path.value.hasPrefix("/basliklar") || path.value == "/debe" ? Self.feed : Self.topic
+    func page(at path: SitePath) async throws -> SourcePage {
+        let isFeed = path.value.hasPrefix("/basliklar") || path.value == "/debe"
+        return SourcePage(path: path, html: isFeed ? Self.feed : Self.topic)
     }
 
     static let feed: String = {

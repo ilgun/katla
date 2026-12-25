@@ -12,6 +12,8 @@ struct RootView: View {
                     .zIndex(session.needsReader ? 1 : -1)
                     .accessibilityHidden(!session.needsReader)
             }
+            // Sidebars are translucent; without this the hidden page would show through them.
+            Color(uiColor: .systemBackground).ignoresSafeArea()
             TabView {
                 ForEach(Feed.allCases) { feed in
                     Tab(feed.title, systemImage: feed.symbol) {

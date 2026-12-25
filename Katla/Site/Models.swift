@@ -17,6 +17,7 @@ struct Entry: Identifiable {
 }
 
 struct TopicPage {
+    let path: SitePath
     let title: String
     let entries: [Entry]
     let number: Int

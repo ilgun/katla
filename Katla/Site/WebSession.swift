@@ -15,7 +15,9 @@ final class WebSession: NSObject, PageSource {
     @ObservationIgnored private var state = State.idle
     @ObservationIgnored private var waiters: [CheckedContinuation<Void, any Error>] = []
     @ObservationIgnored private var watchdog: Task<Void, Never>?
+    @ObservationIgnored private var openings = 0
     @ObservationIgnored private var mainFrameStatus = 0
+    @ObservationIgnored private var mainFrameIsChallenge = false
     @ObservationIgnored private var hasContentRules = false
 
     private enum State { case idle, opening, ready }
@@ -30,17 +32,23 @@ final class WebSession: NSObject, PageSource {
         webView.navigationDelegate = self
     }
 
-    func html(for path: SitePath) async throws -> String {
-        try await open()
-        var response = try await fetch(path)
-        if response.isChallenge {
-            // The clearance expired: go through the site's front door again, once.
-            state = state == .ready ? .idle : state
+    func page(at path: SitePath) async throws -> SourcePage {
+        for isRetry in [false, true] {
             try await open()
-            response = try await fetch(path)
+            let session = openings
+            do {
+                let (response, address) = try await fetch(path)
+                if !response.isChallenge {
+                    return SourcePage(path: address, html: try response.html())
+                }
+                // The clearance expired: go through the front door again, unless another
+                // request has already done so.
+                if state == .ready, openings == session { state = .idle }
+            } catch PageError.offline where !isRetry && (state != .ready || openings != session) {
+                // The hidden page was replaced while this request was running.
+            }
         }
-        if response.isChallenge { throw PageError.verificationCancelled }
-        return try response.html()
+        throw PageError.verificationCancelled
     }
 
     func cancelVerification() {
@@ -63,6 +71,7 @@ final class WebSession: NSObject, PageSource {
         await installContentRules()
         guard state == .opening else { return }
         mainFrameStatus = 0
+        mainFrameIsChallenge = false
         webView.load(URLRequest(url: SitePath.origin, timeoutInterval: 30))
         watchdog?.cancel()
         watchdog = Task { [weak self] in
@@ -91,6 +100,7 @@ final class WebSession: NSObject, PageSource {
         needsReader = false
         if case .success = result {
             state = .ready
+            openings += 1
         } else {
             state = .idle
             webView.stopLoading()
@@ -101,6 +111,7 @@ final class WebSession: NSObject, PageSource {
     }
 
     private func isShowingChallenge() async -> Bool {
+        if mainFrameIsChallenge { return true }
         let script = "typeof window._cf_chl_opt !== 'undefined'"
         return (try? await webView.evaluateJavaScript(script) as? Bool) ?? false
     }
@@ -126,7 +137,7 @@ final class WebSession: NSObject, PageSource {
 
     // MARK: - Requests
 
-    private func fetch(_ path: SitePath) async throws -> PageResponse {
+    private func fetch(_ path: SitePath) async throws -> (PageResponse, SitePath) {
         let script = """
         const response = await fetch(url, {
           credentials: 'include',
@@ -135,6 +146,7 @@ final class WebSession: NSObject, PageSource {
         });
         return {
           status: response.status,
+          address: response.url,
           mitigation: response.headers.get('cf-mitigated') ?? '',
           body: await response.text()
         };
@@ -149,9 +161,10 @@ final class WebSession: NSObject, PageSource {
         }
         guard let result = result as? [String: Any],
               let status = result["status"] as? Int,
-              let body = result["body"] as? String
+              let body = result["body"] as? String,
+              let address = (result["address"] as? String).flatMap(SitePath.init(href:))
         else { throw PageError.unexpectedPage }
-        return PageResponse(status: status, mitigation: result["mitigation"] as? String, body: body)
+        return (PageResponse(status: status, mitigation: result["mitigation"] as? String, body: body), address)
     }
 }
 
@@ -164,6 +177,7 @@ extension WebSession: WKNavigationDelegate {
     func webView(_ webView: WKWebView, decidePolicyFor response: WKNavigationResponse) async -> WKNavigationResponsePolicy {
         if response.isForMainFrame, let http = response.response as? HTTPURLResponse {
             mainFrameStatus = http.statusCode
+            mainFrameIsChallenge = http.value(forHTTPHeaderField: "cf-mitigated")?.lowercased() == "challenge"
         }
         return .allow
     }

@@ -28,8 +28,8 @@ enum PageParser {
         }
     }
 
-    static func topicPage(in html: String) throws -> TopicPage {
-        guard let document = try? HTML(html: html, encoding: .utf8),
+    static func topicPage(in page: SourcePage) throws -> TopicPage {
+        guard let document = try? HTML(html: page.html, encoding: .utf8),
               let heading = document.at_xpath("//h1[@id='title']")
         else { throw PageError.unexpectedPage }
 
@@ -45,6 +45,7 @@ enum PageParser {
         }
         let pager = document.at_xpath("//div[\(hasClass("pager"))]")
         return TopicPage(
+            path: page.path,
             title: (heading["data-title"] ?? heading.text ?? "").collapsingWhitespace,
             entries: entries,
             number: pager?["data-currentpage"].flatMap(Int.init) ?? 1,

@@ -25,10 +25,10 @@ final class Library {
     }
 
     func topics(in feed: Feed) async throws -> [TopicSummary] {
-        try PageParser.topics(in: await source.html(for: feed.path))
+        try PageParser.topics(in: await source.page(at: feed.path).html)
     }
 
     func topicPage(at path: SitePath) async throws -> TopicPage {
-        try PageParser.topicPage(in: await source.html(for: path))
+        try PageParser.topicPage(in: await source.page(at: path))
     }
 }

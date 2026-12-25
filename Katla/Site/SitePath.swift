@@ -1,10 +1,11 @@
 import Foundation
 
-/// A page on the site, stored as an absolute path plus query ("/some-topic--123?p=2").
+/// A page on the site ("/some-topic--123?p=2"). Its host is always the site's own.
 struct SitePath: Hashable {
     static let origin = URL(string: "https://eksisozluk.com/")!
 
-    let value: String
+    private let path: String
+    private let query: String?
 
     /// Accepts relative and absolute links. Returns nil for anything outside the site.
     init?(href: String) {
@@ -13,11 +14,25 @@ struct SitePath: Hashable {
               url.host() == "eksisozluk.com" || url.host() == "www.eksisozluk.com",
               let parts = URLComponents(url: url, resolvingAgainstBaseURL: false)
         else { return nil }
-        let path = parts.percentEncodedPath.isEmpty ? "/" : parts.percentEncodedPath
-        value = path + (parts.percentEncodedQuery.map { "?" + $0 } ?? "")
+        self.init(parts)
     }
 
-    var url: URL { URL(string: value, relativeTo: Self.origin)!.absoluteURL }
+    private init(_ parts: URLComponents) {
+        path = parts.percentEncodedPath.isEmpty ? "/" : parts.percentEncodedPath
+        query = parts.percentEncodedQuery
+    }
+
+    var value: String { path + (query.map { "?" + $0 } ?? "") }
+
+    var url: URL { components.url! }
+
+    /// Topics, single entries and "(bkz: ...)" searches: the pages the app can show itself.
+    var isReadable: Bool {
+        if path == "/" { return queryNames.contains("q") }
+        return path.wholeMatch(of: /\/entry\/\d+/) != nil || path.wholeMatch(of: /\/[^\/]+--\d+/) != nil
+    }
+
+    var isFiltered: Bool { queryNames.contains("a") || queryNames.contains("day") }
 
     func page(_ number: Int) -> SitePath {
         settingQuery { items in
@@ -29,16 +44,25 @@ struct SitePath: Hashable {
     /// The same topic without filters such as "?a=popular".
     var unfiltered: SitePath { settingQuery { $0.removeAll() } }
 
-    var isFiltered: Bool {
-        URLComponents(url: url, resolvingAgainstBaseURL: false)?
-            .queryItems?.contains { $0.name == "a" || $0.name == "day" } ?? false
+    // Built from parts rather than by resolving `value`: a path like "//example.com" would
+    // otherwise be read as another host.
+    private var components: URLComponents {
+        var parts = URLComponents()
+        parts.scheme = "https"
+        parts.host = "eksisozluk.com"
+        parts.percentEncodedPath = path
+        parts.percentEncodedQuery = query
+        return parts
     }
 
+    private var queryNames: [String] { components.queryItems?.map(\.name) ?? [] }
+
+    // Works on the encoded items so that "%2B" doesn't turn into a space.
     private func settingQuery(_ change: (inout [URLQueryItem]) -> Void) -> SitePath {
-        var parts = URLComponents(url: url, resolvingAgainstBaseURL: false)!
-        var items = parts.queryItems ?? []
+        var parts = components
+        var items = parts.percentEncodedQueryItems ?? []
         change(&items)
-        parts.queryItems = items.isEmpty ? nil : items
-        return SitePath(href: parts.string!)!
+        parts.percentEncodedQueryItems = items.isEmpty ? nil : items
+        return SitePath(parts)
     }
 }

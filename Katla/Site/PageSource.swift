@@ -1,7 +1,13 @@
 import Foundation
 
 protocol PageSource: AnyObject {
-    func html(for path: SitePath) async throws -> String
+    func page(at path: SitePath) async throws -> SourcePage
+}
+
+struct SourcePage {
+    /// Where the page really is; searches such as "/?q=..." redirect to a topic.
+    let path: SitePath
+    let html: String
 }
 
 enum PageError: LocalizedError, Equatable {

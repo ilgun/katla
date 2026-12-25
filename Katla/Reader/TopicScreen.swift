@@ -7,6 +7,7 @@ struct TopicScreen: View {
     @Environment(Library.self) private var library
     @State private var request: Request
     @State private var page: TopicPage?
+    @State private var shown: Request?
     @State private var failure: String?
 
     /// Changing this loads a page; `attempt` lets a failed page be asked for again.
@@ -36,7 +37,7 @@ struct TopicScreen: View {
         .toolbar { toolbar }
         .task(id: request) { await load() }
         .environment(\.openURL, OpenURLAction { url in
-            guard let path = SitePath(href: url.absoluteString) else { return .systemAction }
+            guard let path = SitePath(href: url.absoluteString), path.isReadable else { return .systemAction }
             open(path)
             return .handled
         })
@@ -49,8 +50,8 @@ struct TopicScreen: View {
                     .font(.title2.bold())
                     .accessibilityAddTraits(.isHeader)
                     .padding(.vertical, 16)
-                if request.path.isFiltered {
-                    Button("Tüm entry'leri göster") { request = Request(path: request.path.unfiltered) }
+                if page.path.isFiltered {
+                    Button("Tüm entry'leri göster") { request = Request(path: page.path.unfiltered) }
                         .padding(.bottom, 12)
                 }
                 if page.entries.isEmpty {
@@ -97,20 +98,26 @@ struct TopicScreen: View {
             }
         }
         ToolbarItem(placement: .secondaryAction) {
-            ShareLink("Başlığı paylaş", item: request.path.url)
+            ShareLink("Başlığı paylaş", item: (page?.path ?? request.path).url)
         }
     }
 
     private func turn(to number: Int) {
-        request = Request(path: request.path.page(number))
+        request = Request(path: (page?.path ?? request.path).page(number))
     }
 
     private func load() async {
+        // This also runs when the reader comes back to this screen; keep their place then.
+        guard shown != request else { return }
         failure = nil
         page = nil
+        shown = nil
         do {
             let loaded = try await library.topicPage(at: request.path)
-            if !Task.isCancelled { page = loaded }
+            if !Task.isCancelled {
+                page = loaded
+                shown = request
+            }
         } catch {
             if !Task.isCancelled { failure = error.localizedDescription }
         }
