@@ -51,7 +51,7 @@ final class SampleSource: PageSource {
             title = parts?.queryItems?.first { $0.name == "q" }?.value?.replacing("+", with: " ") ?? topics[0].0
         }
         if title == topics[0].0 {
-            return topic.replacing(#"data-currentpage="2""#, with: #"data-currentpage="\(requested ?? 2)""#)
+            return topic.replacing(#"data-currentpage="2""#, with: "data-currentpage=\"\(requested ?? 2)\"")
         }
         let items = (entries[title] ?? otherEntries).enumerated().map { index, entry in
             """

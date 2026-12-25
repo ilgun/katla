@@ -81,7 +81,7 @@ struct RootView: View {
                 Toggle(isOn: Binding(get: { reader.tab == feed }, set: { _ in reader.tab = feed })) {
                     Label(feed.title, systemImage: feed.symbol)
                 }
-                .tint(Palette.separator)
+                .tint(Palette.textSecondary)
                 .accessibilityAddTraits(reader.tab == feed ? .isSelected : [])
             }
         }
