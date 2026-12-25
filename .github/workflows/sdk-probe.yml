@@ -16,15 +16,7 @@ jobs:
       - name: Print declarations
         run: |
           sdk=$(xcrun --sdk iphonesimulator --show-sdk-path)
-          for m in SwiftUI SwiftUICore; do
-            f=$(ls $sdk/System/Library/Frameworks/$m.framework/Modules/$m.swiftmodule/arm64-apple-ios*.swiftinterface | grep -v private | head -1)
-            echo "===== $m $f ====="
-            echo "----- declarations new in iOS 27.1"
-            grep -n -A4 '@available(iOS 27\.1' "$f" | head -600
-            echo "----- names from the handoff"
-            grep -n -E 'ToolbarOverflowMenu|visibilityPriority|VisibilityPriority|ReservedRegion|reservedRegions|[Vv]erticalBar|DevicePosture|[Hh]inge' "$f" | head -150
-          done
-          echo "===== UIKit ====="
-          h=$sdk/System/Library/Frameworks/UIKit.framework/Headers
-          grep -rn -E 'ios\(27\.1' $h | head -80
-          grep -rn -E 'interactiveContentPopGestureRecognizer' $h
+          f=$(ls $sdk/System/Library/Frameworks/SwiftUI.framework/Modules/SwiftUI.swiftmodule/arm64-apple-ios*.swiftinterface | grep -v private | head -1)
+          for r in 12885,12935 20790,20835 25395,25440 31125,31160; do echo "--- $r"; sed -n "${r}p" "$f"; done
+          echo "--- toolbar/search/vertical names"
+          grep -n -E "public (nonisolated )?(func|static var|struct|enum).*([Tt]oolbar|[Vv]ertical[A-Z]|splitView)" "$f" | cut -c1-260 | head -150
