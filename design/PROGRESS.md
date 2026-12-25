@@ -4,8 +4,8 @@
 
 Branch `milestone-1`, draft pull request #5 into `design-handoff`.
 
-**Status: not finished.** The last changes have not been through CI. No run has yet shown the
-20-round back swipe test passing.
+**Status: built and checked on the simulator, waiting for review and a try on the phone.** The
+full check on the pull request is the run that counts.
 
 ### Done
 
@@ -18,31 +18,37 @@ Branch `milestone-1`, draft pull request #5 into `design-handoff`.
 - A UI test target for the back swipe, unit tests for the new state.
 - `testflight.yml` (never run) and a placeholder app icon.
 
-### Checked on the iPhone Duo simulator (earlier commits of this branch)
+### Checked on the iPhone Duo simulator
 
-- The build and unit tests passed (run 51784036014, before the later fixes).
+- The back swipe from the middle of the entry text: 20 of 20 in two full runs of the UI tests,
+  with the topic marked and its row at the same place every time. The touch path is
+  (178, 233) to (448, 233) on a 466 pt wide screen.
+- Back after following a link, and after next topic. Tabs in the strip change the list and report
+  the selected trait.
+- The unit tests pass. A Release build for a device compiles.
+- Screenshots: closed list, closed topic, debe, the list after going back, open list, open topic,
+  half open. A topic open while the phone is opened and closed stays open.
 - The system draws the strip, closed and open. No `TabView`.
-- Tabs in the strip change the list and report the selected trait.
-- Screenshots: closed list, closed topic, debe, open list, open topic, half open. A topic open
-  while the phone is opened and closed stays open.
 
-### The back swipe and XCUITest
+### What the back swipe work turned up
 
-A drag built with `press(forDuration:thenDragTo:)` that rests 0.05 s before moving went back
-0 times in 5, both here and in a bare `NavigationStack` (run 51794537788). `swipeRight()` and a
-drag with no rest went back 5 times in 5 in both. So the failures of the first test were about
-how the test touched the screen, not about this app. Worth a try by hand: rest a finger on an
-entry, then swipe.
-
-`textSelection(.enabled)` made no difference that could be told apart from the above, so it stays.
+- **The list moved on return.** The bar over the list left as it scrolled down and came back after
+  a topic, moving every row 58 pt. The bar over the list now never minimizes.
+- **`swipeRight()` starts near the left**, at x 66 to 78, so the test drags from the centre of the
+  text.
+- **A drag that rests 0.05 s before moving did not go back**: 0 times in 5, here and in a bare
+  `NavigationStack`.
+- **A short drag does not always go back.** 230 pt is half the screen: it missed 2 times in 13,
+  while 270 pt and a faster 230 pt went back 13 of 13. The test drags 270 pt. These are system
+  behaviours, so try them by hand: rest a finger before swiping, and swipe short and slowly.
+- One run failed in round 20 although the list was back: a single accessibility query took 9 s.
+  The waits in the test are 30 s now.
 
 ### Not checked
 
-- The 20-round test with `swipeRight()`, and where on the text that swipe starts.
-- The fixes made after review, including the open picker without a bar above it.
-- A Release build for a device.
 - The live site, a real phone, a TestFlight upload.
 - Loading and failure screens, the site check screen, VoiceOver, larger text sizes.
+- Opening the phone on the list and closing it again, on the simulator (unit tested only).
 
 ### Left for later milestones (no controls on screen for them)
 
@@ -63,7 +69,7 @@ entry, then swipe.
   unless the reader used the topic meanwhile.
 - Changing tab starts that list at the top.
 - Picking a topic again after going back loads it afresh.
-- List titles use the system font.
+- List titles use the system font, and their bar stays while the list scrolls.
 - Error messages in `PageError` and the tab names are not in the String Catalog, to leave
   `Katla/Site/` alone. The one change there is debe's symbol, `trophy` to `star`.
 
