@@ -91,15 +91,75 @@ start() {
   sleep 5
 }
 
+app_pid() { pgrep -f "$HINGE_DEVICE.*Katla.app/Katla" | head -1 || true; }
+
+# How much of one second the app's main thread spent waiting for events, in percent: near 100 when
+# it is free, near 0 when it is stuck or busy.
+idle_share() { # sample file
+  awk '/com\.apple\.main-thread/ && !total { total = $1; inside = 1; next }
+    inside && /Thread_[0-9]/ { inside = 0 }
+    inside && /__CFRunLoopServiceMachPort / { for (i = 2; i <= NF; i++) if ($i == "__CFRunLoopServiceMachPort") idle += $(i - 1) }
+    END { if (total) printf "%d\n", idle * 100 / total; else print 0 }' "$1"
+}
+
+# Whether the display that belongs to this pose is the only active one, as hinge itself asks.
+switched() { # open | close
+  local active
+  active=$(hinge posture | grep "(active)") || return 1
+  [[ $(wc -l <<< "$active") -eq 1 && $active != *"backlight: off"* ]] || return 1
+  if [[ $1 == close ]]; then [[ $active == *"(primary)"* ]]; else [[ $active != *"(primary)"* ]]; fi
+}
+
+evidence() {
+  local pid d
+  pid=$(app_pid)
+  echo "App pid ${pid:-gone}, load $(sysctl -n vm.loadavg)"
+  if [[ -n $pid ]]; then
+    ps -o pid=,%cpu=,rss=,state= -p "$pid" || true
+    sample "$pid" 5 -file "$out/fold-failed-app.txt" > /dev/null 2>&1 || echo "no sample of the app"
+  fi
+  hinge posture || true
+  for d in LCD LCD-1; do
+    xcrun simctl io "$HINGE_DEVICE" screenshot --display="$d" "$out/fold-failed-$d.png" > /dev/null 2>&1 \
+      || echo "no picture of $d"
+  done
+}
+
+# hinge gives the display 30 s to follow a fold. On a busy Mac that has taken minutes while the app
+# sat idle. So wait longer for the same fold, without asking for another one, but only as long as the
+# app is free: a stuck app fails the step, and so does a display that never switches.
+fold() { # open | close
+  local to=$1 began=$SECONDS pid idle busy=0
+  if hinge "$to" --wait 2> "$out/hinge-error.txt"; then return; fi
+  cat "$out/hinge-error.txt"
+  if grep -q "did not finish switching" "$out/hinge-error.txt"; then
+    pid=$(app_pid)
+    while [[ -n $pid && $(app_pid) == "$pid" ]] && ((SECONDS - began < ${FOLD_LIMIT:-300})); do
+      idle=0
+      if sample "$pid" 1 -file "$out/app-sample.txt" > /dev/null 2>&1; then idle=$(idle_share "$out/app-sample.txt"); fi
+      echo "Waiting for the same $to: $((SECONDS - began)) s, app main thread idle $idle %, load $(sysctl -n vm.loadavg)"
+      if ((idle < 50)); then busy=$((busy + 1)); else busy=0; fi
+      if ((busy >= 3)); then echo "The app is not free: it may be what holds up the fold."; break; fi
+      if ((busy == 0)) && switched "$to"; then
+        echo "The display switched $((SECONDS - began)) s after the fold was asked for."
+        return 0
+      fi
+      sleep 5
+    done
+  fi
+  evidence
+  return 1
+}
+
 shots() {
   xcrun simctl install "$HINGE_DEVICE" "$derived/Build/Products/Debug-iphonesimulator/Katla.app"
   hinge close --wait
   start -sample; shoot closed-list
   start -sample -open-first; shoot closed-topic
   # Folding must keep the topic: open and close again without starting over.
-  hinge open --wait; shoot folded-open-topic
-  hinge close --wait; shoot folded-closed-topic
-  hinge open --wait
+  fold open; shoot folded-open-topic
+  fold close; shoot folded-closed-topic
+  fold open
   start -sample; shoot open-list
   start -sample -open-first; shoot open-topic
   hinge half --wait; shoot half-topic
