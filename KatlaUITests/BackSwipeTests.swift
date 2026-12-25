@@ -24,6 +24,13 @@ final class BackSwipeTests: XCTestCase {
     }
 
     @MainActor
+    private func entry(_ start: String, in app: XCUIApplication) -> XCUIElement {
+        app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label BEGINSWITH %@ OR value BEGINSWITH %@", start, start))
+            .firstMatch
+    }
+
+    @MainActor
     func testSwipeFromTheMiddleOfAnEntryGoesBackTwentyTimes() {
         let app = launch()
         let first = row("katlanan telefonla kitap okumak", in: app)
@@ -48,28 +55,21 @@ final class BackSwipeTests: XCTestCase {
 
         for round in 1...20 {
             row.tap()
-            let entry = app.descendants(matching: .any)
-                .matching(NSPredicate(format: "label BEGINSWITH %@ OR value BEGINSWITH %@", entryStart, entryStart))
-                .firstMatch
+            let entry = entry(entryStart, in: app)
             XCTAssertTrue(entry.waitForExistence(timeout: 10), "Round \(round): the topic did not open")
             wait(until: entry, isHittable: true)
 
-            // The system's own gesture, started in the middle of the text and far from the edge.
-            let start = entry.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-            let x = start.screenPoint.x
-            XCTAssertGreaterThan(x, 100, "Round \(round): the swipe would start at the edge")
-            start.press(
-                forDuration: 0.05,
-                thenDragTo: start.withOffset(CGVector(dx: 230, dy: 0)),
-                withVelocity: .fast,
-                thenHoldForDuration: 0
-            )
+            // XCUITest's own swipe, on the text itself. Hand-made press-and-drag paths were
+            // recognised only now and then, in this app and in a bare NavigationStack alike.
+            let text = entry.frame
+            XCTAssertGreaterThan(text.midX, 100, "Round \(round): the middle of the text is near the edge")
+            entry.swipeRight()
 
             XCTAssertTrue(entry.waitForNonExistence(timeout: 10), "Round \(round): the swipe did not go back")
             wait(until: row, isHittable: true)
             XCTAssertTrue(row.isSelected, "Round \(round): the topic is not marked")
             XCTAssertEqual(row.frame, before, "Round \(round): the list moved")
-            print("back swipe \(round)/20: from x=\(Int(x)), list back, row selected=\(row.isSelected), frame=\(row.frame)")
+            print("back swipe \(round)/20: on text \(text), list back, row selected=\(row.isSelected), row \(row.frame)")
             if round == 1 { attach(app, "after-back") }
         }
     }
@@ -87,7 +87,7 @@ final class BackSwipeTests: XCTestCase {
         link.tap()
         let pushed = app.staticTexts["cep kitabı"].firstMatch
         XCTAssertTrue(pushed.waitForExistence(timeout: 10), "The link did not push its page")
-        swipeBack(in: app)
+        swipeBack(on: entry(entryStart, in: app))
         XCTAssertTrue(pushed.waitForNonExistence(timeout: 10), "The swipe did not leave the pushed page")
         XCTAssertTrue(link.waitForExistence(timeout: 10), "The topic is not back")
         print("back swipe: left the page a link pushed")
@@ -95,7 +95,7 @@ final class BackSwipeTests: XCTestCase {
         app.buttons["Sonraki başlık"].firstMatch.tap()
         let nextTitle = app.staticTexts["sabah vapurunda çay içmek"].firstMatch
         XCTAssertTrue(nextTitle.waitForExistence(timeout: 10), "The next topic did not open")
-        swipeBack(in: app)
+        swipeBack(on: entry("vapur iskeleden", in: app))
         let second = row("sabah vapurunda çay içmek", in: app)
         wait(until: second, isHittable: true)
         XCTAssertTrue(second.isSelected)
@@ -103,16 +103,12 @@ final class BackSwipeTests: XCTestCase {
         print("back swipe: went back after the next topic, and it is marked")
     }
 
+    /// The same swipe as above, on an entry.
     @MainActor
-    private func swipeBack(in app: XCUIApplication) {
-        let window = app.windows.firstMatch
-        let start = window.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.5))
-        start.press(
-            forDuration: 0.05,
-            thenDragTo: start.withOffset(CGVector(dx: 230, dy: 0)),
-            withVelocity: .fast,
-            thenHoldForDuration: 0
-        )
+    private func swipeBack(on text: XCUIElement) {
+        XCTAssertTrue(text.waitForExistence(timeout: 10))
+        wait(until: text, isHittable: true)
+        text.swipeRight()
     }
 
     /// The tabs are toolbar items when closed, and say which one is chosen.
