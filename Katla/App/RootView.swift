@@ -1,8 +1,12 @@
 import SwiftUI
 import WebKit
 
+/// One split view for every pose: topics on the left and entries on the right when there is
+/// room, one column with the system's back gesture when there isn't.
 struct RootView: View {
     @Environment(Library.self) private var library
+    @Environment(ReaderState.self) private var reader
+    @Environment(\.horizontalSizeClass) private var sizeClass
 
     var body: some View {
         ZStack {
@@ -13,16 +17,88 @@ struct RootView: View {
                     .accessibilityHidden(!session.needsReader)
             }
             // Sidebars are translucent; without this the hidden page would show through them.
-            Color(uiColor: .systemBackground).ignoresSafeArea()
-            TabView {
-                ForEach(Feed.allCases) { feed in
-                    Tab(feed.title, systemImage: feed.symbol) {
-                        FeedScreen(feed: feed)
+            Palette.background.ignoresSafeArea()
+            split
+                .accessibilityHidden(library.session?.needsReader ?? false)
+        }
+        .tint(Palette.textPrimary)
+        .onChange(of: sizeClass, initial: true) {
+            if sizeClass == .regular { reader.widen() }
+        }
+    }
+
+    private var split: some View {
+        @Bindable var reader = reader
+        let isOpen = sizeClass == .regular
+
+        return NavigationSplitView {
+            TopicList()
+                .safeAreaInset(edge: .top) {
+                    if isOpen { tabPicker }
+                }
+                .navigationTitle(reader.tab.title)
+                .navigationBarTitleDisplayMode(.inline)
+                // Open, the picker names the list.
+                .toolbar(removing: isOpen ? .title : nil)
+                .toolbar(removing: .sidebarToggle)
+                .toolbar {
+                    if !isOpen { tabItems }
+                }
+                .navigationSplitViewColumnWidth(min: 260, ideal: 312, max: 380)
+        } detail: {
+            NavigationStack(path: $reader.detailPath) {
+                Group {
+                    if let topic = reader.currentTopic {
+                        TopicScreen(path: topic, isFromList: true)
+                            .id(reader.visit)
+                    } else {
+                        nothingChosen
                     }
                 }
+                .navigationDestination(for: SitePath.self) { TopicScreen(path: $0, isFromList: false) }
             }
-            .accessibilityHidden(library.session?.needsReader ?? false)
         }
+        .navigationSplitViewStyle(.balanced)
+    }
+
+    private var tabPicker: some View {
+        @Bindable var reader = reader
+        return Picker("Liste", selection: $reader.tab) {
+            ForEach(Feed.allCases) { feed in
+                Text(feed.title).tag(feed)
+            }
+        }
+        .pickerStyle(.segmented)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+    }
+
+    /// Closed, the tabs are ordinary toolbar items; the system stacks them in its strip.
+    private var tabItems: some ToolbarContent {
+        ToolbarItemGroup(placement: .bottomBar) {
+            ForEach(Feed.allCases) { feed in
+                // A toggle, so that the system draws the chosen tab as chosen.
+                Toggle(isOn: Binding(get: { reader.tab == feed }, set: { _ in reader.tab = feed })) {
+                    Label(feed.title, systemImage: feed.symbol)
+                }
+                .tint(Palette.separator)
+                .accessibilityAddTraits(reader.tab == feed ? .isSelected : [])
+            }
+        }
+        .visibilityPriority(.high)
+    }
+
+    private var nothingChosen: some View {
+        ContentUnavailableView {
+            Text("Bir başlık seç")
+                .font(Typeface.button)
+                .foregroundStyle(Palette.textPrimary)
+        } description: {
+            Text("Soldaki listeden seçtiğin başlık burada açılır.")
+                .font(Typeface.meta)
+                .foregroundStyle(Palette.textSecondary)
+        }
+        .background(Palette.background)
     }
 }
 
@@ -34,18 +110,22 @@ private struct VerificationView: View {
         VStack(spacing: 0) {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Site senden kısa bir doğrulama istiyor").font(.headline)
+                    Text("Site senden kısa bir doğrulama istiyor")
+                        .font(Typeface.button)
+                        .foregroundStyle(Palette.textPrimary)
                     Text("Tamamlayınca kaldığın yere döneceksin.")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .font(Typeface.meta)
+                        .foregroundStyle(Palette.textSecondary)
                 }
                 Spacer()
                 Button("Vazgeç") { session.cancelVerification() }
+                    .font(Typeface.button)
+                    .foregroundStyle(Palette.link)
             }
             .padding()
             BrowserHost(webView: session.webView)
         }
-        .background(Color(uiColor: .systemBackground))
+        .background(Palette.background)
     }
 }
 

@@ -11,7 +11,7 @@ concurrency:
 jobs:
   build:
     runs-on: xcode-27
-    timeout-minutes: 45
+    timeout-minutes: 60
     env:
       HOMEBREW_NO_AUTO_UPDATE: 1
     steps:
@@ -25,28 +25,50 @@ jobs:
           xcodegen generate
       - uses: artemnovichkov/hinge@8dd901d7042e2235d94ec0476f027571147d4c10 # v0.4.1
         id: hinge
-      - name: Build and test
+      - name: Build and unit test
         run: |
           set -o pipefail
-          xcodebuild test -project Katla.xcodeproj -scheme Katla \
+          xcodebuild test -project Katla.xcodeproj -scheme Katla -skip-testing:KatlaUITests \
             -destination "id=${{ steps.hinge.outputs.udid }}" -parallel-testing-enabled NO \
             -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 | tee build.log \
-            | grep -E "error:|warning: .*Katla|✔|✘|Test run|\*\* " 
+            | grep -E "error:|warning: .*Katla|✔|✘|Test run|\*\* "
+      - name: Back swipe test, closed
+        run: |
+          set -o pipefail
+          hinge close --wait
+          xcodebuild test -project Katla.xcodeproj -scheme Katla -only-testing:KatlaUITests \
+            -destination "id=${{ steps.hinge.outputs.udid }}" -parallel-testing-enabled NO \
+            -derivedDataPath build -resultBundlePath ui.xcresult CODE_SIGNING_ALLOWED=NO 2>&1 | tee ui.log \
+            | grep -E "error:|back swipe|Test Case|Executed|\*\* "
+          angle=$(hinge get)
+          echo "Hinge angle after the tests: $angle"
+          awk -v a="$angle" 'BEGIN { exit !(a < 1) }'
+      - name: Release build for a device
+        run: |
+          set -o pipefail
+          xcodebuild build -project Katla.xcodeproj -scheme Katla -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath build-release CODE_SIGNING_ALLOWED=NO 2>&1 \
+            | tee release.log | grep -E "error:|warning: .*Katla|\*\* "
       - name: Take screenshots in every pose
+        if: ${{ !cancelled() }}
         run: |
           app=io.github.ilgun.katla
           xcrun simctl install "$HINGE_DEVICE" build/Build/Products/Debug-iphonesimulator/Katla.app
           mkdir -p shots
           shoot() { sleep 3; hinge screenshot "shots/$1.png"; }
           start() { xcrun simctl launch --terminate-running-process "$HINGE_DEVICE" "$app" "$@"; sleep 5; }
-          start -sample
-          hinge close --wait; shoot closed-list
+          hinge close --wait
+          start -sample; shoot closed-list
           start -sample -open-first; shoot closed-topic
-          hinge open --wait; shoot open-topic
-          hinge half --wait; shoot half-topic
+          # Folding must keep the topic: open and close again without starting over.
+          hinge open --wait; shoot folded-open-topic
+          hinge close --wait; shoot folded-closed-topic
           hinge open --wait
-          xcrun simctl ui "$HINGE_DEVICE" appearance dark; shoot open-dark
           start -sample; shoot open-list
+          start -sample -open-first; shoot open-topic
+          hinge half --wait; shoot half-topic
+          # The pictures the UI tests took, such as the list after going back.
+          if [ -d ui.xcresult ]; then xcrun xcresulttool export attachments --path ui.xcresult --output-path shots/tests; fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -54,4 +76,6 @@ jobs:
           path: |
             shots
             build.log
+            ui.log
+            release.log
           retention-days: 14

@@ -15,7 +15,7 @@ sponsored by Ekşi Teknoloji.
 
 ## Building
 
-Needs Xcode 27.1 or later and [XcodeGen](https://github.com/yonaskolb/XcodeGen).
+Needs Xcode 27.1 or later (the app runs on iOS 27.1 and up) and [XcodeGen](https://github.com/yonaskolb/XcodeGen).
 
 ```bash
 xcodegen generate
@@ -25,5 +25,9 @@ open Katla.xcodeproj
 Launch with `-sample` (debug builds only) to use invented sample pages instead of the live site.
 Pull requests are built and tested on GitHub's Macs, which also upload iPhone Duo screenshots
 in the closed, half-open and open poses.
+A UI test folds the simulator closed and swipes back from the middle of an entry twenty times.
+
+A push to a branch named `testflight` sends a build to TestFlight; the secrets it needs are listed in
+[`.github/workflows/testflight.yml`](.github/workflows/testflight.yml).
 
 See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for the open-source code used here.

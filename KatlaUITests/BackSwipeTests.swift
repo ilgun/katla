@@ -1,0 +1,115 @@
+import XCTest
+
+/// Going back is the reason the app exists. These run on the closed iPhone Duo:
+/// the workflow folds the simulator before it starts them.
+final class BackSwipeTests: XCTestCase {
+    private let topic = "pencere önünde uyuyan kedi"
+    private let entryStart = "bunu ilk fark ettiğimde"
+
+    @MainActor
+    private func launch() -> XCUIApplication {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-sample"]
+        app.launch()
+        let window = app.windows.firstMatch.frame
+        print("back swipe: window \(window.width) x \(window.height)")
+        XCTAssertLessThan(window.width, 600, "The phone is not closed")
+        return app
+    }
+
+    @MainActor
+    private func row(_ title: String, in app: XCUIApplication) -> XCUIElement {
+        app.descendants(matching: .any).matching(identifier: "topic:\(title)").firstMatch
+    }
+
+    @MainActor
+    func testSwipeFromTheMiddleOfAnEntryGoesBackTwentyTimes() {
+        let app = launch()
+        let first = row("katlanan telefonla kitap okumak", in: app)
+        XCTAssertTrue(first.waitForExistence(timeout: 30))
+        let firstBefore = first.frame
+
+        // A slow drag that is held at the end, so the list does not keep coasting.
+        let window = app.windows.firstMatch
+        window.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.8)).press(
+            forDuration: 0.05,
+            thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.25)),
+            withVelocity: .slow,
+            thenHoldForDuration: 0.5
+        )
+
+        let row = row(topic, in: app)
+        XCTAssertTrue(row.waitForExistence(timeout: 10))
+        XCTAssertTrue(row.isHittable)
+        let before = row.frame
+        XCTAssertFalse(first.exists && first.frame == firstBefore, "The list was not scrolled")
+        XCTAssertFalse(row.isSelected)
+
+        for round in 1...20 {
+            row.tap()
+            let entry = app.descendants(matching: .any)
+                .matching(NSPredicate(format: "label BEGINSWITH %@ OR value BEGINSWITH %@", entryStart, entryStart))
+                .firstMatch
+            XCTAssertTrue(entry.waitForExistence(timeout: 10), "Round \(round): the topic did not open")
+            wait(until: entry, isHittable: true)
+
+            // The system's own gesture, started in the middle of the text and far from the edge.
+            let start = entry.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            let x = start.screenPoint.x
+            XCTAssertGreaterThan(x, 100, "Round \(round): the swipe would start at the edge")
+            start.press(
+                forDuration: 0.05,
+                thenDragTo: start.withOffset(CGVector(dx: 230, dy: 0)),
+                withVelocity: .fast,
+                thenHoldForDuration: 0
+            )
+
+            XCTAssertTrue(entry.waitForNonExistence(timeout: 10), "Round \(round): the swipe did not go back")
+            wait(until: row, isHittable: true)
+            XCTAssertTrue(row.isSelected, "Round \(round): the topic is not marked")
+            XCTAssertEqual(row.frame, before, "Round \(round): the list moved")
+            print("back swipe \(round)/20: from x=\(Int(x)), list back, row selected=\(row.isSelected), frame=\(row.frame)")
+            if round == 1 { attach(app, "after-back") }
+        }
+    }
+
+    /// The tabs are toolbar items when closed, and say which one is chosen.
+    @MainActor
+    func testTabsInTheStripChangeTheList() {
+        let app = launch()
+        XCTAssertTrue(row("katlanan telefonla kitap okumak", in: app).waitForExistence(timeout: 30))
+        print(app.debugDescription)
+
+        let types = [XCUIElement.ElementType.button, .switch, .toggle].map(\.rawValue)
+        func tab(_ name: String) -> XCUIElement {
+            app.descendants(matching: .any)
+                .matching(NSPredicate(format: "label == %@ AND elementType IN %@", name, types))
+                .firstMatch
+        }
+        XCTAssertTrue(tab("gündem").isSelected)
+        tab("debe").tap()
+        XCTAssertTrue(row("pazar sabahı kahvaltısı", in: app).waitForExistence(timeout: 10))
+        XCTAssertTrue(tab("debe").isSelected)
+        XCTAssertFalse(tab("gündem").isSelected)
+        attach(app, "debe")
+        tab("gündem").tap()
+        XCTAssertTrue(row("katlanan telefonla kitap okumak", in: app).waitForExistence(timeout: 10))
+    }
+
+    @MainActor
+    private func attach(_ app: XCUIApplication, _ name: String) {
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
+    @MainActor
+    private func wait(until element: XCUIElement, isHittable: Bool) {
+        let expectation = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "hittable == %d", isHittable), object: element
+        )
+        XCTAssertEqual(XCTWaiter().wait(for: [expectation], timeout: 10), .completed)
+    }
+}
