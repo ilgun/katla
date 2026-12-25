@@ -23,7 +23,7 @@ struct RootView: View {
         }
         .tint(Palette.textPrimary)
         .onChange(of: sizeClass, initial: true) {
-            if sizeClass == .regular { reader.widen() }
+            if sizeClass == .regular { reader.widen() } else { reader.narrow() }
         }
     }
 

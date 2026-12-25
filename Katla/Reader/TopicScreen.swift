@@ -13,7 +13,7 @@ struct TopicScreen: View {
 
     /// Known from the list before the page has arrived.
     private var title: String {
-        state.page?.title ?? (isFromList ? reader.currentTitle : nil) ?? ""
+        state.title ?? (isFromList ? reader.currentTitle : nil) ?? ""
     }
 
     var body: some View {
@@ -26,14 +26,14 @@ struct TopicScreen: View {
             .toolbar(removing: .title)
             .toolbar { toolbar }
             .sheet(isPresented: $isChoosingPage) {
-                PagePicker(current: state.page?.number ?? 1, count: state.page?.count ?? 1) { state.turn(to: $0) }
+                PagePicker(current: state.page?.number ?? 1, count: state.page?.count ?? 1) { turn(to: $0) }
             }
             .task(id: state.request) { await state.load(from: library) }
             .environment(\.openURL, OpenURLAction { url in
                 // "Safari'de aç" asks for the page on screen, and means Safari.
                 guard url != state.address.url, let path = SitePath(href: url.absoluteString), path.isReadable
                 else { return .systemAction }
-                reader.detailPath.append(path)
+                reader.push(path)
                 return .handled
             })
     }
@@ -44,7 +44,10 @@ struct TopicScreen: View {
             column {
                 heading
                 if page.path.isFiltered {
-                    Button("Tüm entry'leri göster") { state.showAll() }
+                    Button("Tüm entry'leri göster") {
+                        reader.keepOpen()
+                        state.showAll()
+                    }
                         .font(Typeface.meta)
                         .foregroundStyle(Palette.link)
                         .buttonStyle(.borderless)
@@ -59,6 +62,10 @@ struct TopicScreen: View {
                     EntryView(entry: entry)
                 }
                 if page.count > 1 { pager(for: page) }
+            }
+            // Scrolling is reading: the topic stays open if the phone closes now.
+            .onScrollPhaseChange { _, phase in
+                if phase == .interacting { reader.keepOpen() }
             }
             // A new page starts at its top.
             .id(page.number)
@@ -96,17 +103,22 @@ struct TopicScreen: View {
 
     private func pager(for page: TopicPage) -> some View {
         HStack(spacing: 4) {
-            pagerButton("İlk sayfa", "chevron.left.to.line", page.number > 1) { state.turn(to: 1) }
-            pagerButton("Önceki sayfa", "chevron.left", page.number > 1) { state.turn(to: page.number - 1) }
+            pagerButton("İlk sayfa", "chevron.left.to.line", page.number > 1) { turn(to: 1) }
+            pagerButton("Önceki sayfa", "chevron.left", page.number > 1) { turn(to: page.number - 1) }
             Text("\(page.number) / \(page.count)")
                 .font(Typeface.count)
                 .foregroundStyle(Palette.text)
                 .padding(.horizontal, 8)
-            pagerButton("Sonraki sayfa", "chevron.right", page.number < page.count) { state.turn(to: page.number + 1) }
-            pagerButton("Son sayfa", "chevron.right.to.line", page.number < page.count) { state.turn(to: page.count) }
+            pagerButton("Sonraki sayfa", "chevron.right", page.number < page.count) { turn(to: page.number + 1) }
+            pagerButton("Son sayfa", "chevron.right.to.line", page.number < page.count) { turn(to: page.count) }
         }
         .frame(maxWidth: .infinity, alignment: .trailing)
         .padding(.vertical, 24)
+    }
+
+    private func turn(to number: Int) {
+        reader.keepOpen()
+        state.turn(to: number)
     }
 
     private func pagerButton(

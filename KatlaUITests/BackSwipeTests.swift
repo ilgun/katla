@@ -59,8 +59,8 @@ final class BackSwipeTests: XCTestCase {
             XCTAssertTrue(entry.waitForExistence(timeout: 10), "Round \(round): the topic did not open")
             wait(until: entry, isHittable: true)
 
-            // XCUITest's own swipe, on the text itself. Hand-made press-and-drag paths were
-            // recognised only now and then, in this app and in a bare NavigationStack alike.
+            // XCUITest's own swipe, on the text itself. A hand-made drag that rests 0.05 s before
+            // it moves went back 0 times in 5, in this app and in a bare NavigationStack alike.
             let text = entry.frame
             XCTAssertGreaterThan(text.midX, 100, "Round \(round): the middle of the text is near the edge")
             entry.swipeRight()
