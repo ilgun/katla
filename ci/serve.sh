@@ -5,7 +5,8 @@
 set -uo pipefail
 repo="https://github.com/$GITHUB_REPOSITORY"
 work="${RUNNER_TEMP:?}/try"
-export OUT="${RUNNER_TEMP:?}/out" DERIVED="${RUNNER_TEMP:?}/derived"
+# A try is cut off after 15 minutes, so it waits less for a slow fold than the full check does.
+export OUT="${RUNNER_TEMP:?}/out" DERIVED="${RUNNER_TEMP:?}/derived" FOLD_LIMIT=150
 idle_limit=$((60 * 60))      # stop after an hour without work
 life_limit=$((315 * 60))     # leaves room for the setup and one last try in the job's 355 minutes
 default_limit=$((15 * 60))   # for one try

@@ -91,6 +91,32 @@ Selecting text does not count as using the topic: SwiftUI reports nothing that c
 without a gesture over the text, which would compete with the back swipe. Whether VoiceOver
 scrolling is reported has not been tried.
 
+### The fold that did not finish
+
+The screenshot step failed twice in the full check (runs 51838468148 attempt 2 and 51852598986),
+both at the second unfold: `hinge` waits 30 s for the display to switch. It asks CoreDevice which
+display is active and lit; it does not ask the app.
+
+**Measured**, on new simulators on the 3-core Mac, load 300 to 730:
+
+| Try | What was folded | Result |
+|---|---|---|
+| f5b7d9f | Katla, 10 times open and close, one process | 20 of 20, 6 to 32 s, the last close 164 s; the main thread was never silent for 1 s |
+| 99dbca9 | Settings, the same | 20 of 20, 5 to 31 s |
+| a66800b | a copy of the check's `tests` job | cut off by my own 900 s limit about a minute into the second unfold; shows nothing |
+| dea2afb | the same copy, on a new Mac | one fold, a close, took 323 s and then finished by itself; the others took 10 to 14 s |
+
+During the 323 s the app was at 0 % CPU and asleep, its main thread answered within 1 s until
+the new size arrived, and `hinge posture` itself took 37 and 153 s. The stack sample from those
+minutes was overwritten by a later one, and CoreDevice's view during them was not timestamped.
+
+**Inferred:** that the two failures in the check were the same slowness of the simulator, and not
+the app. Nothing was recorded at either failure. The copy stuck on a close, not on an unfold.
+
+**Change:** the picture step now waits longer for the same fold, up to 300 s, without folding
+again, only while samples show the app's main thread idle. A busy app, or a display that never
+switches, still fails it, and leaves a sample, the displays' state and pictures behind.
+
 ### Not checked
 
 - The live site, a real phone, a TestFlight upload.

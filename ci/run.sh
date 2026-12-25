@@ -7,7 +7,8 @@
 #   ci/run.sh shots            pictures in every pose
 #   ci/run.sh release          a Release build for a device, not signed
 #
-# unit, ui and shots need "build" first and a booted iPhone Duo in HINGE_DEVICE.
+# unit, ui and shots need "build" first and a booted iPhone Duo's identifier (not its name) in
+# HINGE_DEVICE.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 out=${OUT:-$PWD/out}
@@ -127,7 +128,8 @@ evidence() {
 
 # hinge gives the display 30 s to follow a fold. On a busy Mac that has taken minutes while the app
 # sat idle. So wait longer for the same fold, without asking for another one, but only as long as the
-# app is free: a stuck app fails the step, and so does a display that never switches.
+# app is free: an app that stays busy fails the step, finished switch or not, and so does a display
+# that never switches.
 fold() { # open | close
   local to=$1 began=$SECONDS pid idle busy=0
   if hinge "$to" --wait 2> "$out/hinge-error.txt"; then return; fi
@@ -135,14 +137,18 @@ fold() { # open | close
   if grep -q "did not finish switching" "$out/hinge-error.txt"; then
     pid=$(app_pid)
     while [[ -n $pid && $(app_pid) == "$pid" ]] && ((SECONDS - began < ${FOLD_LIMIT:-300})); do
-      idle=0
-      if sample "$pid" 1 -file "$out/app-sample.txt" > /dev/null 2>&1; then idle=$(idle_share "$out/app-sample.txt"); fi
-      echo "Waiting for the same $to: $((SECONDS - began)) s, app main thread idle $idle %, load $(sysctl -n vm.loadavg)"
-      if ((idle < 50)); then busy=$((busy + 1)); else busy=0; fi
-      if ((busy >= 3)); then echo "The app is not free: it may be what holds up the fold."; break; fi
-      if ((busy == 0)) && switched "$to"; then
-        echo "The display switched $((SECONDS - began)) s after the fold was asked for."
-        return 0
+      # No sample says nothing either way: not stuck, and not shown to be free.
+      if sample "$pid" 1 -file "$out/app-sample.txt" > "$out/sample-error.txt" 2>&1; then
+        idle=$(idle_share "$out/app-sample.txt")
+        echo "Waiting for the same $to: $((SECONDS - began)) s, app main thread idle $idle %, load $(sysctl -n vm.loadavg)"
+        if ((idle < 50)); then busy=$((busy + 1)); else busy=0; fi
+        if ((busy >= 3)); then echo "The app is not free: it may be what holds up the fold."; break; fi
+        if ((busy == 0)) && switched "$to"; then
+          echo "The display switched $((SECONDS - began)) s after the fold was asked for."
+          return 0
+        fi
+      else
+        echo "Waiting for the same $to: $((SECONDS - began)) s, no sample of the app: $(tail -1 "$out/sample-error.txt")"
       fi
       sleep 5
     done
