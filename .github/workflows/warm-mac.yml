@@ -1,0 +1,31 @@
+# A Mac that stays on for quick tries. Start it with "ci/mac.sh start", which pushes the "warm-mac"
+# branch. It stops after an hour without work. build.yml is still the check that counts.
+name: Warm Mac
+on:
+  push:
+    branches: [warm-mac]
+permissions:
+  contents: write # to put results on the "mac-results" branch
+concurrency:
+  group: warm-mac
+  cancel-in-progress: true
+jobs:
+  serve:
+    runs-on: xcode-27
+    timeout-minutes: 355
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: 1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: brew install --quiet xcodegen
+      - name: Compile once
+        run: ci/serve.sh warm
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - uses: artemnovichkov/hinge@8dd901d7042e2235d94ec0476f027571147d4c10 # v0.4.1
+      - name: Wait for work
+        run: ci/serve.sh
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
