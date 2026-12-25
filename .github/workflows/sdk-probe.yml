@@ -1,0 +1,30 @@
+# Temporary: prints iOS 27.1 declarations. Removed before the pull request is finished.
+name: SDK probe
+on:
+  push:
+    branches: [milestone-1]
+permissions:
+  contents: read
+concurrency:
+  group: sdk-probe-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  probe:
+    runs-on: xcode-27
+    timeout-minutes: 15
+    steps:
+      - name: Print declarations
+        run: |
+          sdk=$(xcrun --sdk iphonesimulator --show-sdk-path)
+          for m in SwiftUI SwiftUICore; do
+            f=$(ls $sdk/System/Library/Frameworks/$m.framework/Modules/$m.swiftmodule/arm64-apple-ios*.swiftinterface | grep -v private | head -1)
+            echo "===== $m $f ====="
+            echo "----- declarations new in iOS 27.1"
+            grep -n -A4 '@available(iOS 27\.1' "$f" | head -600
+            echo "----- names from the handoff"
+            grep -n -E 'ToolbarOverflowMenu|visibilityPriority|VisibilityPriority|ReservedRegion|reservedRegions|[Vv]erticalBar|DevicePosture|[Hh]inge' "$f" | head -150
+          done
+          echo "===== UIKit ====="
+          h=$sdk/System/Library/Frameworks/UIKit.framework/Headers
+          grep -rn -E 'ios\(27\.1' $h | head -80
+          grep -rn -E 'interactiveContentPopGestureRecognizer' $h
