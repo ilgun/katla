@@ -74,6 +74,47 @@ final class BackSwipeTests: XCTestCase {
         }
     }
 
+    /// A page pushed by a link, and a topic reached with the next button, go back the same way.
+    @MainActor
+    func testBackAfterALinkAndAfterNextTopic() {
+        let app = launch()
+        let first = row("katlanan telefonla kitap okumak", in: app)
+        XCTAssertTrue(first.waitForExistence(timeout: 30))
+        first.tap()
+
+        let link = app.links["cep kitabı"].firstMatch
+        XCTAssertTrue(link.waitForExistence(timeout: 10))
+        link.tap()
+        let pushed = app.staticTexts["cep kitabı"].firstMatch
+        XCTAssertTrue(pushed.waitForExistence(timeout: 10), "The link did not push its page")
+        swipeBack(in: app)
+        XCTAssertTrue(pushed.waitForNonExistence(timeout: 10), "The swipe did not leave the pushed page")
+        XCTAssertTrue(link.waitForExistence(timeout: 10), "The topic is not back")
+        print("back swipe: left the page a link pushed")
+
+        app.buttons["Sonraki başlık"].firstMatch.tap()
+        let nextTitle = app.staticTexts["sabah vapurunda çay içmek"].firstMatch
+        XCTAssertTrue(nextTitle.waitForExistence(timeout: 10), "The next topic did not open")
+        swipeBack(in: app)
+        let second = row("sabah vapurunda çay içmek", in: app)
+        wait(until: second, isHittable: true)
+        XCTAssertTrue(second.isSelected)
+        XCTAssertFalse(first.isSelected)
+        print("back swipe: went back after the next topic, and it is marked")
+    }
+
+    @MainActor
+    private func swipeBack(in app: XCUIApplication) {
+        let window = app.windows.firstMatch
+        let start = window.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.5))
+        start.press(
+            forDuration: 0.05,
+            thenDragTo: start.withOffset(CGVector(dx: 230, dy: 0)),
+            withVelocity: .fast,
+            thenHoldForDuration: 0
+        )
+    }
+
     /// The tabs are toolbar items when closed, and say which one is chosen.
     @MainActor
     func testTabsInTheStripChangeTheList() {
