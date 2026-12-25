@@ -59,6 +59,10 @@ row marked and in place. Longer waits (30 s) did not solve it.
   work. `ci/run.sh` now waits for it and then stops that simulator's poster processes before the
   UI tests. The test asks for elements by label and type only. Rounds, gesture, assertions and
   waits are unchanged from before the failures.
+- **What the fix has and has not shown.** With it, 20 of 20 passed in two runs on a freshly booted
+  simulator (tries 2ae1e59 and fb1674a, about 300 s each). The load still did not come down to
+  the step's target (it ended at 97 and 206), and some runs passed at load 400 before it existed.
+  So it is a sensible precaution, not a proven cure. If the stall comes back, look at it again.
 
 ### Not checked
 
