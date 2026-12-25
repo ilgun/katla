@@ -82,6 +82,11 @@ the topic; a link to the page on screen stays there; a refresh shows one message
 `ci/serve.sh` no longer repeats a try whose result it cannot publish; a failed topic's title sits
 in the text column.
 
+Two more reviews, of the fixes themselves, led to: popped pages are forgotten; following any link
+and "Safari'de aç" count as using the topic; the share sheet closes after an action but not after a
+cancelled one (not tried on a device). The open list was photographed scrolled, before and after
+the picker fix, and folding with a topic open reported no scroll phase that would count as reading.
+
 Selecting text does not count as using the topic: SwiftUI reports nothing that could be used
 without a gesture over the text, which would compete with the back swipe. Whether VoiceOver
 scrolling is reported has not been tried.
