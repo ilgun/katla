@@ -1,0 +1,153 @@
+# Progress
+
+## Milestone 1: shell and back
+
+Branch `milestone-1`, draft pull request #5 into `design-handoff`.
+
+**Status: built and checked on the simulator, waiting for review and a try on the phone.** The
+full check on the pull request is the run that counts.
+
+### Done
+
+- One `NavigationSplitView` for every pose, with `ReaderState` outside the views.
+- List, topic page, the five-part pager, Sayfaya git, next and previous topic.
+- Tabs as toolbar items when closed, a segmented picker over the list when open.
+- Tokens as a colour asset catalogue; Atkinson Hyperlegible Next with its licence; dark only;
+  iOS 27.1; String Catalog with `tr` as the development language.
+- `fixtures.json` in `SampleSource`.
+- A UI test target for the back swipe, unit tests for the new state.
+- `testflight.yml` (never run) and a placeholder app icon.
+
+### Checked on the iPhone Duo simulator
+
+- The back swipe from the middle of the entry text: 20 of 20 in two full runs of the UI tests,
+  with the topic marked and its row at the same place every time. The touch path is
+  (178, 233) to (448, 233) on a 466 pt wide screen.
+- Back after following a link, and after next topic. Tabs in the strip change the list and report
+  the selected trait.
+- The unit tests pass. A Release build for a device compiles.
+- Screenshots: closed list, closed topic, debe, the list after going back, open list, open topic,
+  half open. A topic open while the phone is opened and closed stays open.
+- The system draws the strip, closed and open. No `TabView`.
+
+### What the back swipe work turned up
+
+- **The list moved on return.** The bar over the list left as it scrolled down and came back after
+  a topic, moving every row 58 pt. The bar over the list now never minimizes.
+- **`swipeRight()` starts near the left**, at x 66 to 78, so the test drags from the centre of the
+  text.
+- **A drag that rests 0.05 s before moving did not go back**: 0 times in 5, here and in a bare
+  `NavigationStack`.
+- **A short drag does not always go back.** 230 pt is half the screen: it missed 2 times in 13,
+  while 270 pt and a faster 230 pt went back 13 of 13. The test drags 270 pt. These are system
+  behaviours, so try them by hand: rest a finger before swiping, and swipe short and slowly.
+
+### Runs that stalled
+
+Three full runs failed on a query after a back swipe: try 93f3e27 (round 20, 10 s wait) and check
+run 51819057701, attempt 2 (round 8) and attempt 5 (round 15, where the app then did not answer
+for about four minutes). In the two I could look at afterwards, the list was on screen with the
+row marked and in place. Longer waits (30 s) did not solve it.
+
+- **Measured, in try 0ea2942 only** (fresh boot, 3 cores, 7 GB): host load 250 to 490, app CPU 0
+  to 3 % during the stalls, the app paged down from 390 MB to 57 MB, and a stack sample with the
+  main thread inside XCTest's own query. A second sample from that try came out empty. The stall
+  there was before a swipe, not after one.
+- **Inferred, not measured:** that the three failures above had the same cause. Nothing was
+  recorded that could show it. An app hang is not ruled out for them.
+- The overload was mostly a freshly booted simulator busy with wallpaper and other background
+  work. `ci/run.sh` now waits for it and then stops that simulator's poster processes before the
+  UI tests. The test asks for elements by label and type only. Rounds, gesture, assertions and
+  waits are unchanged from before the failures.
+- **What the fix has and has not shown.** With it, 20 of 20 passed in two runs on a freshly booted
+  simulator (tries 2ae1e59 and fb1674a, about 300 s each). The load still did not come down to
+  the step's target (it ended at 97 and 206), and some runs passed at load 400 before it existed.
+  So it is a sensible precaution, not a proven cure. If the stall comes back, look at it again.
+
+### Two more failed runs
+
+- **Try 87e4617, round 1, "the swipe did not go back".** Measured: host load about 280 to 510, the
+  main thread unresponsive for 18 to 28 s at a time, app CPU 0 to 5 %, the app paged down to
+  108 MB. That try booted the simulator twice. **The cause is not known**: that the overload
+  delayed or lost the touch events is an inference.
+- **Run 51838468148, attempt 2, screenshot step.** Measured: the 32 unit tests had passed and
+  `hinge open --wait` gave up after 30 s because the display had not finished switching. That the
+  simulator was slow, and not the app, is inferred. The rerun of the job passed.
+
+### Review of the finished milestone
+
+Eight findings, all fixed: a current row can no longer take an extra line; the open list's picker
+is opaque; every pushed page has its own state; retry, the page picker and share count as using
+the topic; a link to the page on screen stays there; a refresh shows one message, not two;
+`ci/serve.sh` no longer repeats a try whose result it cannot publish; a failed topic's title sits
+in the text column.
+
+Two more reviews, of the fixes themselves, led to: popped pages are forgotten; following any link
+and "Safari'de aç" count as using the topic; the share sheet closes after an action but not after a
+cancelled one (not tried on a device). The open list was photographed scrolled, before and after
+the picker fix, and folding with a topic open reported no scroll phase that would count as reading.
+
+Selecting text does not count as using the topic: SwiftUI reports nothing that could be used
+without a gesture over the text, which would compete with the back swipe. Whether VoiceOver
+scrolling is reported has not been tried.
+
+### The fold that did not finish
+
+The screenshot step failed twice in the full check (runs 51838468148 attempt 2 and 51852598986),
+both at the second unfold: `hinge` waits 30 s for the display to switch. It asks CoreDevice which
+display is active and lit; it does not ask the app.
+
+**Measured**, on new simulators on the 3-core Mac, load 300 to 730:
+
+| Try | What was folded | Result |
+|---|---|---|
+| f5b7d9f | Katla, 10 times open and close, one process | 20 of 20, 6 to 32 s, the last close 164 s; the main thread was never silent for 1 s |
+| 99dbca9 | Settings, the same | 20 of 20, 5 to 31 s |
+| a66800b | a copy of the check's `tests` job | cut off by my own 900 s limit about a minute into the second unfold; shows nothing |
+| dea2afb | the same copy, on a new Mac | one fold, a close, took 323 s and then finished by itself; the others took 10 to 14 s |
+
+During the 323 s the app was at 0 % CPU and asleep, its main thread answered within 1 s until
+the new size arrived, and `hinge posture` itself took 37 and 153 s. The stack sample from those
+minutes was overwritten by a later one, and CoreDevice's view during them was not timestamped.
+
+**Inferred:** that the two failures in the check were the same slowness of the simulator, and not
+the app. Nothing was recorded at either failure. The copy stuck on a close, not on an unfold.
+
+**Change:** the picture step now waits longer for the same fold, up to 300 s, without folding
+again, only while samples show the app's main thread idle. A busy app, or a display that never
+switches, still fails it, and leaves a sample, the displays' state and pictures behind.
+
+### Not checked
+
+- The live site, a real phone, a TestFlight upload.
+- **To try by hand on a real Duo:** swipe back many times in a row, and see that the list always
+  answers at once.
+- Loading and failure screens, the site check screen, VoiceOver, larger text sizes.
+- Opening the phone on the list and closing it again, on the simulator (unit tested only).
+
+### Left for later milestones (no controls on screen for them)
+
+- 2: text anchor and place marker. `ReaderState` has no `anchor` yet.
+- 3: list fading, "bugün 128 entry", the list following next topic, the finished loading and
+  failure states, the site check screen.
+- 4: entry menu, report, block. Where reports go is open (issue #2) and blocks App Store
+  submission.
+- 5: search, author pages (names are plain text until then), saved topics, offline copies,
+  settings.
+- 6: portrait, book (equal columns), table, Split View multitasking.
+
+### Choices made
+
+- `ReaderState` keeps each screen's address (which holds page and filter) instead of separate
+  `page` and `isFiltered`.
+- Opening the phone on the list shows the topic last read; closing again returns to the list
+  unless the reader used the topic meanwhile.
+- Changing tab starts that list at the top.
+- Picking a topic again after going back loads it afresh.
+- List titles use the system font, and their bar stays while the list scrolls.
+- Error messages in `PageError` and the tab names are not in the String Catalog, to leave
+  `Katla/Site/` alone. The one change there is debe's symbol, `trophy` to `star`.
+
+## Next
+
+Milestone 2 (fold continuity) is on hold until the owner says to start it.

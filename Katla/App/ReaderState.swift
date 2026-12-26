@@ -1,0 +1,178 @@
+import Foundation
+import Observation
+
+/// Where the reader is. It lives outside the views, so that a change of pose cannot lose it.
+@Observable
+final class ReaderState {
+    /// One topic on screen. Each link followed gets its own, even to an address already open.
+    struct Screen: Hashable {
+        let id: Int
+        let path: SitePath
+
+        /// The topic picked from the list, as opposed to one pushed over it by a link.
+        var isFromList: Bool { id == 0 }
+
+        static func fromList(_ path: SitePath) -> Screen { Screen(id: 0, path: path) }
+    }
+
+    var tab: Feed = .popular
+
+    /// What the split view has open. The system clears it when the reader goes back on a closed phone.
+    var selection: SitePath? {
+        didSet {
+            guard let selection, selection != oldValue else { return }
+            open(selection)
+        }
+    }
+
+    /// The topic last opened. It stays marked in the list and on screen after `selection` is cleared.
+    private(set) var currentTopic: SitePath?
+
+    /// Goes up every time a topic is opened, so that it starts fresh.
+    private(set) var visit = 0
+
+    /// Topics pushed over the current one by links.
+    var detailPath: [Screen] = []
+
+    private(set) var lists: [Feed: [TopicSummary]] = [:]
+
+    /// The list the current topic was picked from; next and previous topic walk down it.
+    private var origin: [TopicSummary] = []
+
+    @ObservationIgnored private var screens: [Screen: TopicState] = [:]
+    @ObservationIgnored private var pushes = 0
+
+    /// A link in an entry leads on from the current topic.
+    func push(_ path: SitePath) {
+        // Forget the pages backed out of. Not when they are popped: they are still animating out.
+        screens = screens.filter { $0.key.isFromList || detailPath.contains($0.key) }
+        pushes += 1
+        detailPath.append(Screen(id: pushes, path: path))
+        keepOpen()
+    }
+
+    /// A link to the page on screen leads nowhere.
+    func follow(_ path: SitePath, from address: SitePath) {
+        if path != address { push(path) }
+    }
+
+    func setTopics(_ topics: [TopicSummary], in feed: Feed) {
+        lists[feed] = topics
+    }
+
+    /// The page and contents of a topic on screen.
+    func state(of screen: Screen) -> TopicState {
+        if let state = screens[screen] { return state }
+        let state = TopicState(path: screen.path)
+        screens[screen] = state
+        return state
+    }
+
+    var currentTitle: String? {
+        origin.first { $0.path == currentTopic }?.title
+    }
+
+    /// The topic `offset` places further down the list, if there is one.
+    func neighbor(_ offset: Int) -> SitePath? {
+        guard let index = origin.firstIndex(where: { $0.path == currentTopic }),
+              origin.indices.contains(index + offset)
+        else { return nil }
+        return origin[index + offset].path
+    }
+
+    func step(_ offset: Int) {
+        if let path = neighbor(offset) { selection = path }
+    }
+
+    /// With room for both columns, the topic last read is open again.
+    func widen() {
+        guard selection == nil, let currentTopic else { return }
+        // Not a new visit: the page and its contents stay as they were.
+        isRestoring = true
+        selection = currentTopic
+        isRestoring = false
+        isOnlyRestored = true
+    }
+
+    /// One column again. A reader who only looked while it was open goes back to the list.
+    func narrow() {
+        if isOnlyRestored { selection = nil }
+        isOnlyRestored = false
+    }
+
+    /// The reader is using the topic, so it stays open when the phone closes. Selecting text
+    /// does not reach this: SwiftUI reports nothing for it without a gesture over the text, which
+    /// would compete with the back swipe.
+    func keepOpen() {
+        isOnlyRestored = false
+    }
+
+    @ObservationIgnored private var isRestoring = false
+    /// Set while the topic is open only because there is room for it.
+    @ObservationIgnored private var isOnlyRestored = false
+
+    private func open(_ path: SitePath) {
+        guard !isRestoring else { return }
+        isOnlyRestored = false
+        if let list = lists[tab], list.contains(where: { $0.path == path }) { origin = list }
+        currentTopic = path
+        detailPath = []
+        screens = [:]
+        visit += 1
+    }
+}
+
+/// One topic screen: which page it asks for and what came back.
+@Observable
+final class TopicState {
+    /// Changing this loads a page; `attempt` lets a failed page be asked for again.
+    struct Request: Hashable {
+        var path: SitePath
+        var attempt = 0
+    }
+
+    var request: Request
+    private(set) var page: TopicPage?
+    private(set) var failure: String?
+    /// Kept while another page of the same topic loads, or fails to.
+    private(set) var title: String?
+    @ObservationIgnored private var shown: Request?
+
+    init(path: SitePath) {
+        request = Request(path: path)
+    }
+
+    /// The address of what is on screen, or else of what was asked for.
+    var address: SitePath { page?.path ?? request.path }
+
+    func turn(to number: Int) {
+        request = Request(path: address.page(number))
+    }
+
+    func showAll() {
+        request = Request(path: address.unfiltered)
+    }
+
+    func retry() {
+        request.attempt += 1
+    }
+
+    func load(from library: Library) async {
+        // This also runs when the screen comes back; keep the reader's place then.
+        let wanted = request
+        guard shown != wanted else { return }
+        failure = nil
+        page = nil
+        shown = nil
+        do {
+            let loaded = try await library.topicPage(at: wanted.path)
+            guard !Task.isCancelled, wanted == request else { return }
+            page = loaded
+            title = loaded.title
+            shown = wanted
+        } catch {
+            guard !Task.isCancelled, wanted == request else { return }
+            failure = error.localizedDescription
+        }
+    }
+}

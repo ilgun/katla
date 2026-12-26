@@ -10,7 +10,7 @@ struct PageParserTests {
 
     @Test func readsTopicsAndSkipsAds() throws {
         let topics = try PageParser.topics(in: SampleSource.feed)
-        try #require(topics.count == 14)
+        try #require(topics.count == 24)
         #expect(topics[2].title == "formula 1")
         #expect(topics[2].count == "2,1b")
         #expect(topics[0].path.value == "/ornek-baslik--1?a=popular")
@@ -30,8 +30,8 @@ struct PageParserTests {
         #expect(page.title == "katlanan telefonla kitap okumak")
         #expect(page.number == 2)
         #expect(page.count == 13)
-        #expect(page.entries.map(\.id) == ["101", "102", "103", "104"])
-        try #require(page.entries.count == 4)
+        #expect(page.entries.map(\.id) == ["101", "102", "103", "104", "105", "106"])
+        try #require(page.entries.count == 6)
         #expect(page.entries[0].author == "ornek yazar")
         #expect(page.entries[0].favorites == 42)
         #expect(page.entries[1].date == "25.12.2026 09:31 ~ 09:40")

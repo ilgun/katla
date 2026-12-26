@@ -117,7 +117,8 @@ final class WebSession: NSObject, PageSource {
     }
 
     /// Keeps ads and trackers from loading in the hidden page. Only the site itself,
-    /// its static files and Cloudflare's check are allowed.
+    /// its static files and Cloudflare's check are allowed. "blob:" is what a page makes for itself:
+    /// it has no host, so it counts as another site, and the check builds workers and frames that way.
     private func installContentRules() async {
         guard !hasContentRules else { return }
         let list = try? await WKContentRuleListStore.default()
@@ -131,7 +132,8 @@ final class WebSession: NSObject, PageSource {
     [
       {"trigger": {"url-filter": ".*", "load-type": ["third-party"]}, "action": {"type": "block"}},
       {"trigger": {"url-filter": "^https://challenges\\.cloudflare\\.com/"}, "action": {"type": "ignore-previous-rules"}},
-      {"trigger": {"url-filter": "^https://([a-z0-9-]+\\.)*ekstat\\.com/"}, "action": {"type": "ignore-previous-rules"}}
+      {"trigger": {"url-filter": "^https://([a-z0-9-]+\\.)*ekstat\\.com/"}, "action": {"type": "ignore-previous-rules"}},
+      {"trigger": {"url-filter": "^blob:"}, "action": {"type": "ignore-previous-rules"}}
     ]
     """#
 

@@ -41,7 +41,7 @@ enum Feed: String, CaseIterable, Identifiable {
         switch self {
         case .popular: "flame"
         case .today: "clock"
-        case .debe: "trophy"
+        case .debe: "star"
         }
     }
 
