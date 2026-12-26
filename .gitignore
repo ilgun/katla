@@ -8,3 +8,6 @@ xcuserdata/
 *.p8
 *.p12
 *.mobileprovision
+# Results from ci/mac.sh and ci/run.sh
+.mac/
+out/

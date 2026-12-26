@@ -1,0 +1,282 @@
+import SwiftUI
+
+struct TopicScreen: View {
+    let screen: ReaderState.Screen
+
+    @Environment(Library.self) private var library
+    @Environment(ReaderState.self) private var reader
+    @Environment(\.isOpenLayout) private var isOpen
+    /// The system's own, which leaves the app; the one set below reads links here.
+    @Environment(\.openURL) private var openURL
+    @State private var isChoosingPage = false
+    @State private var isSharing = false
+
+    private var sidePadding: CGFloat { isOpen ? 28 : 20 }
+
+    private var state: TopicState { reader.state(of: screen) }
+
+    /// Known from the list before the page has arrived.
+    private var title: String {
+        state.title ?? (screen.isFromList ? reader.currentTitle : nil) ?? ""
+    }
+
+    var body: some View {
+        content
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Palette.background)
+            // For the back button and VoiceOver; the page shows the title itself.
+            .navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar(removing: .title)
+            .toolbar { toolbar }
+            .sheet(isPresented: $isChoosingPage) {
+                PagePicker(current: state.page?.number ?? 1, count: state.page?.count ?? 1) { turn(to: $0) }
+            }
+            .sheet(isPresented: $isSharing) {
+                ShareSheet(url: state.address.url) { isSharing = false }
+                    .presentationDetents([.medium, .large])
+            }
+            .task(id: state.request) { await state.load(from: library) }
+            .environment(\.openURL, OpenURLAction { url in
+                // Following any link is using the topic, wherever it leads.
+                reader.keepOpen()
+                guard let path = SitePath(href: url.absoluteString), path.isReadable else { return .systemAction }
+                reader.follow(path, from: state.address)
+                return .handled
+            })
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        if let page = state.page {
+            column {
+                heading
+                if page.path.isFiltered {
+                    Button("Tüm entry'leri göster") {
+                        reader.keepOpen()
+                        state.showAll()
+                    }
+                        .font(Typeface.meta)
+                        .foregroundStyle(Palette.link)
+                        .buttonStyle(.borderless)
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .trailing)
+                }
+                if page.entries.isEmpty {
+                    Text("Bu sayfada entry yok.")
+                        .font(Typeface.entry)
+                        .foregroundStyle(Palette.textSecondary)
+                }
+                ForEach(page.entries) { entry in
+                    EntryView(entry: entry)
+                }
+                if page.count > 1 { pager(for: page) }
+            }
+            // Scrolling is reading: the topic stays open if the phone closes now. A scroll that no
+            // finger drags, as VoiceOver's may be, is reported as animating.
+            .onScrollPhaseChange { _, phase in
+                if phase == .interacting || phase == .animating { reader.keepOpen() }
+            }
+            // A new page starts at its top.
+            .id(page.number)
+        } else if let failure = state.failure {
+            VStack(spacing: 0) {
+                // The same column as the entries, so the title does not jump sideways.
+                heading
+                    .frame(maxWidth: 514)
+                    .padding(.horizontal, sidePadding)
+                    .frame(maxWidth: .infinity)
+                FailureView(title: "Başlık açılamadı", message: failure) {
+                    reader.keepOpen()
+                    state.retry()
+                }
+            }
+        } else {
+            column {
+                heading.padding(.bottom, 16)
+                Skeleton(lines: [0.9, 1, 0.55, 1, 0.92, 0.95, 0.4], spacing: 22)
+            }
+        }
+    }
+
+    private func column(@ViewBuilder _ content: () -> some View) -> some View {
+        let views = content()
+        return ScrollView {
+            LazyVStack(alignment: .leading, spacing: 0) { views }
+                .frame(maxWidth: 514)
+                .padding(.horizontal, sidePadding)
+                .frame(maxWidth: .infinity)
+        }
+    }
+
+    private var heading: some View {
+        Text(title)
+            .font(isOpen ? Typeface.topicTitleOpen : Typeface.topicTitle)
+            .foregroundStyle(Palette.textPrimary)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityAddTraits(.isHeader)
+            .padding(.top, 8)
+    }
+
+    private func pager(for page: TopicPage) -> some View {
+        HStack(spacing: 4) {
+            pagerButton("İlk sayfa", "chevron.left.to.line", page.number > 1) { turn(to: 1) }
+            pagerButton("Önceki sayfa", "chevron.left", page.number > 1) { turn(to: page.number - 1) }
+            Text("\(page.number) / \(page.count)")
+                .font(Typeface.count)
+                .foregroundStyle(Palette.text)
+                .padding(.horizontal, 8)
+            pagerButton("Sonraki sayfa", "chevron.right", page.number < page.count) { turn(to: page.number + 1) }
+            pagerButton("Son sayfa", "chevron.right.to.line", page.number < page.count) { turn(to: page.count) }
+        }
+        .frame(maxWidth: .infinity, alignment: .trailing)
+        .padding(.vertical, 24)
+    }
+
+    private func turn(to number: Int) {
+        reader.keepOpen()
+        state.turn(to: number)
+    }
+
+    private func pagerButton(
+        _ title: LocalizedStringKey, _ symbol: String, _ isEnabled: Bool, action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            Label(title, systemImage: symbol)
+                .labelStyle(.iconOnly)
+                .frame(width: 48, height: 48)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.borderless)
+        .foregroundStyle(Palette.text)
+        .disabled(!isEnabled)
+        .opacity(isEnabled ? 1 : 0.4)
+    }
+
+    @ToolbarContentBuilder
+    private var toolbar: some ToolbarContent {
+        ToolbarItemGroup(placement: .bottomBar) {
+            if screen.isFromList {
+                Button("Sonraki başlık", systemImage: "chevron.down") { reader.step(1) }
+                    .disabled(reader.neighbor(1) == nil)
+            }
+            Button("Sayfaya git", systemImage: "doc.text") {
+                reader.keepOpen()
+                isChoosingPage = true
+            }
+                .disabled((state.page?.count ?? 1) <= 1)
+        }
+        .visibilityPriority(.high)
+        ToolbarOverflowMenu {
+            if screen.isFromList {
+                Button("Önceki başlık", systemImage: "chevron.up") { reader.step(-1) }
+                    .disabled(reader.neighbor(-1) == nil)
+            }
+            // A button and not ShareLink, which cannot say that the reader is using the topic.
+            Button("Başlığı paylaş", systemImage: "square.and.arrow.up") {
+                reader.keepOpen()
+                isSharing = true
+            }
+            Button("Safari'de aç", systemImage: "safari") {
+                reader.keepOpen()
+                openURL(state.address.url)
+            }
+        }
+    }
+}
+
+private struct ShareSheet: UIViewControllerRepresentable {
+    let url: URL
+    let close: () -> Void
+
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        let controller = UIActivityViewController(activityItems: [url], applicationActivities: nil)
+        // Inside a sheet the controller cannot close the sheet itself, after "Copy" for one.
+        // Not when an action was cancelled: a discarded mail draft comes back to the choices.
+        controller.completionWithItemsHandler = { activity, completed, _, _ in
+            if completed || activity == nil { close() }
+        }
+        return controller
+    }
+
+    func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
+}
+
+private struct EntryView: View {
+    let entry: Entry
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(entry.body)
+                .font(Typeface.entry)
+                .foregroundStyle(Palette.text)
+                .tint(Palette.link)
+                // Tokens ask for 28-point lines at size 18; the typeface gives about 23.5 by itself.
+                .lineSpacing(4.5)
+                .textSelection(.enabled)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            HStack(spacing: 12) {
+                Text(entry.author)
+                Text(entry.date)
+                if entry.favorites > 0 {
+                    HStack(spacing: 4) {
+                        Image(systemName: "heart")
+                        Text("\(entry.favorites)").monospacedDigit()
+                    }
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("\(entry.favorites) favori")
+                }
+            }
+            .font(Typeface.meta)
+            .foregroundStyle(Palette.textSecondary)
+            .frame(minHeight: 44)
+            // Runs past the text on both sides, into the reader's side padding.
+            Palette.entryLine
+                .frame(height: 1)
+                .padding(.horizontal, -12)
+                .padding(.top, 4)
+                .accessibilityHidden(true)
+        }
+        .padding(.top, 18)
+    }
+}
+
+private struct PagePicker: View {
+    let current: Int
+    let count: Int
+    let choose: (Int) -> Void
+
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            ScrollViewReader { proxy in
+                List(1...max(count, 1), id: \.self) { number in
+                    Button {
+                        choose(number)
+                        dismiss()
+                    } label: {
+                        Text(verbatim: "\(number)")
+                            .font(number == current ? Typeface.button : Typeface.topicRow)
+                            .monospacedDigit()
+                            .foregroundStyle(number == current ? Palette.textPrimary : Palette.text)
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                    }
+                    .accessibilityAddTraits(number == current ? .isSelected : [])
+                    .listRowBackground(number == current ? Palette.selection : Palette.surface)
+                }
+                .listStyle(.plain)
+                .scrollContentBackground(.hidden)
+                .onAppear { proxy.scrollTo(current, anchor: .center) }
+            }
+            .background(Palette.surface)
+            .navigationTitle("Sayfaya git")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Kapat", systemImage: "xmark") { dismiss() }
+                }
+            }
+        }
+        .presentationDetents([.medium, .large])
+    }
+}

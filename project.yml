@@ -1,0 +1,74 @@
+name: Katla
+options:
+  createIntermediateGroups: true
+  developmentLanguage: tr
+  deploymentTarget:
+    iOS: "27.1"
+packages:
+  Kanna:
+    url: https://github.com/tid-kijyun/Kanna
+    exactVersion: 6.1.0
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  Katla:
+    type: application
+    platform: iOS
+    sources:
+      - Katla
+      # The licences of the code used here ask for their notices in every copy of the app.
+      - path: THIRD_PARTY_NOTICES.md
+        buildPhase: resources
+    dependencies:
+      - package: Kanna
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.ilgun.katla
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GENERATE_ASSET_SYMBOLS: true
+        # Colours are named by role ("background", "text"), which would collide with SwiftUI's own styles.
+        ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS: false
+        LOCALIZATION_PREFERS_STRING_CATALOGS: true
+        GENERATE_INFOPLIST_FILE: true
+        INFOPLIST_KEY_CFBundleDisplayName: Katla
+        INFOPLIST_KEY_UILaunchScreen_Generation: true
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
+        INFOPLIST_KEY_UIUserInterfaceStyle: Dark
+        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: false
+        DEVELOPMENT_LANGUAGE: tr
+  KatlaTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [KatlaTests]
+    dependencies:
+      - target: Katla
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: true
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.ilgun.katla.tests
+  KatlaUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [KatlaUITests]
+    dependencies:
+      - target: Katla
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: true
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.ilgun.katla.uitests
+        # XCTestCase's own methods are not bound to the main actor.
+        SWIFT_DEFAULT_ACTOR_ISOLATION: nonisolated
+schemes:
+  Katla:
+    build:
+      targets:
+        Katla: all
+        KatlaTests: [test]
+        KatlaUITests: [test]
+    test:
+      targets: [KatlaTests, KatlaUITests]

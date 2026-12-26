@@ -1,0 +1,203 @@
+#!/bin/bash
+# The steps of the check, on a Mac. Used by build.yml and by the Mac that stays on (serve.sh).
+#
+#   ci/run.sh build            compile the app and its tests for the simulator
+#   ci/run.sh unit             unit tests
+#   ci/run.sh ui [Class/test]  UI tests on the closed phone, all of them or one
+#   ci/run.sh shots            pictures in every pose
+#   ci/run.sh release          a Release build for a device, not signed, packed as Katla.ipa
+#
+# unit, ui and shots need "build" first and a booted iPhone Duo's identifier (not its name) in
+# HINGE_DEVICE.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+out=${OUT:-$PWD/out}
+derived=${DERIVED:-$PWD/build}
+app=io.github.ilgun.katla
+mkdir -p "$out"
+
+# Shows the lines that matter and keeps the whole log in $out.
+# Collecting diagnostics after a failed test takes minutes, so it is off.
+xcode() {
+  local log=$1 show=$2
+  shift 2
+  xcodebuild "$@" -project Katla.xcodeproj -scheme Katla CODE_SIGNING_ALLOWED=NO 2>&1 \
+    | tee "$out/$log.log" | grep --line-buffered -E "error:|\*\* |$show"
+}
+
+tests() {
+  local log=$1 show=$2
+  shift 2
+  rm -rf "${out:?}/${log:?}.xcresult"
+  xcode "$log" "$show" test-without-building -destination "id=$HINGE_DEVICE" -derivedDataPath "$derived" \
+    -parallel-testing-enabled NO -collect-test-diagnostics never -resultBundlePath "$out/$log.xcresult" "$@" || return
+  # xcodebuild also succeeds when a test name matches nothing.
+  if ! grep -qE "Test Case '.*' passed|✔ Test ([^ ]+\(|\")" "$out/$log.log"; then
+    echo "error: no test ran. Is the name right?"
+    return 1
+  fi
+}
+
+build() {
+  xcode build "warning: .*Katla" build-for-testing -destination 'generic/platform=iOS Simulator' \
+    -derivedDataPath "$derived" ARCHS=arm64
+}
+
+unit() {
+  tests unit "✔|✘|Test run" -skip-testing:KatlaUITests
+}
+
+load() { sysctl -n vm.loadavg | awk '{ print $2 }'; }
+
+busy() { awk -v load="$(load)" 'BEGIN { exit !(load > 20) }'; }
+
+# A simulator that has just started spends minutes on wallpapers and indexing. On the 3-core Mac
+# that left the app paged out, and UI queries timed out. So wait for it, and if that is not enough,
+# stop this simulator's wallpaper processes. The tests run either way.
+settle() {
+  local began=$SECONDS label
+  echo "Load before the UI tests: $(load) on $(sysctl -n hw.ncpu) cores"
+  while ((SECONDS - began < 90)) && busy; do sleep 10; done
+  echo "Load after waiting $((SECONDS - began)) s: $(load)"
+  busy || return 0
+  while read -r label; do
+    echo "Stopping $label in the simulator"
+    xcrun simctl spawn "$HINGE_DEVICE" launchctl stop "$label" || true
+  done < <(xcrun simctl spawn "$HINGE_DEVICE" launchctl list | awk 'tolower($3) ~ /poster|backgroundshortcutrunner/ { print $3 }')
+  began=$SECONDS
+  while ((SECONDS - began < 60)) && busy; do sleep 10; done
+  if busy; then echo "The load did not settle: $(load)"; else echo "Load now: $(load)"; fi
+}
+
+ui() {
+  local result=0 angle
+  hinge close --wait
+  settle
+  tests ui "back swipe|Test Case|Executed" "-only-testing:KatlaUITests${1:+/$1}" || result=$?
+  # The pictures the tests took, such as the list after going back.
+  xcrun xcresulttool export attachments --path "$out/ui.xcresult" --output-path "$out/tests" || true
+  angle=$(hinge get)
+  echo "Hinge angle after the tests: $angle"
+  awk -v a="$angle" 'BEGIN { exit !(a < 1) }' || result=1
+  return "$result"
+}
+
+shoot() {
+  sleep 3
+  hinge screenshot "$out/$1.png"
+}
+
+start() {
+  xcrun simctl launch --terminate-running-process "$HINGE_DEVICE" "$app" "$@"
+  sleep 5
+}
+
+app_pid() { pgrep -f "$HINGE_DEVICE.*Katla.app/Katla" | head -1 || true; }
+
+# How much of one second the app's main thread spent waiting for events, in percent: near 100 when
+# it is free, near 0 when it is stuck or busy.
+idle_share() { # sample file
+  awk '/com\.apple\.main-thread/ && !total { total = $1; inside = 1; next }
+    inside && /Thread_[0-9]/ { inside = 0 }
+    inside && /__CFRunLoopServiceMachPort / { for (i = 2; i <= NF; i++) if ($i == "__CFRunLoopServiceMachPort") idle += $(i - 1) }
+    END { if (total) printf "%d\n", idle * 100 / total; else print 0 }' "$1"
+}
+
+# Whether the display that belongs to this pose is the only active one. hinge also wants its backlight
+# on. On a busy Mac the simulator can leave that off for minutes with the app drawn on the display and
+# idle (run 51937625349), so it is only reported here.
+switched() { # open | close
+  local active
+  active=$(hinge posture | grep "(active)") || return 1
+  [[ $(wc -l <<< "$active") -eq 1 ]] || return 1
+  [[ $active != *"backlight: off"* ]] || echo "The simulator reports this display's backlight as off."
+  if [[ $1 == close ]]; then [[ $active == *"(primary)"* ]]; else [[ $active != *"(primary)"* ]]; fi
+}
+
+evidence() {
+  local pid d
+  pid=$(app_pid)
+  echo "App pid ${pid:-gone}, load $(sysctl -n vm.loadavg)"
+  if [[ -n $pid ]]; then
+    ps -o pid=,%cpu=,rss=,state= -p "$pid" || true
+    sample "$pid" 5 -file "$out/fold-failed-app.txt" > /dev/null 2>&1 || echo "no sample of the app"
+  fi
+  hinge posture || true
+  for d in LCD LCD-1; do
+    xcrun simctl io "$HINGE_DEVICE" screenshot --display="$d" "$out/fold-failed-$d.png" > /dev/null 2>&1 \
+      || echo "no picture of $d"
+  done
+}
+
+# hinge gives the display 30 s to follow a fold. On a busy Mac that has taken minutes while the app
+# sat idle. So wait longer for the same fold, without asking for another one, but only as long as the
+# app is free: an app that stays busy fails the step, finished switch or not, and so does a display
+# that never switches.
+fold() { # open | close
+  local to=$1 began=$SECONDS pid idle busy=0
+  if hinge "$to" --wait 2> "$out/hinge-error.txt"; then return; fi
+  cat "$out/hinge-error.txt"
+  if grep -q "did not finish switching" "$out/hinge-error.txt"; then
+    pid=$(app_pid)
+    while [[ -n $pid && $(app_pid) == "$pid" ]] && ((SECONDS - began < ${FOLD_LIMIT:-300})); do
+      # No sample says nothing either way: not stuck, and not shown to be free.
+      if sample "$pid" 1 -file "$out/app-sample.txt" > "$out/sample-error.txt" 2>&1; then
+        idle=$(idle_share "$out/app-sample.txt")
+        echo "Waiting for the same $to: $((SECONDS - began)) s, app main thread idle $idle %, load $(sysctl -n vm.loadavg)"
+        if ((idle < 50)); then busy=$((busy + 1)); else busy=0; fi
+        if ((busy >= 3)); then echo "The app is not free: it may be what holds up the fold."; break; fi
+        if ((busy == 0)) && switched "$to"; then
+          echo "The display switched $((SECONDS - began)) s after the fold was asked for."
+          return 0
+        fi
+      else
+        echo "Waiting for the same $to: $((SECONDS - began)) s, no sample of the app: $(tail -1 "$out/sample-error.txt")"
+      fi
+      sleep 5
+    done
+  fi
+  evidence
+  return 1
+}
+
+shots() {
+  xcrun simctl install "$HINGE_DEVICE" "$derived/Build/Products/Debug-iphonesimulator/Katla.app"
+  hinge close --wait
+  start -sample; shoot closed-list
+  start -sample -open-first; shoot closed-topic
+  # Folding must keep the topic: open and close again without starting over.
+  fold open; shoot folded-open-topic
+  fold close; shoot folded-closed-topic
+  fold open
+  start -sample; shoot open-list
+  start -sample -open-first; shoot open-topic
+  hinge half --wait; shoot half-topic
+}
+
+release() {
+  xcode release "warning: .*Katla" build -configuration Release -destination 'generic/platform=iOS' \
+    -derivedDataPath "$derived-release"
+  package "$derived-release/Build/Products/Release-iphoneos/Katla.app"
+}
+
+# An .ipa is a zip with the app in a folder named Payload. It is not signed: the tool that installs
+# it signs it with the owner's own Apple account.
+package() { # the built app
+  local stage
+  stage=$(mktemp -d)
+  mkdir "$stage/Payload"
+  ditto "$1" "$stage/Payload/Katla.app"
+  # Built for a phone and not for the simulator, or no tool can install it.
+  [[ $(plutil -extract CFBundleSupportedPlatforms.0 raw "$1/Info.plist") == iPhoneOS ]] \
+    || { echo "error: this is not a build for a phone"; return 1; }
+  rm -f "$out/Katla.ipa"
+  ditto -c -k --norsrc --keepParent "$stage/Payload" "$out/Katla.ipa"
+  rm -rf "$stage"
+  echo "Katla.ipa: $(lipo -archs "$1/Katla"), iOS $(plutil -extract MinimumOSVersion raw "$1/Info.plist") and up, $(du -h "$out/Katla.ipa" | cut -f1)"
+}
+
+case "${1:-}" in
+  build | unit | shots | release) "$1" ;;
+  ui) ui "${2:-}" ;;
+  *) sed -n '2,10p' "$0"; exit 2 ;;
+esac
