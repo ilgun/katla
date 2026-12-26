@@ -373,9 +373,10 @@ private struct PagePicker: View {
             }
             .background(Palette.surface)
             .navigationTitle("Sayfaya git")
-            .navigationBarTitleDisplayMode(.inline)
+            // Leading, with the close button across from it.
+            .toolbarTitleDisplayMode(.inlineLarge)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
+                ToolbarItem(placement: .primaryAction) {
                     Button("Kapat", systemImage: "xmark") { dismiss() }
                 }
             }

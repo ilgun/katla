@@ -25,11 +25,10 @@ struct TopicList: View {
 
         ScrollViewReader { proxy in
             List(topics, selection: $reader.selection) { topic in
-                TopicRow(topic: topic, isCurrent: topic.path == reader.currentTopic, isFaded: isFaded)
-                    .tag(topic.path)
-                    .onScrollVisibilityChange(threshold: 0.9) { isVisible in
-                        if isVisible { onScreen.rows.insert(topic.path) } else { onScreen.rows.remove(topic.path) }
-                    }
+                TopicRow(topic: topic, isCurrent: topic.path == reader.currentTopic, isFaded: isFaded) { isVisible in
+                    if isVisible { onScreen.rows.insert(topic.path) } else { onScreen.rows.remove(topic.path) }
+                }
+                .tag(topic.path)
             }
             .listStyle(.plain)
             .environment(\.defaultMinListRowHeight, 44)
@@ -97,6 +96,7 @@ struct TopicRow: View {
     let topic: TopicSummary
     let isCurrent: Bool
     var isFaded = false
+    var visibility: (Bool) -> Void = { _ in }
 
     /// The current row never recedes.
     private var recedes: Bool { isFaded && !isCurrent }
@@ -126,6 +126,8 @@ struct TopicRow: View {
             }
         }
         .padding(.vertical, 11)
+        // Before the list row settings: a modifier around them would drop them.
+        .onScrollVisibilityChange(threshold: 0.9) { visibility($0) }
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("topic:\(topic.title)")
         .accessibilityAddTraits(isCurrent ? .isSelected : [])
