@@ -188,6 +188,7 @@ struct RootView: View {
 
     private var settingsItem: some ToolbarContent {
         ToolbarOverflowMenu {
+            Button("Kaydedilenler", systemImage: "bookmark") { reader.show(.saved) }
             Button("Ayarlar", systemImage: "slider.horizontal.3") { reader.show(.settings) }
         }
     }
@@ -256,6 +257,7 @@ private struct PanelScreen: View {
         Group {
             switch panel {
             case .search: SearchScreen()
+            case .saved: SavedScreen()
             case .settings: SettingsScreen()
             case .blocked: BlockedAuthors()
             }

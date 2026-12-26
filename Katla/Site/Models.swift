@@ -22,6 +22,8 @@ struct TopicPage {
     let entries: [Entry]
     let number: Int
     let count: Int
+    /// Set for a page read from a saved copy: what the screen says about it.
+    var copy: String?
 }
 
 enum Feed: String, CaseIterable, Identifiable {

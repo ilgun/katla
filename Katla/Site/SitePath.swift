@@ -39,9 +39,28 @@ struct SitePath: Hashable {
         return SitePath(href: parts.string!)!
     }
 
+    /// The app's own address for a saved copy of a topic.
+    static func saved(_ address: String) -> SitePath {
+        var parts = URLComponents()
+        parts.path = "/kayitli"
+        parts.queryItems = [URLQueryItem(name: "k", value: address)]
+        return SitePath(href: parts.string!.replacing("+", with: "%2B"))!
+    }
+
+    var savedAddress: String? {
+        path == "/kayitli" ? components.queryItems?.first { $0.name == "k" }?.value : nil
+    }
+
+    /// Where this is on the site, for sharing and Safari.
+    var web: SitePath { savedAddress.flatMap(SitePath.init(href:)) ?? self }
+
     var authorName: String? {
         guard path.hasPrefix("/biri/") else { return nil }
         return String(path.dropFirst("/biri/".count)).removingPercentEncoding
+    }
+
+    var pageNumber: Int? {
+        components.queryItems?.first { $0.name == "p" }?.value.flatMap(Int.init)
     }
 
     var isFiltered: Bool { queryNames.contains("a") || queryNames.contains("day") }

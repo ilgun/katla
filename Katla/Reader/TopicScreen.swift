@@ -5,6 +5,7 @@ struct TopicScreen: View {
 
     @Environment(Library.self) private var library
     @Environment(ReaderState.self) private var reader
+    @Environment(SavedStore.self) private var saved
     @Environment(\.isOpenLayout) private var isOpen
     @Environment(\.listCanFade) private var listCanFade
     /// The system's own, which leaves the app; the one set below reads links here.
@@ -59,6 +60,13 @@ struct TopicScreen: View {
             column {
                 heading
                 if page.path.isFiltered { filterLine }
+                if let copy = page.copy {
+                    Text(copy)
+                        .font(Typeface.meta)
+                        .foregroundStyle(Palette.textSecondary)
+                        .frame(minHeight: 32)
+                }
+                SaveStatus(address: state.address.web.unfiltered.value)
                 ForEach(state.entries) { entry in
                     EntryView(entry: entry, reader: reader, marked: keeper.marked, keeper: keeper)
                 }
@@ -258,15 +266,24 @@ struct TopicScreen: View {
                 Button("Önceki başlık", systemImage: "chevron.up") { reader.step(-1) }
                     .disabled(reader.neighbor(-1) == nil)
             }
+            if state.address.savedAddress == nil {
+                Button("Çevrimdışı kaydet", systemImage: "arrow.down.to.line") {
+                    reader.keepOpen()
+                    saved.save(state.address, from: library)
+                }
+                // One save at a time.
+                .disabled(saved.progress != nil || state.page == nil)
+            }
             // A button and not ShareLink, which cannot say that the reader is using the topic.
             Button("Başlığı paylaş", systemImage: "square.and.arrow.up") {
                 reader.keepOpen()
-                reader.sheet = .share(state.address.url)
+                reader.sheet = .share(state.address.web.url)
             }
             Button("Safari'de aç", systemImage: "safari") {
                 reader.keepOpen()
-                openURL(state.address.url)
+                openURL(state.address.web.url)
             }
+            Button("Kaydedilenler", systemImage: "bookmark") { reader.show(.saved) }
             Button("Ayarlar", systemImage: "slider.horizontal.3") { reader.show(.settings) }
         }
     }

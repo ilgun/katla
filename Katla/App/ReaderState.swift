@@ -38,7 +38,7 @@ final class ReaderState {
     /// Screens about the app. Open, they take the list's column; closed, they go over whatever is
     /// on screen.
     enum Panel: Hashable {
-        case search, settings, blocked
+        case search, saved, settings, blocked
     }
 
     var panels: [Panel] = []

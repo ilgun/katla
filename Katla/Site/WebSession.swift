@@ -65,6 +65,18 @@ final class WebSession: NSObject, PageSource {
         throw PageError.verificationCancelled
     }
 
+    /// For saving: with no session open, or once the site asks for its check, this stops rather
+    /// than showing the check or going through the front door again.
+    func quietPage(at path: SitePath) async throws -> SourcePage {
+        guard state == .ready else { throw PageError.verificationCancelled }
+        let (response, address) = try await fetch(path)
+        guard !response.isChallenge else {
+            state = .idle
+            throw PageError.verificationCancelled
+        }
+        return SourcePage(path: address, html: try response.html())
+    }
+
     func cancelVerification() {
         finish(.failure(PageError.verificationCancelled))
     }

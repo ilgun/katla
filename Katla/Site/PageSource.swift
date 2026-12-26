@@ -2,6 +2,14 @@ import Foundation
 
 protocol PageSource: AnyObject {
     func page(at path: SitePath) async throws -> SourcePage
+    /// The same, but the reader is not asked anything: a check of the site's is an error.
+    func quietPage(at path: SitePath) async throws -> SourcePage
+}
+
+extension PageSource {
+    func quietPage(at path: SitePath) async throws -> SourcePage {
+        try await page(at: path)
+    }
 }
 
 struct SourcePage {
