@@ -3,6 +3,7 @@ import SwiftUI
 /// Size, typeface and the way to the blocked authors.
 struct SettingsScreen: View {
     @Environment(\.isOpenLayout) private var isOpen
+    @Environment(ReaderState.self) private var reader
     @Bindable private var settings = TextSettings.shared
 
     private var sizes: [DynamicTypeSize] { DynamicTypeSize.allCases }
@@ -49,7 +50,10 @@ struct SettingsScreen: View {
                 }
 
                 label("Gizlilik")
-                NavigationLink(value: ReaderState.Panel.blocked) {
+                // Not a link: this screen is on either of two stacks, and ReaderState knows which.
+                Button {
+                    reader.show(.blocked)
+                } label: {
                     HStack {
                         Text("Engellenen yazarlar")
                             .font(Typeface.topicRow)
