@@ -125,16 +125,17 @@ struct RootView: View {
                         settingsItem
                     }
                 }
-                // The system draws no line between the columns on this background.
-                .overlay(alignment: .trailing) {
-                    if isOpen {
-                        Palette.separator
-                            .frame(width: 1)
-                            .ignoresSafeArea(edges: .vertical)
-                            .allowsHitTesting(false)
-                    }
-                }
                 .navigationDestination(for: ReaderState.Panel.self) { PanelScreen(panel: $0) }
+          }
+          // The system draws no line between the columns on this background. Over the whole stack,
+          // so the settings, the search and the saved topics have it too.
+          .overlay(alignment: .trailing) {
+              if isOpen {
+                  Palette.separator
+                      .frame(width: 1)
+                      .ignoresSafeArea(edges: .vertical)
+                      .allowsHitTesting(false)
+              }
           }
           .navigationSplitViewColumnWidth(min: 260, ideal: 312, max: 380)
         } detail: {
