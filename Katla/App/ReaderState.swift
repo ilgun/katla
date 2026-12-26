@@ -236,11 +236,13 @@ final class TopicState {
         self.blocks = blocks
     }
 
+    func hides(_ entry: Entry) -> Bool {
+        blocks?.contains(entry.author) ?? false
+    }
+
     /// The page's entries without those of blocked authors.
     var entries: [Entry] {
-        let all = page?.entries ?? []
-        guard let blocks else { return all }
-        return all.filter { !blocks.contains($0.author) }
+        (page?.entries ?? []).filter { !hides($0) }
     }
 
     /// The address of what is on screen, or else of what was asked for.

@@ -91,6 +91,30 @@ struct BlockingTests {
         #expect(state.place?.top == before.top)
     }
 
+    @Test func withNothingAfterItTheEntryBeforeTakesTheLine() async throws {
+        let (reader, state) = try await loaded("blocking-last")
+        let entries = try #require(state.page?.entries)
+        let keeper = PlaceKeeper()
+        keeper.watch(state)
+        keeper.see(.init(edge: 100, offset: 500, width: 400))
+        let last = entries[entries.count - 1], before = entries[entries.count - 2]
+        keeper.move(before.id, to: CGRect(x: 0, y: 200, width: 360, height: 280))
+        keeper.report(line(before.id), of: before.id)
+        keeper.move(last.id, to: CGRect(x: 0, y: 510, width: 360, height: 280))
+        keeper.report(line(last.id), of: last.id)
+        state.place = Place(first: [TextLine(entry: last.id, paragraph: 0, characters: 0...39, top: 110)], below: 0)
+
+        reader.blocks.block(last.author)
+        keeper.entriesChanged()
+        #expect(state.place?.anchor.entry == before.id)
+        #expect(state.place?.top == 110)
+
+        // Everything hidden: the place waits.
+        for entry in entries { reader.blocks.block(entry.author) }
+        keeper.entriesChanged()
+        #expect(state.place?.anchor.entry == before.id)
+    }
+
     @Test func aReportIsNeverSaidToHaveBeenSent() async {
         for reason in ReportReason.allCases {
             let outcome = await UndecidedReportSender().send(Report(entry: "1", author: "a", reason: reason))

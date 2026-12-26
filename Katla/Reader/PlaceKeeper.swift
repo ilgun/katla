@@ -103,19 +103,19 @@ final class PlaceKeeper {
     }
 
     /// Entries have left the page or come back to it. The line being read keeps its height; if
-    /// its entry has gone, the first line of the next one takes that height.
+    /// its entry has gone, the first line of the next one takes that height, or the last line of
+    /// the one before when none follows.
     func entriesChanged() {
         guard let state, let place = state.place else { return }
         let shown = Set(state.entries.map(\.id))
+        // With everything hidden there is nothing to move; the place waits for an entry to return.
+        guard !shown.isEmpty else { return }
         if !shown.contains(place.anchor.entry) {
-            let all = state.page?.entries ?? []
-            guard let gone = all.firstIndex(where: { $0.id == place.anchor.entry }),
-                  let next = all[gone...].first(where: { shown.contains($0.id) }),
-                  var line = lines[next.id]?.first
-            else {
-                state.place = nil
-                return
-            }
+            let all = (state.page?.entries ?? []).map(\.id)
+            guard let gone = all.firstIndex(of: place.anchor.entry) else { return }
+            let next = all[gone...].first(where: shown.contains)
+            let taking = next.flatMap { lines[$0]?.first } ?? all[..<gone].last(where: shown.contains).flatMap { lines[$0]?.last }
+            guard var line = taking else { return }
             line.top = place.top
             state.place = Place(first: [line], below: -.greatestFiniteMagnitude)
         }
@@ -160,9 +160,11 @@ final class PlaceKeeper {
             return
         }
         // Only the page on screen: lines of another page may still be held.
-        for entry in state?.entries ?? [] {
+        for entry in state?.page?.entries ?? [] {
             guard let own = lines[entry.id], let start = start(of: entry.id), let last = own.last,
-                  start + last.top >= viewport.edge - 0.5
+                  start + last.top >= viewport.edge - 0.5,
+                  // Asked last and of few: this runs on every frame of a scroll.
+                  state?.hides(entry) != true
             else { continue }
             guard var line = own.first(where: { start + $0.top >= viewport.edge - 0.5 }) else { continue }
             line.top += start

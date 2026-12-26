@@ -10,6 +10,7 @@ struct ReportSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var reason: ReportReason?
     @State private var alsoBlocks = false
+    @State private var isSending = false
     /// Set once Gönder has been pressed: whether the author was blocked with it.
     @State private var result: (outcome: ReportOutcome, blocked: Bool)?
 
@@ -52,8 +53,8 @@ struct ReportSheet: View {
         }
         .safeAreaInset(edge: .bottom) {
             filled("Gönder") { send() }
-                .disabled(reason == nil)
-                .opacity(reason == nil ? 0.4 : 1)
+                .disabled(reason == nil || isSending)
+                .opacity(reason == nil || isSending ? 0.4 : 1)
                 .padding(20)
         }
     }
@@ -113,7 +114,8 @@ struct ReportSheet: View {
     }
 
     private func send() {
-        guard let reason else { return }
+        guard let reason, !isSending else { return }
+        isSending = true
         let report = Report(entry: entry, author: author, reason: reason)
         let blocks = alsoBlocks
         Task {

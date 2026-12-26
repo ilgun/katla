@@ -31,6 +31,11 @@ struct TopicScreen: View {
             .toolbar(removing: .title)
             .toolbar { toolbar }
             .task(id: state.request) { await state.load(from: library) }
+            // Out here: the column of entries goes while all of them are hidden.
+            .onChange(of: reader.blocks.names) {
+                keeper.watch(state)
+                keeper.entriesChanged()
+            }
             .environment(\.openURL, OpenURLAction { url in
                 // Following any link is using the topic, wherever it leads.
                 reader.keepOpen()
@@ -81,7 +86,6 @@ struct TopicScreen: View {
                 keeper.watch(state)
                 keeper.see(edge: frame.minY, width: frame.width)
             }
-            .onChange(of: reader.blocks.names) { keeper.entriesChanged() }
             .task(id: keeper.marked) {
                 guard keeper.marked != nil else { return }
                 try? await Task.sleep(for: .seconds(1))
@@ -153,6 +157,10 @@ struct TopicScreen: View {
                     .font(Typeface.meta)
                     .foregroundStyle(Palette.textSecondary)
             } actions: {
+                // The unfiltered topic may hold entries by others.
+                if page.path.isFiltered {
+                    CapsuleButton("Tüm entry'leri göster", color: Palette.link) { showAll() }
+                }
                 CapsuleButton("Engellenen yazarlar") { reader.sheet = .blocked }
             }
         }
