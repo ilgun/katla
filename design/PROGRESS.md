@@ -156,8 +156,11 @@ switches, still fails it, and leaves a sample, the displays' state and pictures 
 
 Branch `milestone-2`, draft pull request #10 into `main`.
 
-**Status: built and checked on the simulator.** Not tried on a phone. The full check on the pull
-request is the run that counts.
+**Status: merged into `main`.** Not tried on a phone.
+
+The last full check, run 51957399088 on `9d0b1c7`: `folds`, `tests` and `release` passed. The line
+stayed within 0.17 pt at the default size and 0.07 pt at AX3 over ten folds each. `swipe` did not
+run: the test runner timed out waiting for accessibility to load.
 
 ### Done
 
@@ -199,5 +202,5 @@ nothing answered. A fault of the harness, not of the app; fixed in `ci/run.sh`.
 
 ## Next
 
-Milestone 3: list fading, "bugün 128 entry", the list following next topic, the finished loading
-and failure states, the site check screen. Not started.
+Milestone 3, on branch `milestone-3`: list fading, "bugün 128 entry", the list following next
+topic, the finished loading and failure states, the site check screen.
