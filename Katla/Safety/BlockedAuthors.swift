@@ -1,7 +1,6 @@
 import SwiftUI
 
-/// Who is blocked, and the way back. It belongs in Ayarlar; until there is one it is a sheet of its
-/// own, and this view can be pushed from there as it is.
+/// Who is blocked, and the way back. Reached from Ayarlar.
 struct BlockedAuthors: View {
     @Environment(ReaderState.self) private var reader
 

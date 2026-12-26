@@ -46,7 +46,10 @@ final class PlaceKeeper {
         turn()
         // A text of another width has reflowed: the place to put back is the one from before it, even
         // if the reader was still coasting when the phone folded.
-        let reflowed = lines[entry]?.first.map { old in new.first.map { abs(old.width - $0.width) > 1 } ?? false } ?? false
+        // Another size or typeface does it too, at the same width.
+        let reflowed = lines[entry]?.first.map { old in
+            new.first.map { abs(old.width - $0.width) > 1 || old.style != $0.style } ?? false
+        } ?? false
         lines[entry] = new
         if reflowed, state?.place != nil { arm() }
         if tries > 0 { restoreSoon() } else { note() }

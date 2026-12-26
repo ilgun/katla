@@ -7,6 +7,8 @@ final class Library {
     let session: WebSession?
     let opensFirstTopic: Bool
     @ObservationIgnored private let source: any PageSource
+    /// Where saved topics are read from.
+    @ObservationIgnored var saved: SavedStore?
 
     init(source: any PageSource, opensFirstTopic: Bool = false) {
         self.source = source
@@ -30,7 +32,32 @@ final class Library {
         try PageParser.topics(in: await source.page(at: feed.path).html)
     }
 
+    func search(_ term: String) async throws -> SearchResults {
+        try SearchResults.parse(await source.page(at: SearchResults.address(of: term)).html)
+    }
+
+    func entries(by name: String) async throws -> [AuthorEntry] {
+        try AuthorPage.entries(in: await source.page(at: AuthorPage.address(of: name)).html)
+    }
+
     func topicPage(at path: SitePath) async throws -> TopicPage {
-        try PageParser.topicPage(in: await source.page(at: path))
+        if let address = path.savedAddress { return try savedPage(at: path, of: address) }
+        return try PageParser.topicPage(in: await source.page(at: path))
+    }
+
+    func quietTopicPage(at path: SitePath) async throws -> TopicPage {
+        try PageParser.topicPage(in: await source.quietPage(at: path))
+    }
+
+    /// A page of a saved copy, without the network. Its pages are those that were kept.
+    private func savedPage(at path: SitePath, of address: String) throws -> TopicPage {
+        guard let topic = saved?.topic(at: address), topic.kept > 0 else { throw PageError.notFound }
+        let number = min(max(path.pageNumber ?? 1, 1), topic.kept)
+        guard let entries = saved?.page(number, of: address) else { throw PageError.unexpectedPage }
+        let copy = topic.isComplete
+            ? String(localized: "çevrimdışı kopya, \(topic.date)")
+            : String(localized: "eksik çevrimdışı kopya, \(topic.date): \(topic.kept) / \(topic.total) sayfa")
+        return TopicPage(
+            path: path, title: topic.title, entries: entries, number: number, count: topic.kept, copy: copy)
     }
 }

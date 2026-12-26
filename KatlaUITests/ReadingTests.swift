@@ -116,6 +116,115 @@ final class ReadingTests: XCTestCase {
         XCTAssertFalse(gone.exists, "Hidden in every pose")
     }
 
+    /// Open, the settings take the list's column and the topic beside them shows each change.
+    @MainActor
+    func testTheSettingsBesideTheTopic() throws {
+        guard let folder = ProcessInfo.processInfo.environment["FOLD_DIR"] else {
+            throw XCTSkip("Run by ci/run.sh folds, which can fold the phone")
+        }
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-sample", "-open-first"]
+        app.launch()
+        let window = app.windows.firstMatch
+        XCTAssertLessThan(window.frame.width, 600, "The phone is not closed")
+        ask("open", "settings-open", in: folder)
+        wait("the open width") { window.frame.width > 600 }
+        let entry = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "açınca iki sayfa")).firstMatch
+        XCTAssertTrue(entry.waitForExistence(timeout: 30))
+        app.buttons["Daha Fazla"].firstMatch.tap()
+        app.buttons["Ayarlar"].tap()
+        let follow = app.switches["Sistem boyutunu kullan"]
+        XCTAssertTrue(follow.waitForExistence(timeout: 10))
+        XCTAssertLessThan(follow.frame.midX, window.frame.width / 2, "The settings are not in the list's column")
+        XCTAssertTrue(entry.isHittable, "The topic left the screen")
+        sleep(1)
+        attach("settings-open")
+        let small = entry.frame.height
+        follow.switches.firstMatch.exists ? follow.switches.firstMatch.tap() : follow.tap()
+        app.sliders.firstMatch.adjust(toNormalizedSliderPosition: 0.6)
+        app.buttons["San Francisco"].tap()
+        wait("the preview to grow") { entry.frame.height > small }
+        sleep(1)
+        attach("settings-open-changed")
+        ask("close", "settings-close", in: folder)
+        wait("the closed width") { window.frame.width < 600 }
+        XCTAssertTrue(app.switches["Sistem boyutunu kullan"].waitForExistence(timeout: 10), "Closing lost the settings")
+    }
+
+    /// Open, the results take the list's column, and leaving brings the list back where it was.
+    @MainActor
+    func testTheSearchBesideTheTopic() throws {
+        guard let folder = ProcessInfo.processInfo.environment["FOLD_DIR"] else {
+            throw XCTSkip("Run by ci/run.sh folds, which can fold the phone")
+        }
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-sample", "-open-first"]
+        app.launch()
+        let window = app.windows.firstMatch
+        XCTAssertLessThan(window.frame.width, 600, "The phone is not closed")
+        ask("open", "search-open", in: folder)
+        wait("the open width") { window.frame.width > 600 }
+        let other = row("formula 1", in: app)
+        XCTAssertTrue(other.waitForExistence(timeout: 30))
+        let before = other.frame
+        app.buttons["Ara"].firstMatch.tap()
+        let field = app.textFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        field.tap()
+        field.typeText("sabah")
+        let found = app.buttons["found:sabah vapurunda çay içmek"]
+        XCTAssertTrue(found.waitForExistence(timeout: 10))
+        XCTAssertLessThan(found.frame.midX, window.frame.width / 2, "The results are not in the list's column")
+        found.tap()
+        XCTAssertTrue(app.staticTexts["sabah vapurunda çay içmek"].waitForExistence(timeout: 10))
+        XCTAssertTrue(found.isSelected, "The topic beside the results is not marked")
+        sleep(1)
+        attach("search-open")
+        app.buttons["Aramayı temizle"].tap()
+        app.buttons["Aramayı kapat"].tap()
+        XCTAssertTrue(other.waitForExistence(timeout: 10))
+        XCTAssertEqual(other.frame, before, "The list moved")
+        ask("close", "search-close", in: folder)
+    }
+
+    /// Open: an author replaces the right column only; a saved topic opens beside the saved list.
+    @MainActor
+    func testAuthorsAndSavedTopicsWhileOpen() throws {
+        guard let folder = ProcessInfo.processInfo.environment["FOLD_DIR"] else {
+            throw XCTSkip("Run by ci/run.sh folds, which can fold the phone")
+        }
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-sample", "-open-first", "-saved"]
+        app.launch()
+        let window = app.windows.firstMatch
+        XCTAssertLessThan(window.frame.width, 600, "The phone is not closed")
+        ask("open", "author-open", in: folder)
+        wait("the open width") { window.frame.width > 600 }
+        let other = row("formula 1", in: app)
+        XCTAssertTrue(other.waitForExistence(timeout: 30))
+        let before = other.frame
+        app.buttons["ornek yazar"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Engelle"].waitForExistence(timeout: 10))
+        XCTAssertEqual(other.frame, before, "The list column changed")
+        sleep(1)
+        attach("author-open")
+
+        app.buttons["Daha Fazla"].firstMatch.tap()
+        app.buttons["Kaydedilenler"].tap()
+        let saved = app.buttons["saved:komşudan gelen piyano sesi"]
+        XCTAssertTrue(saved.waitForExistence(timeout: 10))
+        XCTAssertLessThan(saved.frame.midX, window.frame.width / 2, "The saved list is not beside the page")
+        saved.tap()
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "çevrimdışı kopya"))
+            .firstMatch.waitForExistence(timeout: 10))
+        sleep(1)
+        attach("saved-open")
+        ask("close", "saved-close", in: folder)
+    }
+
     @MainActor
     private func row(_ title: String, in app: XCUIApplication) -> XCUIElement {
         app.staticTexts.matching(identifier: "topic:\(title)").firstMatch

@@ -17,6 +17,8 @@ struct TextLine: Equatable {
     var top: CGFloat
     /// The width the text was laid out in.
     var width: CGFloat = 0
+    /// The size and typeface it was laid out in.
+    var style = ""
 
     var start: Anchor { Anchor(entry: entry, paragraph: paragraph, character: characters.lowerBound) }
 
@@ -86,11 +88,12 @@ extension Text.Layout {
 @MainActor
 final class LineCache {
     private var shape: [CGRect] = []
+    private var style = ""
     private(set) var lines: [TextLine] = []
     /// Goes up with every new numbering.
     private(set) var number = 0
 
-    func measure(entry: Entry.ID, _ layouts: [Text.LayoutKey.AnchoredLayout], in geometry: GeometryProxy) -> Int {
+    func measure(entry: Entry.ID, style: String, _ layouts: [Text.LayoutKey.AnchoredLayout], in geometry: GeometryProxy) -> Int {
         guard !layouts.isEmpty else { return number }
         // Where the lines are inside the text says which layout this is, without reading a character.
         var found = [CGRect(x: 0, y: 0, width: geometry.size.width, height: 0)]
@@ -98,14 +101,16 @@ final class LineCache {
             let origin = geometry[anchored.origin]
             found += anchored.layout.map { $0.typographicBounds.rect.offsetBy(dx: origin.x, dy: origin.y).integral }
         }
-        guard found != shape else { return number }
+        guard found != shape || style != self.style else { return number }
         shape = found
+        self.style = style
         lines = layouts.flatMap { anchored in
             let origin = geometry[anchored.origin]
             return anchored.layout.numberedLines.map { numbered in
                 TextLine(
                     entry: entry, paragraph: numbered.paragraph, characters: numbered.characters,
-                    top: origin.y + numbered.line.typographicBounds.rect.minY, width: geometry.size.width)
+                    top: origin.y + numbered.line.typographicBounds.rect.minY, width: geometry.size.width,
+                    style: style)
             }
         }
         #if DEBUG
@@ -130,6 +135,7 @@ enum Work {
 /// where the text is in the column. Scrolling changes neither.
 struct LineReporter: ViewModifier {
     let entry: Entry.ID
+    var style = ""
     let report: ([TextLine]) -> Void
     var moved: (CGRect) -> Void = { _ in }
 
@@ -139,7 +145,7 @@ struct LineReporter: ViewModifier {
         content
             .overlayPreferenceValue(Text.LayoutKey.self) { layouts in
                 GeometryReader { geometry in
-                    let number = cache.measure(entry: entry, layouts, in: geometry)
+                    let number = cache.measure(entry: entry, style: style, layouts, in: geometry)
                     Color.clear.onChange(of: number, initial: true) {
                         if number > 0 { report(cache.lines) }
                     }

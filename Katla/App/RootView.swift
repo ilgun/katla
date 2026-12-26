@@ -48,7 +48,7 @@ struct RootView: View {
             Button("Engelle", role: .destructive) { reader.blocks.block(author) }
             Button("Vazgeç", role: .cancel) {}
         } message: { _ in
-            Text("Entry'lerini artık görmezsin. Menüdeki Engellenen yazarlar'dan geri alabilirsin.")
+            Text("Entry'lerini artık görmezsin. Ayarlar, Engellenen yazarlar'dan geri alabilirsin.")
         }
         .tint(Palette.textPrimary)
         .onGeometryChange(for: Bool.self) { $0.size.width > $0.size.height } action: { isLandscape = $0 }
@@ -83,16 +83,6 @@ struct RootView: View {
                 .presentationDetents([.large])
                 // Open, on the side of the entries it is about.
                 .presentationPlacement(sizeClass == .regular ? .trailing : .automatic)
-        case .blocked:
-            NavigationStack {
-                BlockedAuthors()
-                    .toolbar {
-                        ToolbarItem(placement: .primaryAction) {
-                            Button("Kapat", systemImage: "xmark") { reader.sheet = nil }
-                        }
-                    }
-            }
-            .presentationDetents([.large])
         }
     }
 
@@ -100,7 +90,20 @@ struct RootView: View {
         @Bindable var reader = reader
         let isOpen = sizeClass == .regular
 
+        // Closed and on a topic, the panels go over it; otherwise they are the list column's.
+        let overTopic = !isOpen && reader.selection != nil && reader.panelsCoverTopic
+        let listPanels = Binding(
+            get: { overTopic ? [] : reader.panels },
+            set: { if !overTopic { reader.panels = $0 } })
+        let topicRoutes = Binding(
+            get: { reader.detailPath.map(Route.screen) + (overTopic ? reader.panels.map(Route.panel) : []) },
+            set: { (routes: [Route]) in
+                reader.detailPath = routes.compactMap(\.screen)
+                if overTopic { reader.panels = routes.compactMap(\.panel) }
+            })
+
         return NavigationSplitView {
+          NavigationStack(path: listPanels) {
             TopicList()
                 .safeAreaInset(edge: .top) {
                     // Opaque, or the rows would show through it as they scroll past.
@@ -116,8 +119,10 @@ struct RootView: View {
                 .toolbar(removing: .sidebarToggle)
                 .toolbar {
                     if !isOpen {
+                        searchItem
+                        ToolbarSpacer(.fixed, placement: .bottomBar)
                         tabItems
-                        blockedItem
+                        settingsItem
                     }
                 }
                 // The system draws no line between the columns on this background.
@@ -129,18 +134,25 @@ struct RootView: View {
                             .allowsHitTesting(false)
                     }
                 }
-                .navigationSplitViewColumnWidth(min: 260, ideal: 312, max: 380)
+                .navigationDestination(for: ReaderState.Panel.self) { PanelScreen(panel: $0) }
+          }
+          .navigationSplitViewColumnWidth(min: 260, ideal: 312, max: 380)
         } detail: {
-            NavigationStack(path: $reader.detailPath) {
+            NavigationStack(path: topicRoutes) {
                 Group {
                     if let topic = reader.currentTopic {
-                        TopicScreen(screen: .fromList(topic))
+                        ReadingScreen(screen: .fromList(topic))
                             .id(reader.visit)
                     } else {
                         nothingChosen
                     }
                 }
-                .navigationDestination(for: ReaderState.Screen.self) { TopicScreen(screen: $0) }
+                .navigationDestination(for: Route.self) { route in
+                    switch route {
+                    case .screen(let screen): ReadingScreen(screen: screen)
+                    case .panel(let panel): PanelScreen(panel: panel)
+                    }
+                }
             }
         }
         .navigationSplitViewStyle(.balanced)
@@ -148,20 +160,36 @@ struct RootView: View {
 
     private var tabPicker: some View {
         @Bindable var reader = reader
-        return Picker("Liste", selection: $reader.tab) {
-            ForEach(Feed.allCases) { feed in
-                Text(feed.title).tag(feed)
+        return HStack(spacing: 8) {
+            Picker("Liste", selection: $reader.tab) {
+                ForEach(Feed.allCases) { feed in
+                    Text(feed.title).tag(feed)
+                }
             }
+            .pickerStyle(.segmented)
+            Button("Ara", systemImage: "magnifyingglass") { reader.show(.search) }
+                .labelStyle(.iconOnly)
+                .buttonStyle(.plain)
+                .foregroundStyle(Palette.text)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
         }
-        .pickerStyle(.segmented)
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
+        .padding(.leading, 12)
+        .padding(.trailing, 4)
+        .padding(.vertical, 4)
     }
 
-    /// Until there is a settings screen, where the blocked authors are reached from.
-    private var blockedItem: some ToolbarContent {
+    private var searchItem: some ToolbarContent {
+        ToolbarItem(placement: .bottomBar) {
+            Button("Ara", systemImage: "magnifyingglass") { reader.show(.search) }
+        }
+        .visibilityPriority(.high)
+    }
+
+    private var settingsItem: some ToolbarContent {
         ToolbarOverflowMenu {
-            Button("Engellenen yazarlar", systemImage: "nosign") { reader.sheet = .blocked }
+            Button("Kaydedilenler", systemImage: "bookmark") { reader.show(.saved) }
+            Button("Ayarlar", systemImage: "slider.horizontal.3") { reader.show(.settings) }
         }
     }
 
@@ -191,7 +219,51 @@ struct RootView: View {
                 .foregroundStyle(Palette.textSecondary)
         }
         .background(Palette.background)
-        .toolbar { blockedItem }
+        .toolbar { settingsItem }
+    }
+}
+
+/// What the detail column's stack holds.
+private enum Route: Hashable {
+    case screen(ReaderState.Screen)
+    case panel(ReaderState.Panel)
+
+    var screen: ReaderState.Screen? {
+        if case .screen(let screen) = self { screen } else { nil }
+    }
+
+    var panel: ReaderState.Panel? {
+        if case .panel(let panel) = self { panel } else { nil }
+    }
+}
+
+/// A topic, or an author's page: both are read in the same column.
+private struct ReadingScreen: View {
+    let screen: ReaderState.Screen
+
+    var body: some View {
+        if screen.path.authorName != nil {
+            AuthorScreen(screen: screen)
+        } else {
+            TopicScreen(screen: screen)
+        }
+    }
+}
+
+private struct PanelScreen: View {
+    let panel: ReaderState.Panel
+
+    var body: some View {
+        Group {
+            switch panel {
+            case .search: SearchScreen()
+            case .saved: SavedScreen()
+            case .settings: SettingsScreen()
+            case .blocked: BlockedAuthors()
+            }
+        }
+        // The list's column is not to be folded away from here either.
+        .toolbar(removing: .sidebarToggle)
     }
 }
 

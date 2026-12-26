@@ -32,6 +32,39 @@ struct SitePath: Hashable {
         return path.wholeMatch(of: /\/entry\/\d+/) != nil || path.wholeMatch(of: /\/[^\/]+--\d+/) != nil
     }
 
+    /// The app's own address for an author's page, which holds the name as the site writes it.
+    static func author(_ name: String) -> SitePath {
+        var parts = URLComponents()
+        parts.path = "/biri/" + name
+        return SitePath(href: parts.string!)!
+    }
+
+    /// The app's own address for a saved copy of a topic.
+    static func saved(_ address: String) -> SitePath {
+        var parts = URLComponents()
+        parts.path = "/kayitli"
+        parts.queryItems = [URLQueryItem(name: "k", value: address)]
+        return SitePath(href: parts.string!.replacing("+", with: "%2B"))!
+    }
+
+    var savedAddress: String? {
+        path == "/kayitli" ? components.queryItems?.first { $0.name == "k" }?.value : nil
+    }
+
+    /// Where this is on the site, for sharing and Safari.
+    var web: SitePath { savedAddress.flatMap(SitePath.init(href:)) ?? self }
+
+    var authorName: String? {
+        guard path.hasPrefix("/biri/") else { return nil }
+        return String(path.dropFirst("/biri/".count)).removingPercentEncoding
+    }
+
+    var pageNumber: Int? {
+        components.queryItems?.first { $0.name == "p" }?.value.flatMap(Int.init)
+    }
+
+    var isTopic: Bool { path.wholeMatch(of: /\/[^\/]+--\d+/) != nil }
+
     var isFiltered: Bool { queryNames.contains("a") || queryNames.contains("day") }
 
     func page(_ number: Int) -> SitePath {

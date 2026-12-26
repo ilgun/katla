@@ -33,16 +33,7 @@ enum PageParser {
               let heading = document.at_xpath("//h1[@id='title']")
         else { throw PageError.unexpectedPage }
 
-        let entries = document.xpath("//ul[@id='entry-item-list']/li[@data-id]").compactMap { item -> Entry? in
-            guard let id = item["data-id"], let content = item.at_xpath(".//div[\(hasClass("content"))]") else { return nil }
-            return Entry(
-                id: id,
-                author: item["data-author"] ?? "",
-                date: item.at_xpath(".//a[\(hasClass("entry-date"))]")?.text?.collapsingWhitespace ?? "",
-                favorites: Int(item["data-favorite-count"] ?? "") ?? 0,
-                body: EntryText.render(content)
-            )
-        }
+        let entries = document.xpath("//ul[@id='entry-item-list']/li[@data-id]").compactMap(entry(in:))
         let pager = document.at_xpath("//div[\(hasClass("pager"))]")
         return TopicPage(
             path: page.path,
@@ -50,6 +41,18 @@ enum PageParser {
             entries: entries,
             number: pager?["data-currentpage"].flatMap(Int.init) ?? 1,
             count: pager?["data-pagecount"].flatMap(Int.init) ?? 1
+        )
+    }
+
+    /// One entry's list item, on a topic page and on an author's.
+    static func entry(in item: Kanna.XMLElement) -> Entry? {
+        guard let id = item["data-id"], let content = item.at_xpath(".//div[\(hasClass("content"))]") else { return nil }
+        return Entry(
+            id: id,
+            author: item["data-author"] ?? "",
+            date: item.at_xpath(".//a[\(hasClass("entry-date"))]")?.text?.collapsingWhitespace ?? "",
+            favorites: Int(item["data-favorite-count"] ?? "") ?? 0,
+            body: EntryText.render(content)
         )
     }
 

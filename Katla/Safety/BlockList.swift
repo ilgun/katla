@@ -20,18 +20,14 @@ final class BlockList {
     /// The list on this device. With the invented pages of a debug build it is one of its own that
     /// starts empty, or with "-blocked" holding the invented names of design/fixtures.json.
     static func forLaunch() -> BlockList {
+        let list = BlockList(defaults: LaunchDefaults.current)
         #if DEBUG
         let arguments = ProcessInfo.processInfo.arguments
-        if arguments.contains("-sample"), let defaults = UserDefaults(suiteName: "sample") {
-            defaults.removePersistentDomain(forName: "sample")
-            let list = BlockList(defaults: defaults)
-            if arguments.contains("-blocked") {
-                ["gurultucu komsu", "capslock acik", "bes para etmez"].forEach(list.block)
-            }
-            return list
+        if arguments.contains("-sample"), arguments.contains("-blocked") {
+            ["gurultucu komsu", "capslock acik", "bes para etmez"].forEach(list.block)
         }
         #endif
-        return BlockList()
+        return list
     }
 
     /// What two spellings of one name have in common. Case is folded the Turkish way, where I is

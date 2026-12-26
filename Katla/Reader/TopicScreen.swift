@@ -5,6 +5,7 @@ struct TopicScreen: View {
 
     @Environment(Library.self) private var library
     @Environment(ReaderState.self) private var reader
+    @Environment(SavedStore.self) private var saved
     @Environment(\.isOpenLayout) private var isOpen
     @Environment(\.listCanFade) private var listCanFade
     /// The system's own, which leaves the app; the one set below reads links here.
@@ -13,6 +14,11 @@ struct TopicScreen: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var sidePadding: CGFloat { isOpen ? 28 : 20 }
+
+    private var showsSaveStatus: Bool {
+        let address = state.address.web.unfiltered.value
+        return saved.progress?.address == address || saved.failure?.address == address
+    }
 
     private var state: TopicState { reader.state(of: screen) }
 
@@ -30,6 +36,14 @@ struct TopicScreen: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar(removing: .title)
             .toolbar { toolbar }
+            .overlay(alignment: .bottom) {
+                SaveStatus(address: state.address.web.unfiltered.value)
+                    .padding(.horizontal, 16)
+                    .background(Palette.surface, in: Capsule())
+                    .padding(.horizontal, 20)
+                    .padding(.bottom, 8)
+                    .opacity(showsSaveStatus ? 1 : 0)
+            }
             .task(id: state.request) { await state.load(from: library) }
             // Out here: the column of entries goes while all of them are hidden.
             .onChange(of: reader.blocks.names) {
@@ -59,8 +73,14 @@ struct TopicScreen: View {
             column {
                 heading
                 if page.path.isFiltered { filterLine }
+                if let copy = page.copy {
+                    Text(copy)
+                        .font(Typeface.meta)
+                        .foregroundStyle(Palette.textSecondary)
+                        .frame(minHeight: 32)
+                }
                 ForEach(state.entries) { entry in
-                    EntryView(entry: entry, marked: keeper.marked, keeper: keeper, reader: reader)
+                    EntryView(entry: entry, reader: reader, marked: keeper.marked, keeper: keeper)
                 }
                 if page.count > 1 { pager(for: page) }
             }
@@ -161,7 +181,7 @@ struct TopicScreen: View {
                 if page.path.isFiltered {
                     CapsuleButton("Tüm entry'leri göster", color: Palette.link) { showAll() }
                 }
-                CapsuleButton("Engellenen yazarlar") { reader.sheet = .blocked }
+                CapsuleButton("Engellenen yazarlar") { reader.show(.blocked) }
             }
         }
     }
@@ -258,19 +278,26 @@ struct TopicScreen: View {
                 Button("Önceki başlık", systemImage: "chevron.up") { reader.step(-1) }
                     .disabled(reader.neighbor(-1) == nil)
             }
+            // A single entry's page is not the topic.
+            if state.address.isTopic {
+                Button("Çevrimdışı kaydet", systemImage: "arrow.down.to.line") {
+                    reader.keepOpen()
+                    saved.save(state.address, from: library)
+                }
+                // One save at a time.
+                .disabled(saved.progress != nil || state.page == nil)
+            }
             // A button and not ShareLink, which cannot say that the reader is using the topic.
             Button("Başlığı paylaş", systemImage: "square.and.arrow.up") {
                 reader.keepOpen()
-                reader.sheet = .share(state.address.url)
+                reader.sheet = .share(state.address.web.url)
             }
             Button("Safari'de aç", systemImage: "safari") {
                 reader.keepOpen()
-                openURL(state.address.url)
+                openURL(state.address.web.url)
             }
-            Button("Engellenen yazarlar", systemImage: "nosign") {
-                reader.keepOpen()
-                reader.sheet = .blocked
-            }
+            Button("Kaydedilenler", systemImage: "bookmark") { reader.show(.saved) }
+            Button("Ayarlar", systemImage: "slider.horizontal.3") { reader.show(.settings) }
         }
     }
 }
@@ -292,12 +319,14 @@ struct ShareSheet: UIViewControllerRepresentable {
     func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
 }
 
-private struct EntryView: View {
+struct EntryView: View {
     let entry: Entry
-    let marked: Place?
-    let keeper: PlaceKeeper
     /// Only told things from here: reading it in the body would draw the entry again as it changes.
     let reader: ReaderState
+    var marked: Place?
+    /// None where no place is kept.
+    var keeper: PlaceKeeper?
+    var showsAuthor = true
 
     var body: some View {
         #if DEBUG
@@ -318,16 +347,27 @@ private struct EntryView: View {
                 }
                 // As wide as the column, so a short text is seen to change with it like a long one.
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .modifier(LineReporter(entry: entry.id) {
-                    keeper.report($0, of: entry.id)
+                .modifier(LineReporter(entry: entry.id, style: TextSettings.shared.style) {
+                    keeper?.report($0, of: entry.id)
                 } moved: {
-                    keeper.move(entry.id, to: $0)
+                    keeper?.move(entry.id, to: $0)
                 })
             // No spacing before the button: its own 44 points hold the room, and an edited
             // entry's two times need the width.
             HStack(spacing: 0) {
                 HStack(spacing: 12) {
-                    Text(entry.author)
+                    if showsAuthor {
+                        Button {
+                            reader.keepOpen()
+                            reader.showAuthor(entry.author)
+                        } label: {
+                            Text(entry.author)
+                                .foregroundStyle(Palette.link)
+                                .frame(minHeight: 44)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                    }
                     Text(entry.date)
                     if entry.favorites > 0 {
                         HStack(spacing: 4) {

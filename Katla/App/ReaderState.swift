@@ -29,12 +29,31 @@ final class ReaderState {
         case pages(Screen)
         case share(URL)
         case report(Entry.ID, author: String)
-        case blocked
 
         var id: Self { self }
     }
 
     var sheet: Sheet?
+
+    /// Screens about the app. Open, they take the list's column; closed, they go over whatever is
+    /// on screen.
+    enum Panel: Hashable {
+        case search, saved, settings, blocked
+    }
+
+    var panels: [Panel] = []
+    /// Whether they were opened over the topic on screen. A topic opened from one lies over it.
+    private(set) var panelsCoverTopic = false
+
+    /// What is in the search field; here, so that folding cannot empty it.
+    var searchText = ""
+
+    func show(_ panel: Panel) {
+        keepOpen()
+        panelsCoverTopic = selection != nil
+        if panel == .search { searchText = "" }
+        panels = panel == .blocked ? [.settings, .blocked] : [panel]
+    }
 
     /// Whom the reader has been asked about blocking. Here for the same reason as the sheet.
     var blockAsked: String?
@@ -77,12 +96,14 @@ final class ReaderState {
     private var origin: [TopicSummary] = []
 
     @ObservationIgnored private var screens: [Screen: TopicState] = [:]
+    @ObservationIgnored private var authors: [Screen: AuthorState] = [:]
     @ObservationIgnored private var pushes = 0
 
     /// A link in an entry leads on from the current topic.
     func push(_ path: SitePath) {
         // Forget the pages backed out of. Not when they are popped: they are still animating out.
         screens = screens.filter { $0.key.isFromList || detailPath.contains($0.key) }
+        authors = authors.filter { $0.key.isFromList || detailPath.contains($0.key) }
         pushes += 1
         detailPath.append(Screen(id: pushes, path: path))
         keepOpen()
@@ -105,8 +126,30 @@ final class ReaderState {
         return state
     }
 
+    /// What an author's page on screen holds.
+    func author(of screen: Screen) -> AuthorState {
+        if let state = authors[screen] { return state }
+        let state = AuthorState(name: screen.path.authorName ?? "")
+        authors[screen] = state
+        return state
+    }
+
+    /// The author of an entry, over whatever it was read in.
+    func showAuthor(_ name: String) {
+        push(.author(name))
+    }
+
     var currentTitle: String? {
-        origin.first { $0.path == currentTopic }?.title
+        origin.first { $0.path == currentTopic }?.title ?? (asked?.path == currentTopic ? asked?.title : nil)
+    }
+
+    /// The title a topic was opened by, when it came from no list.
+    private var asked: (path: SitePath, title: String)?
+
+    /// A topic picked from the search.
+    func open(_ path: SitePath, titled title: String) {
+        asked = (path, title)
+        if selection == path { open(path) } else { selection = path }
     }
 
     /// The topic `offset` places further down the list, if there is one.
@@ -198,11 +241,14 @@ final class ReaderState {
     private func open(_ path: SitePath) {
         guard !isRestoring else { return }
         isOnlyRestored = false
+        // The topic now lies over whatever panel it was opened from.
+        panelsCoverTopic = false
         restoreList()
         if let list = lists[tab], list.contains(where: { $0.path == path }) { origin = list }
         currentTopic = path
         detailPath = []
         screens = [:]
+        authors = [:]
         visit += 1
     }
 }
