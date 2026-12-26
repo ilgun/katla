@@ -1,9 +1,10 @@
 import XCTest
 
 /// Portrait, book and table. The phone is posed by `ci/run.sh folds`, asked through files.
+@MainActor
 final class PoseTests: XCTestCase {
     private var folder = ""
-    private var app = XCUIApplication()
+    private var app: XCUIApplication!
     private var round = 0
     private var window: XCUIElement { app.windows.firstMatch }
 
