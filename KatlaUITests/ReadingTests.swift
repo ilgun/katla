@@ -81,6 +81,41 @@ final class ReadingTests: XCTestCase {
         ask("close", "list-close", in: folder)
     }
 
+    /// The report sheet beside the entries, and a block while the phone is open.
+    @MainActor
+    func testReportAndBlockWhileOpen() throws {
+        guard let folder = ProcessInfo.processInfo.environment["FOLD_DIR"] else {
+            throw XCTSkip("Run by ci/run.sh folds, which can fold the phone")
+        }
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-sample", "-open-first"]
+        app.launch()
+        let window = app.windows.firstMatch
+        XCTAssertLessThan(window.frame.width, 600, "The phone is not closed")
+        ask("open", "safety-open", in: folder)
+        wait("the open width") { window.frame.width > 600 }
+        let menu = app.buttons["Entry menüsü"].firstMatch
+        XCTAssertTrue(menu.waitForExistence(timeout: 30))
+        menu.tap()
+        app.buttons["Şikâyet et"].tap()
+        XCTAssertTrue(app.buttons["Gönder"].waitForExistence(timeout: 10))
+        sleep(1)
+        attach("report-open")
+        app.buttons["Kapat"].tap()
+        menu.tap()
+        app.buttons["Yazarı engelle"].tap()
+        XCTAssertTrue(app.alerts.firstMatch.waitForExistence(timeout: 10))
+        sleep(1)
+        attach("block-open")
+        app.alerts.buttons["Engelle"].tap()
+        let gone = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "açınca iki sayfa")).firstMatch
+        XCTAssertTrue(gone.waitForNonExistence(timeout: 10))
+        ask("close", "safety-close", in: folder)
+        wait("the closed width") { window.frame.width < 600 }
+        XCTAssertFalse(gone.exists, "Hidden in every pose")
+    }
+
     @MainActor
     private func row(_ title: String, in app: XCUIApplication) -> XCUIElement {
         app.staticTexts.matching(identifier: "topic:\(title)").firstMatch
