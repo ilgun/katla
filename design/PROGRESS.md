@@ -204,8 +204,11 @@ nothing answered. A fault of the harness, not of the app; fixed in `ci/run.sh`.
 
 Branch `milestone-3`, draft pull request into `main`.
 
-**Status: built and checked on the simulator.** Not tried on a phone. The full check on the pull
-request is the run that counts.
+**Status: merged into `main`.** Not tried on a phone.
+
+The last full check was run 51974388054: `tests`, `folds`, `reading` and `release` passed. `swipe`
+failed in round 9, "the swipe did not go back", after a stall of almost three minutes. The cause is
+not known.
 
 ### A bug from milestone 1
 
@@ -245,6 +248,49 @@ opening, once. `ReaderState` keeps the topic, the sheet and the list's top row.
 - The closed list's title is the small bar title, as since milestone 1.
 - At accessibility sizes the check screen scrolls, and Sayfaya git has three columns.
 
+## Milestone 4: safety
+
+Branch `milestone-4`, draft pull request into `main`.
+
+**Status: built and checked on the simulator.** Not tried on a phone. The full check on the pull
+request is the run that counts.
+
+### Done
+
+- A menu on each entry's ellipsis: Paylaş, Metni kopyala, Şikâyet et, Yazarı engelle.
+- The report sheet, trailing when open. `ReportSender` has one implementation, which answers "not
+  sent", and there is no case for "sent". The reader is told so, and whether the author was blocked.
+- Blocking, on this device only. Names are compared folded the Turkish way, with spaces collapsed.
+  Hidden entries leave no gap; paging is as before; a page with all entries hidden says so.
+- The line being read keeps its height when entries go or return.
+- Engellenen yazarlar, a sheet reached from the overflow menu of the list, the topic and the empty
+  detail column. **It moves into Ayarlar in milestone 5**: push `BlockedAuthors` there and change the
+  two texts that name "Menüdeki Engellenen yazarlar".
+
+### Checked on the iPhone Duo simulator
+
+- UI tests: the menu (44 pt), Gönder off until a reason is chosen, "not sent", block, undo, the list;
+  the report and a block on the open phone.
+- Unit tests: Turkish casing and spaces, storage, undo, all hidden, the place on a block, the report.
+
+### Not checked
+
+- A real phone, the live site, VoiceOver, large text sizes on the new sheets.
+- That the place holds on screen when a block removes entries above (the keeper is unit tested).
+
+## Blocks App Store submission
+
+From App Review Guideline 1.2 (apps with user content) as understood here; check the current text.
+None of these exist, and none has been made up.
+
+- Somewhere for reports to go (issue #2), and someone who answers them in time.
+- A published contact for complaints about content.
+- Terms of use that do not tolerate objectionable content or abusive users, and agreeing to them.
+- A way to filter objectionable material beyond blocking an author.
+- A privacy policy.
+- Permission to show the site's content (Guideline 5.2.2).
+- A final name and bundle identifier; layouts for iPhones other than Duo (issue #3).
+
 ## Next
 
-Milestone 4: entry menu, report, block. Not started.
+Milestone 5: search, author pages, saved topics, offline copies, settings. Not started.
