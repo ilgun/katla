@@ -88,7 +88,7 @@ struct ReportSheet: View {
                     .foregroundStyle(Palette.textPrimary)
                 Text("Uygulamada şikâyetleri gönderecek bir yer henüz yok. Hiçbir şey gönderilmedi.")
                 Text(blocked
-                    ? "\(author) engellendi: entry'leri bu cihazda gizli. Menüdeki Engellenen yazarlar'dan geri alabilirsin."
+                    ? "\(author) engellendi: entry'leri bu cihazda gizli. Ayarlar, Engellenen yazarlar'dan geri alabilirsin."
                     : "\(author) engellenmedi.")
             }
             .font(Typeface.topicRow)

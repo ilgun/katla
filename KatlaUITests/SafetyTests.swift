@@ -62,11 +62,12 @@ final class SafetyTests: XCTestCase {
         app.alerts.buttons["Engelle"].tap()
         XCTAssertTrue(entry(in: app).waitForNonExistence(timeout: 10))
         app.buttons["Daha Fazla"].firstMatch.tap()
+        app.buttons["Ayarlar"].tap()
         app.buttons["Engellenen yazarlar"].tap()
         let undo = app.buttons["\(author) engelini kaldır"]
         XCTAssertTrue(undo.waitForExistence(timeout: 10))
         undo.tap()
-        app.buttons["Kapat"].tap()
+        for _ in 0..<2 { app.navigationBars.buttons.element(boundBy: 0).tap() }
         XCTAssertTrue(entry(in: app).waitForExistence(timeout: 10))
     }
 
@@ -74,6 +75,7 @@ final class SafetyTests: XCTestCase {
     func testTheBlockedAuthorsAreListed() {
         let app = launch(["-blocked"])
         app.buttons["Daha Fazla"].firstMatch.tap()
+        app.buttons["Ayarlar"].tap()
         app.buttons["Engellenen yazarlar"].tap()
         XCTAssertTrue(app.buttons["capslock acik engelini kaldır"].waitForExistence(timeout: 10))
         attach("blocked")

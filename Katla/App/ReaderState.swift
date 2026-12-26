@@ -29,12 +29,24 @@ final class ReaderState {
         case pages(Screen)
         case share(URL)
         case report(Entry.ID, author: String)
-        case blocked
 
         var id: Self { self }
     }
 
     var sheet: Sheet?
+
+    /// Screens about the app. Open, they take the list's column; closed, they go over whatever is
+    /// on screen.
+    enum Panel: Hashable {
+        case settings, blocked
+    }
+
+    var panels: [Panel] = []
+
+    func show(_ panel: Panel) {
+        keepOpen()
+        panels = panel == .blocked ? [.settings, .blocked] : [panel]
+    }
 
     /// Whom the reader has been asked about blocking. Here for the same reason as the sheet.
     var blockAsked: String?

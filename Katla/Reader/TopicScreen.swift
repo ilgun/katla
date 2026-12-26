@@ -161,7 +161,7 @@ struct TopicScreen: View {
                 if page.path.isFiltered {
                     CapsuleButton("Tüm entry'leri göster", color: Palette.link) { showAll() }
                 }
-                CapsuleButton("Engellenen yazarlar") { reader.sheet = .blocked }
+                CapsuleButton("Engellenen yazarlar") { reader.show(.blocked) }
             }
         }
     }
@@ -267,10 +267,7 @@ struct TopicScreen: View {
                 reader.keepOpen()
                 openURL(state.address.url)
             }
-            Button("Engellenen yazarlar", systemImage: "nosign") {
-                reader.keepOpen()
-                reader.sheet = .blocked
-            }
+            Button("Ayarlar", systemImage: "slider.horizontal.3") { reader.show(.settings) }
         }
     }
 }
@@ -318,7 +315,7 @@ private struct EntryView: View {
                 }
                 // As wide as the column, so a short text is seen to change with it like a long one.
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .modifier(LineReporter(entry: entry.id) {
+                .modifier(LineReporter(entry: entry.id, style: TextSettings.shared.style) {
                     keeper.report($0, of: entry.id)
                 } moved: {
                     keeper.move(entry.id, to: $0)

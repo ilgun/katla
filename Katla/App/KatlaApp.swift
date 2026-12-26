@@ -12,6 +12,7 @@ struct KatlaApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
+                .modifier(AppliesTextSettings())
                 .environment(library)
                 .environment(reader)
         }
