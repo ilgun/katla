@@ -72,7 +72,7 @@ struct SearchScreen: View {
             Color.clear
         } else if let found, found.term == term {
             switch found.results {
-            case .success(let results) where results.titles.isEmpty:
+            case .success(let results) where results.isEmpty:
                 ContentUnavailableView {
                     Text("Sonuç yok")
                         .font(Typeface.button)
@@ -103,6 +103,12 @@ struct SearchScreen: View {
                     label("başlıklar")
                     ForEach(results.titles, id: \.self) { title in
                         topic(title)
+                    }
+                }
+                if !results.authors.isEmpty {
+                    label("yazarlar")
+                    ForEach(results.authors, id: \.self) { name in
+                        author(name)
                     }
                 }
             }
@@ -142,6 +148,23 @@ struct SearchScreen: View {
         .buttonStyle(.plain)
         .accessibilityIdentifier("found:\(title)")
         .accessibilityAddTraits(isCurrent ? .isSelected : [])
+    }
+
+    private func author(_ name: String) -> some View {
+        Button {
+            isTyping = false
+            reader.open(.author(name), titled: name)
+        } label: {
+            Text(name)
+                .font(Typeface.topicRow)
+                .foregroundStyle(Palette.link)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 11)
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("author:\(name)")
     }
 
     private func ask() async {

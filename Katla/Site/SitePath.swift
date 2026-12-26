@@ -32,6 +32,18 @@ struct SitePath: Hashable {
         return path.wholeMatch(of: /\/entry\/\d+/) != nil || path.wholeMatch(of: /\/[^\/]+--\d+/) != nil
     }
 
+    /// The app's own address for an author's page, which holds the name as the site writes it.
+    static func author(_ name: String) -> SitePath {
+        var parts = URLComponents()
+        parts.path = "/biri/" + name
+        return SitePath(href: parts.string!)!
+    }
+
+    var authorName: String? {
+        guard path.hasPrefix("/biri/") else { return nil }
+        return String(path.dropFirst("/biri/".count)).removingPercentEncoding
+    }
+
     var isFiltered: Bool { queryNames.contains("a") || queryNames.contains("day") }
 
     func page(_ number: Int) -> SitePath {

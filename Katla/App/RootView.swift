@@ -141,7 +141,7 @@ struct RootView: View {
             NavigationStack(path: topicRoutes) {
                 Group {
                     if let topic = reader.currentTopic {
-                        TopicScreen(screen: .fromList(topic))
+                        ReadingScreen(screen: .fromList(topic))
                             .id(reader.visit)
                     } else {
                         nothingChosen
@@ -149,7 +149,7 @@ struct RootView: View {
                 }
                 .navigationDestination(for: Route.self) { route in
                     switch route {
-                    case .screen(let screen): TopicScreen(screen: screen)
+                    case .screen(let screen): ReadingScreen(screen: screen)
                     case .panel(let panel): PanelScreen(panel: panel)
                     }
                 }
@@ -233,6 +233,19 @@ private enum Route: Hashable {
 
     var panel: ReaderState.Panel? {
         if case .panel(let panel) = self { panel } else { nil }
+    }
+}
+
+/// A topic, or an author's page: both are read in the same column.
+private struct ReadingScreen: View {
+    let screen: ReaderState.Screen
+
+    var body: some View {
+        if screen.path.authorName != nil {
+            AuthorScreen(screen: screen)
+        } else {
+            TopicScreen(screen: screen)
+        }
     }
 }
 

@@ -60,7 +60,7 @@ struct TopicScreen: View {
                 heading
                 if page.path.isFiltered { filterLine }
                 ForEach(state.entries) { entry in
-                    EntryView(entry: entry, marked: keeper.marked, keeper: keeper, reader: reader)
+                    EntryView(entry: entry, reader: reader, marked: keeper.marked, keeper: keeper)
                 }
                 if page.count > 1 { pager(for: page) }
             }
@@ -289,12 +289,14 @@ struct ShareSheet: UIViewControllerRepresentable {
     func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
 }
 
-private struct EntryView: View {
+struct EntryView: View {
     let entry: Entry
-    let marked: Place?
-    let keeper: PlaceKeeper
     /// Only told things from here: reading it in the body would draw the entry again as it changes.
     let reader: ReaderState
+    var marked: Place?
+    /// None where no place is kept.
+    var keeper: PlaceKeeper?
+    var showsAuthor = true
 
     var body: some View {
         #if DEBUG
@@ -316,15 +318,26 @@ private struct EntryView: View {
                 // As wide as the column, so a short text is seen to change with it like a long one.
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .modifier(LineReporter(entry: entry.id, style: TextSettings.shared.style) {
-                    keeper.report($0, of: entry.id)
+                    keeper?.report($0, of: entry.id)
                 } moved: {
-                    keeper.move(entry.id, to: $0)
+                    keeper?.move(entry.id, to: $0)
                 })
             // No spacing before the button: its own 44 points hold the room, and an edited
             // entry's two times need the width.
             HStack(spacing: 0) {
                 HStack(spacing: 12) {
-                    Text(entry.author)
+                    if showsAuthor {
+                        Button {
+                            reader.keepOpen()
+                            reader.showAuthor(entry.author)
+                        } label: {
+                            Text(entry.author)
+                                .foregroundStyle(Palette.link)
+                                .frame(minHeight: 44)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                    }
                     Text(entry.date)
                     if entry.favorites > 0 {
                         HStack(spacing: 4) {

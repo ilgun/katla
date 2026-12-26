@@ -96,12 +96,14 @@ final class ReaderState {
     private var origin: [TopicSummary] = []
 
     @ObservationIgnored private var screens: [Screen: TopicState] = [:]
+    @ObservationIgnored private var authors: [Screen: AuthorState] = [:]
     @ObservationIgnored private var pushes = 0
 
     /// A link in an entry leads on from the current topic.
     func push(_ path: SitePath) {
         // Forget the pages backed out of. Not when they are popped: they are still animating out.
         screens = screens.filter { $0.key.isFromList || detailPath.contains($0.key) }
+        authors = authors.filter { $0.key.isFromList || detailPath.contains($0.key) }
         pushes += 1
         detailPath.append(Screen(id: pushes, path: path))
         keepOpen()
@@ -122,6 +124,19 @@ final class ReaderState {
         let state = TopicState(path: screen.path, blocks: blocks)
         screens[screen] = state
         return state
+    }
+
+    /// What an author's page on screen holds.
+    func author(of screen: Screen) -> AuthorState {
+        if let state = authors[screen] { return state }
+        let state = AuthorState(name: screen.path.authorName ?? "")
+        authors[screen] = state
+        return state
+    }
+
+    /// The author of an entry, over whatever it was read in.
+    func showAuthor(_ name: String) {
+        push(.author(name))
     }
 
     var currentTitle: String? {
@@ -233,6 +248,7 @@ final class ReaderState {
         currentTopic = path
         detailPath = []
         screens = [:]
+        authors = [:]
         visit += 1
     }
 }

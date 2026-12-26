@@ -34,6 +34,10 @@ final class Library {
         try SearchResults.parse(await source.page(at: SearchResults.address(of: term)).html)
     }
 
+    func entries(by name: String) async throws -> [AuthorEntry] {
+        try AuthorPage.entries(in: await source.page(at: AuthorPage.address(of: name)).html)
+    }
+
     func topicPage(at path: SitePath) async throws -> TopicPage {
         try PageParser.topicPage(in: await source.page(at: path))
     }

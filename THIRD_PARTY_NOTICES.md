@@ -2,8 +2,8 @@
 
 ## ek$ilik
 
-`Katla/Site/WebSession.swift`, `Katla/Site/PageParser.swift` and
-`Katla/Search/SearchResults.swift` are based on code from
+`Katla/Site/WebSession.swift`, `Katla/Site/PageParser.swift`,
+`Katla/Search/SearchResults.swift` and `Katla/Author/AuthorPage.swift` are based on code from
 [ek$ilik](https://github.com/emreisik95/eksilik-os).
 
 MIT License

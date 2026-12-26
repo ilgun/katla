@@ -25,6 +25,9 @@ final class SampleSource: PageSource {
         if path.value.hasPrefix("/autocomplete/query") {
             return SourcePage(path: path, html: Self.completions(for: path))
         }
+        if path.value.hasPrefix("/son-entryleri") {
+            return SourcePage(path: path, html: Self.authorHTML)
+        }
         let html = switch path.value {
         case "/basliklar/gundem": Self.feed
         case "/basliklar/bugun/1": Self.today
@@ -44,6 +47,23 @@ final class SampleSource: PageSource {
         let data = try! JSONSerialization.data(withJSONObject: answer)
         return String(decoding: data, as: UTF8.self)
     }
+
+    /// Invented entries under their titles, the same for every name.
+    private static let authorHTML = [
+        ("katlanan telefonla kitap okumak", 1, "açınca iki sayfa, kapatınca cep kitabı.", "25.12.2026 09:14", 42),
+        ("formula 1", 3, "pazar günü sesini kısıp açık bıraktığın tek yayın.", "25.12.2026 11:05", 8),
+        ("bozuk şemsiyeyi atamamak", 7, "üç teli kırık, bir yanı sarkık, ama hâlâ kapının arkasında.", "25.12.2026 10:58", 6)
+    ].map { title, number, body, date, favorites in
+        """
+        <h1 id="title" data-title="\(title)" data-slug="ornek-baslik" data-id="\(number)"></h1>
+        <ul id="entry-item-list">
+          <li data-id="\(700 + number)" data-author="ornek yazar" data-favorite-count="\(favorites)">
+            <div class="content">\(body)</div>
+            <footer><a class="entry-date permalink" href="/entry/\(700 + number)">\(date)</a></footer>
+          </li>
+        </ul>
+        """
+    }.joined()
 
     static let feed = list(topics.enumerated().map { index, topic in
         item("/ornek-baslik--\(index + 1)?a=popular", "\(topic.0) <small>\(topic.1)</small>")
