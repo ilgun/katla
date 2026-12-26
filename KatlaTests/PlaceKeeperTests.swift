@@ -13,13 +13,15 @@ struct PlaceKeeperTests {
         let keeper = PlaceKeeper()
         keeper.watch(state)
         keeper.see(.init(edge: 100, offset: 200, width: 400))
-        keeper.report(lines(entry, width: 360, tops: [110, 140]), of: entry)
+        keeper.move(entry, to: 0)
+        keeper.report(lines(entry, width: 360, tops: [110, 160]), of: entry)
         return (keeper, state, entry)
     }
 
+    /// Lines at these heights on screen while the offset is 200.
     private func lines(_ entry: String, width: CGFloat, tops: [CGFloat]) -> [TextLine] {
         tops.enumerated().map { index, top in
-            TextLine(entry: entry, paragraph: 0, characters: index * 40...index * 40 + 39, top: top, width: width)
+            TextLine(entry: entry, paragraph: 0, characters: index * 40...index * 40 + 39, top: top + 100, width: width)
         }
     }
 
@@ -31,7 +33,7 @@ struct PlaceKeeperTests {
         let (keeper, state, entry) = try await reading()
         keeper.scrolling(.interacting)
         keeper.scrolling(.decelerating)
-        keeper.report(lines(entry, width: 360, tops: [60, 110]), of: entry)
+        keeper.see(offset: 250)
         let before = try #require(state.place)
         #expect(before.anchor.character == 40)
 
@@ -47,7 +49,7 @@ struct PlaceKeeperTests {
         keeper.see(.init(edge: 100, offset: 200, width: 900))
         keeper.report(lines(entry, width: 600, tops: [180, 208]), of: entry)
         keeper.see(.init(edge: 100, offset: 200, width: 400))
-        keeper.report(lines(entry, width: 360, tops: [110, 140]), of: entry)
+        keeper.report(lines(entry, width: 360, tops: [110, 160]), of: entry)
         try await settle()
         #expect(state.place == before)
         #expect(keeper.marked == before)
@@ -78,6 +80,7 @@ struct PlaceKeeperTests {
 
         await state.load(from: Library(source: SampleSource()))
         let entry = try #require(state.page?.entries.first?.id)
+        keeper.move(entry, to: 0)
         keeper.report(lines(entry, width: 600, tops: [120, 148]), of: entry)
         #expect(state.place?.top == 120)
     }
@@ -98,6 +101,7 @@ struct PlaceKeeperTests {
         state.turn(to: 2)
         await state.load(from: Library(source: SampleSource()))
         let next = try #require(state.page?.entries.first?.id)
+        keeper.move(next, to: 0)
         keeper.report(lines(next, width: 360, tops: [110, 140]), of: next)
         #expect(state.place == nil, "\(entry) was on the page before")
     }

@@ -8,6 +8,9 @@ final class PlaceKeeper {
     private(set) var marked: Place?
     var position = ScrollPosition()
 
+    /// The column's own coordinates, which scrolling does not change.
+    nonisolated static let column = "column"
+
     /// What can be seen: the top edge in the window, the scroll offset and the width.
     struct Viewport: Equatable {
         var edge: CGFloat = 0
@@ -15,7 +18,9 @@ final class PlaceKeeper {
         var width: CGFloat = 0
     }
 
+    /// Lines with their tops inside their text, and where each text is in the column.
     @ObservationIgnored private var lines: [Entry.ID: [TextLine]] = [:]
+    @ObservationIgnored private var tops: [Entry.ID: CGFloat] = [:]
     @ObservationIgnored private var viewport = Viewport()
     @ObservationIgnored private var isScrolling = false
     /// Scrolls still allowed to put the place back; none when there is nothing to do.
@@ -41,6 +46,25 @@ final class PlaceKeeper {
         lines[entry] = new
         if reflowed, state?.place != nil { arm() }
         if tries > 0 { restoreSoon() } else { note() }
+    }
+
+    func move(_ entry: Entry.ID, to top: CGFloat) {
+        turn()
+        tops[entry] = top
+        if tries > 0 { restoreSoon() } else { note() }
+    }
+
+    /// The offset alone, as on every frame of a scroll: nothing here may cost more than a look.
+    func see(offset: CGFloat) {
+        turn()
+        viewport.offset = offset
+        guard viewport.width > 0 else { return }
+        if tries > 0 { restoreSoon() } else { note() }
+    }
+
+    func see(edge: CGFloat, width: CGFloat) {
+        turn()
+        see(Viewport(edge: edge, offset: viewport.offset, width: width))
     }
 
     func see(_ new: Viewport) {
@@ -72,7 +96,6 @@ final class PlaceKeeper {
             pending?.cancel()
             tries = 0
             marked = nil
-            lines = [:]
             viewport.offset = 0
             position = ScrollPosition()
         }
@@ -96,8 +119,20 @@ final class PlaceKeeper {
             return
         }
         // Only the page on screen: lines of another page may still be held.
-        let all = (state?.page?.entries ?? []).flatMap { lines[$0.id] ?? [] }
-        if let place = Place(first: all, below: viewport.edge) { state?.place = place }
+        for entry in state?.page?.entries ?? [] {
+            guard let own = lines[entry.id], let start = start(of: entry.id), let last = own.last,
+                  start + last.top >= viewport.edge - 0.5
+            else { continue }
+            guard var line = own.first(where: { start + $0.top >= viewport.edge - 0.5 }) else { continue }
+            line.top += start
+            state?.place = Place(first: [line], below: viewport.edge)
+            return
+        }
+    }
+
+    /// Where a text begins in the window now.
+    private func start(of entry: Entry.ID) -> CGFloat? {
+        tops[entry].map { viewport.edge - viewport.offset + $0 }
     }
 
     /// Lines and width arrive in no fixed order, and a fold passes through other sizes on the way.
@@ -119,7 +154,8 @@ final class PlaceKeeper {
             return
         }
         // Never above what can be read, should this width have more over the text.
-        let error = line.top - max(place.top, viewport.edge)
+        guard let start = start(of: place.anchor.entry) else { return }
+        let error = start + line.top - max(place.top, viewport.edge)
         tries -= 1
         let target = max(viewport.offset + error, 0)
         // Asking for the same offset again moves nothing: the page cannot go further that way.

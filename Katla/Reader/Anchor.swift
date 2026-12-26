@@ -14,7 +14,7 @@ struct TextLine: Equatable {
     let paragraph: Int
     let characters: ClosedRange<Int>
     /// The top of the line, in the window.
-    let top: CGFloat
+    var top: CGFloat
     /// The width the text was laid out in.
     var width: CGFloat = 0
 
@@ -81,32 +81,71 @@ extension Text.Layout {
     }
 }
 
-/// Reports the lines of a text whenever they move or reflow.
-struct LineReporter: ViewModifier {
-    let entry: Entry.ID
-    let report: ([TextLine]) -> Void
+/// The lines of one text, numbered again only when its layout is another one. Numbering walks every
+/// character, which is too much to do while the text is only moving.
+@MainActor
+final class LineCache {
+    private var shape: [CGRect] = []
+    private(set) var lines: [TextLine] = []
+    /// Goes up with every new numbering.
+    private(set) var number = 0
 
-    func body(content: Content) -> some View {
-        content.overlayPreferenceValue(Text.LayoutKey.self) { layouts in
-            GeometryReader { geometry in
-                Color.clear.onChange(of: lines(of: layouts, in: geometry), initial: true) { _, lines in
-                    report(lines)
-                }
-            }
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
+    func measure(entry: Entry.ID, _ layouts: [Text.LayoutKey.AnchoredLayout], in geometry: GeometryProxy) -> Int {
+        guard !layouts.isEmpty else { return number }
+        // Where the lines are inside the text says which layout this is, without reading a character.
+        var found = [CGRect(x: 0, y: 0, width: geometry.size.width, height: 0)]
+        for anchored in layouts {
+            let origin = geometry[anchored.origin]
+            found += anchored.layout.map { $0.typographicBounds.rect.offsetBy(dx: origin.x, dy: origin.y).integral }
         }
-    }
-
-    private func lines(of layouts: [Text.LayoutKey.AnchoredLayout], in geometry: GeometryProxy) -> [TextLine] {
-        let top = geometry.frame(in: .global).minY
-        return layouts.flatMap { anchored in
+        guard found != shape else { return number }
+        shape = found
+        lines = layouts.flatMap { anchored in
             let origin = geometry[anchored.origin]
             return anchored.layout.numberedLines.map { numbered in
                 TextLine(
                     entry: entry, paragraph: numbered.paragraph, characters: numbered.characters,
-                    top: top + origin.y + numbered.line.typographicBounds.rect.minY, width: geometry.size.width)
+                    top: origin.y + numbered.line.typographicBounds.rect.minY, width: geometry.size.width)
             }
         }
+        #if DEBUG
+        Work.numberings[entry, default: 0] += 1
+        #endif
+        number += 1
+        return number
+    }
+}
+
+#if DEBUG
+/// What a scroll must not do, counted for the test that says so.
+@MainActor
+enum Work {
+    static var numberings: [Entry.ID: Int] = [:]
+    static var entryBodies: [Entry.ID: Int] = [:]
+}
+#endif
+
+/// Reports the lines of a text when it reflows, with their tops inside it, and apart from them
+/// where the text is in the column. Scrolling changes neither.
+struct LineReporter: ViewModifier {
+    let entry: Entry.ID
+    let report: ([TextLine]) -> Void
+    var moved: (CGFloat) -> Void = { _ in }
+
+    @State private var cache = LineCache()
+
+    func body(content: Content) -> some View {
+        content
+            .overlayPreferenceValue(Text.LayoutKey.self) { layouts in
+                GeometryReader { geometry in
+                    let number = cache.measure(entry: entry, layouts, in: geometry)
+                    Color.clear.onChange(of: number, initial: true) {
+                        if number > 0 { report(cache.lines) }
+                    }
+                }
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+            }
+            .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named(PlaceKeeper.column)).minY } action: { moved($0) }
     }
 }

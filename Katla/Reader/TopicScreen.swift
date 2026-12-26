@@ -17,14 +17,6 @@ struct TopicScreen: View {
 
     private var state: TopicState { reader.state(of: screen) }
 
-    @State private var offset: CGFloat = 0
-    @State private var frame = CGRect.zero
-
-    private var viewport: PlaceKeeper.Viewport {
-        // The frame is already inside the safe area, so its top is the top of what can be read.
-        PlaceKeeper.Viewport(edge: frame.minY, offset: offset, width: frame.width)
-    }
-
     /// Known from the list before the page has arrived.
     private var title: String {
         state.title ?? (screen.isFromList ? reader.currentTitle : nil) ?? ""
@@ -77,10 +69,12 @@ struct TopicScreen: View {
                         .foregroundStyle(Palette.textSecondary)
                 }
                 ForEach(page.entries) { entry in
-                    EntryView(entry: entry, marked: keeper.marked) { keeper.report($0, of: entry.id) }
+                    EntryView(entry: entry, marked: keeper.marked, keeper: keeper)
                 }
                 if page.count > 1 { pager(for: page) }
             }
+            // The scroll goes straight to the keeper, not through view state: nothing is drawn again
+            // because the page moved.
             // Scrolling is reading: the topic stays open if the phone closes now. A scroll that no
             // finger drags, as VoiceOver's may be, is reported as animating.
             .onScrollPhaseChange { _, phase in
@@ -91,12 +85,13 @@ struct TopicScreen: View {
             .onScrollGeometryChange(for: CGFloat.self) { geometry in
                 geometry.contentOffset.y + geometry.contentInsets.top
             } action: { _, offset in
-                self.offset = offset
-            }
-            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame = $0 }
-            .onChange(of: viewport, initial: true) {
                 keeper.watch(state)
-                keeper.see(viewport)
+                keeper.see(offset: offset)
+            }
+            // The frame is already inside the safe area, so its top is the top of what can be read.
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
+                keeper.watch(state)
+                keeper.see(edge: frame.minY, width: frame.width)
             }
             .task(id: keeper.marked) {
                 guard keeper.marked != nil else { return }
@@ -107,8 +102,6 @@ struct TopicScreen: View {
             .onAppear { keeper.watch(state) }
             // A new page starts at its top.
             .id(page.number)
-            // The offset of the page before says nothing about this one. Outside the id, so it is seen.
-            .onChange(of: page.path) { offset = 0 }
         } else if let failure = state.failure {
             VStack(spacing: 0) {
                 // The same column as the entries, so the title does not jump sideways.
@@ -137,6 +130,7 @@ struct TopicScreen: View {
                 .frame(maxWidth: 514)
                 .padding(.horizontal, sidePadding)
                 .frame(maxWidth: .infinity)
+                .coordinateSpace(.named(PlaceKeeper.column))
         }
     }
 
@@ -236,9 +230,12 @@ private struct ShareSheet: UIViewControllerRepresentable {
 private struct EntryView: View {
     let entry: Entry
     let marked: Place?
-    let report: ([TextLine]) -> Void
+    let keeper: PlaceKeeper
 
     var body: some View {
+        #if DEBUG
+        let _ = Work.entryBodies[entry.id, default: 0] += 1
+        #endif
         VStack(alignment: .leading, spacing: 0) {
             Text(entry.body)
                 .font(Typeface.entry)
@@ -254,7 +251,11 @@ private struct EntryView: View {
                 }
                 // As wide as the column, so a short text is seen to change with it like a long one.
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .modifier(LineReporter(entry: entry.id, report: report))
+                .modifier(LineReporter(entry: entry.id) {
+                    keeper.report($0, of: entry.id)
+                } moved: {
+                    keeper.move(entry.id, to: $0)
+                })
             HStack(spacing: 12) {
                 Text(entry.author)
                 Text(entry.date)
