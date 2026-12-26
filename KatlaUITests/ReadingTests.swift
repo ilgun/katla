@@ -116,6 +116,42 @@ final class ReadingTests: XCTestCase {
         XCTAssertFalse(gone.exists, "Hidden in every pose")
     }
 
+    /// Open, the settings take the list's column and the topic beside them shows each change.
+    @MainActor
+    func testTheSettingsBesideTheTopic() throws {
+        guard let folder = ProcessInfo.processInfo.environment["FOLD_DIR"] else {
+            throw XCTSkip("Run by ci/run.sh folds, which can fold the phone")
+        }
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-sample", "-open-first"]
+        app.launch()
+        let window = app.windows.firstMatch
+        XCTAssertLessThan(window.frame.width, 600, "The phone is not closed")
+        ask("open", "settings-open", in: folder)
+        wait("the open width") { window.frame.width > 600 }
+        let entry = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "açınca iki sayfa")).firstMatch
+        XCTAssertTrue(entry.waitForExistence(timeout: 30))
+        app.buttons["Daha Fazla"].firstMatch.tap()
+        app.buttons["Ayarlar"].tap()
+        let follow = app.switches["Sistem boyutunu kullan"]
+        XCTAssertTrue(follow.waitForExistence(timeout: 10))
+        XCTAssertLessThan(follow.frame.midX, window.frame.width / 2, "The settings are not in the list's column")
+        XCTAssertTrue(entry.isHittable, "The topic left the screen")
+        sleep(1)
+        attach("settings-open")
+        let small = entry.frame.height
+        follow.switches.firstMatch.exists ? follow.switches.firstMatch.tap() : follow.tap()
+        app.sliders.firstMatch.adjust(toNormalizedSliderPosition: 0.6)
+        app.buttons["San Francisco"].tap()
+        wait("the preview to grow") { entry.frame.height > small }
+        sleep(1)
+        attach("settings-open-changed")
+        ask("close", "settings-close", in: folder)
+        wait("the closed width") { window.frame.width < 600 }
+        XCTAssertTrue(app.switches["Sistem boyutunu kullan"].waitForExistence(timeout: 10), "Closing lost the settings")
+    }
+
     @MainActor
     private func row(_ title: String, in app: XCUIApplication) -> XCUIElement {
         app.staticTexts.matching(identifier: "topic:\(title)").firstMatch
