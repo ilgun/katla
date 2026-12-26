@@ -54,6 +54,7 @@ struct ScrollWorkTests {
             TopicScreen(screen: screen)
         }
             .environment(Library(source: LongPage()))
+            .environment(SavedStore(folder: URL.temporaryDirectory.appending(path: "scroll-saved")))
             .environment(reader)
         // In a scene, or the scroll view is never put into the window.
         let scene = try #require(UIApplication.shared.connectedScenes.first as? UIWindowScene)
