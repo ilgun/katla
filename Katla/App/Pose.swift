@@ -2,7 +2,8 @@ import SwiftUI
 
 /// What the window says about its shape: whether it is wider than high, and where an active fold
 /// crosses it, in the window's coordinates. Nothing here asks what the device is or how it is held.
-struct WindowShape: Equatable {
+// Read in layout callbacks, which are not on the main actor.
+nonisolated struct WindowShape: Equatable {
     var isLandscape = true
     var fold: CGRect?
 
