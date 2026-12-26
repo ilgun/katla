@@ -1,6 +1,6 @@
 import Foundation
 
-/// A topic kept on this device as text.
+/// A topic kept on this device as text: this much about it, and a file for each page.
 struct SavedTopic: Codable, Identifiable {
     struct Kept: Codable {
         let id: String
@@ -26,20 +26,20 @@ struct SavedTopic: Codable, Identifiable {
     let savedAt: Date
     /// The pages there were on the site when the copy was begun.
     let total: Int
-    /// The pages kept, from the first on.
-    var pages: [[Kept]]
+    /// How many are kept, from the first on.
+    var kept: Int
 
     var id: String { address }
 
     /// Never true of a copy that lacks a page.
-    var isComplete: Bool { pages.count >= total }
+    var isComplete: Bool { kept >= total }
 
     var date: String { savedAt.formatted(.verbatim("\(day: .twoDigits).\(month: .twoDigits).\(year: .defaultDigits)", timeZone: .current, calendar: .current)) }
 
     /// What the list says under the title.
     var summary: String {
         isComplete
-            ? String(localized: "\(date), \(pages.count) sayfa")
-            : String(localized: "\(date), \(pages.count) / \(total) sayfa (eksik)")
+            ? String(localized: "\(date), \(kept) sayfa")
+            : String(localized: "\(date), \(kept) / \(total) sayfa (eksik)")
     }
 }

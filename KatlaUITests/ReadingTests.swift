@@ -189,6 +189,42 @@ final class ReadingTests: XCTestCase {
         ask("close", "search-close", in: folder)
     }
 
+    /// Open: an author replaces the right column only; a saved topic opens beside the saved list.
+    @MainActor
+    func testAuthorsAndSavedTopicsWhileOpen() throws {
+        guard let folder = ProcessInfo.processInfo.environment["FOLD_DIR"] else {
+            throw XCTSkip("Run by ci/run.sh folds, which can fold the phone")
+        }
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-sample", "-open-first", "-saved"]
+        app.launch()
+        let window = app.windows.firstMatch
+        XCTAssertLessThan(window.frame.width, 600, "The phone is not closed")
+        ask("open", "author-open", in: folder)
+        wait("the open width") { window.frame.width > 600 }
+        let other = row("formula 1", in: app)
+        XCTAssertTrue(other.waitForExistence(timeout: 30))
+        let before = other.frame
+        app.buttons["ornek yazar"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Engelle"].waitForExistence(timeout: 10))
+        XCTAssertEqual(other.frame, before, "The list column changed")
+        sleep(1)
+        attach("author-open")
+
+        app.buttons["Daha Fazla"].firstMatch.tap()
+        app.buttons["Kaydedilenler"].tap()
+        let saved = app.buttons["saved:komşudan gelen piyano sesi"]
+        XCTAssertTrue(saved.waitForExistence(timeout: 10))
+        XCTAssertLessThan(saved.frame.midX, window.frame.width / 2, "The saved list is not beside the page")
+        saved.tap()
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "çevrimdışı kopya"))
+            .firstMatch.waitForExistence(timeout: 10))
+        sleep(1)
+        attach("saved-open")
+        ask("close", "saved-close", in: folder)
+    }
+
     @MainActor
     private func row(_ title: String, in app: XCUIApplication) -> XCUIElement {
         app.staticTexts.matching(identifier: "topic:\(title)").firstMatch

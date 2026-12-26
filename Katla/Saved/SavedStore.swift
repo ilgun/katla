@@ -24,9 +24,14 @@ final class SavedStore {
     init(folder: URL, pause: Duration = .seconds(2)) {
         self.folder = folder
         self.pause = pause
-        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        let files = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
-        topics = files.compactMap { try? JSONDecoder().decode(SavedTopic.self, from: Data(contentsOf: $0)) }
+        let files = FileManager.default
+        try? files.createDirectory(at: folder, withIntermediateDirectories: true)
+        let folders = (try? files.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
+        // A copy that never got as far as the one it was to replace.
+        folders.filter { $0.pathExtension == "new" }.forEach { try? files.removeItem(at: $0) }
+        // Only what the list shows is read now; a page is read when it is opened.
+        topics = folders.filter { $0.pathExtension != "new" }
+            .compactMap { try? JSONDecoder().decode(SavedTopic.self, from: Data(contentsOf: $0.appending(path: "topic.json"))) }
             .sorted { $0.savedAt > $1.savedAt }
     }
 
@@ -34,10 +39,18 @@ final class SavedStore {
         topics.first { $0.address == address }
     }
 
+    /// A page of a saved topic, from 1.
+    func page(_ number: Int, of address: String) -> [Entry]? {
+        let file = directory(address).appending(path: "\(number).json")
+        guard let data = try? Data(contentsOf: file) else { return nil }
+        return try? JSONDecoder().decode([SavedTopic.Kept].self, from: data).map(\.entry)
+    }
+
     func remove(_ address: String) {
         if progress?.address == address { cancel() }
+        if failure?.address == address { failure = nil }
         topics.removeAll { $0.address == address }
-        try? FileManager.default.removeItem(at: file(address))
+        try? FileManager.default.removeItem(at: directory(address))
     }
 
     func cancel() {
@@ -63,8 +76,10 @@ final class SavedStore {
 
     private func fetch(_ address: SitePath, from library: Library) async {
         let key = address.value
-        // A whole copy already there is replaced only by another whole one.
-        let keepsOld = topic(at: key)?.isComplete == true
+        // The copy already there stays until the new one holds as many pages, or all of them.
+        let old = topic(at: key)?.kept ?? 0
+        let place = directory(key)
+        var target = old > 0 ? place.appendingPathExtension("new") : place
         var copy: SavedTopic?
         do {
             var number = 1
@@ -73,15 +88,30 @@ final class SavedStore {
                 let page = try await library.quietTopicPage(at: number == 1 ? address : address.page(number))
                 try Task.checkCancellation()
                 if copy == nil {
-                    copy = SavedTopic(address: key, title: page.title, savedAt: .now, total: max(page.count, 1), pages: [])
+                    try? FileManager.default.removeItem(at: target)
+                    try FileManager.default.createDirectory(at: target, withIntermediateDirectories: true)
+                    copy = SavedTopic(address: key, title: page.title, savedAt: .now, total: max(page.count, 1), kept: 0)
                 }
-                copy!.pages.append(page.entries.map(SavedTopic.Kept.init))
-                if !keepsOld || copy!.isComplete { try keep(copy!) }
+                // Only the new page is written, however long the topic is.
+                try JSONEncoder().encode(page.entries.map(SavedTopic.Kept.init))
+                    .write(to: target.appending(path: "\(number).json"), options: .atomic)
+                copy!.kept = number
+                try JSONEncoder().encode(copy!).write(to: target.appending(path: "topic.json"), options: .atomic)
+                if target != place, copy!.kept >= old || copy!.isComplete {
+                    try FileManager.default.removeItem(at: place)
+                    try FileManager.default.moveItem(at: target, to: place)
+                    target = place
+                }
+                if target == place {
+                    topics.removeAll { $0.address == key }
+                    topics.insert(copy!, at: 0)
+                }
                 progress = Progress(address: key, done: number, total: copy!.total)
                 number += 1
                 if number <= copy!.total { try await Task.sleep(for: pause) }
             } while number <= copy!.total
         } catch {
+            if target != place { try? FileManager.default.removeItem(at: target) }
             // Cancelled: whoever cancelled has cleared the progress, and nothing went wrong.
             if Task.isCancelled || error is CancellationError { return }
             failure = (key, Self.message(for: error))
@@ -98,17 +128,15 @@ final class SavedStore {
         }
     }
 
-    private func keep(_ topic: SavedTopic) throws {
-        try JSONEncoder().encode(topic).write(to: file(topic.address), options: .atomic)
-        topics.removeAll { $0.address == topic.address }
-        topics.insert(topic, at: 0)
+    private func directory(_ address: String) -> URL {
+        folder.appending(path: Self.name(address))
     }
 
-    private func file(_ address: String) -> URL {
+    fileprivate static func name(_ address: String) -> String {
         let name = Data(address.utf8).base64EncodedString()
             .replacing("/", with: "_").replacing("+", with: "-")
         // A very long address still needs a name the file system takes.
-        return folder.appending(path: "\(name.suffix(200)).json")
+        return String(name.suffix(200))
     }
 }
 
@@ -141,8 +169,13 @@ extension SavedStore {
                               body: AttributedString("açınca iki sayfa, kapatınca cep kitabı."))
             let day = DateComponents(calendar: .current, year: 2026, month: 12, day: sample.1, hour: 12).date!
             let topic = SavedTopic(address: "/ornek-baslik--\(index + 1)", title: sample.0, savedAt: day,
-                                   total: sample.2, pages: Array(repeating: [.init(entry)], count: sample.2))
-            try? JSONEncoder().encode(topic).write(to: folder.appending(path: "\(index).json"))
+                                   total: sample.2, kept: sample.2)
+            let place = folder.appending(path: name(topic.address))
+            try? FileManager.default.createDirectory(at: place, withIntermediateDirectories: true)
+            try? JSONEncoder().encode(topic).write(to: place.appending(path: "topic.json"))
+            for number in 1...sample.2 {
+                try? JSONEncoder().encode([SavedTopic.Kept(entry)]).write(to: place.appending(path: "\(number).json"))
+            }
         }
     }
     #endif

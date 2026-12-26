@@ -51,13 +51,13 @@ final class Library {
 
     /// A page of a saved copy, without the network. Its pages are those that were kept.
     private func savedPage(at path: SitePath, of address: String) throws -> TopicPage {
-        guard let topic = saved?.topic(at: address), !topic.pages.isEmpty else { throw PageError.notFound }
-        let number = min(max(path.pageNumber ?? 1, 1), topic.pages.count)
+        guard let topic = saved?.topic(at: address), topic.kept > 0 else { throw PageError.notFound }
+        let number = min(max(path.pageNumber ?? 1, 1), topic.kept)
+        guard let entries = saved?.page(number, of: address) else { throw PageError.unexpectedPage }
         let copy = topic.isComplete
             ? String(localized: "çevrimdışı kopya, \(topic.date)")
-            : String(localized: "eksik çevrimdışı kopya, \(topic.date): \(topic.pages.count) / \(topic.total) sayfa")
+            : String(localized: "eksik çevrimdışı kopya, \(topic.date): \(topic.kept) / \(topic.total) sayfa")
         return TopicPage(
-            path: path, title: topic.title, entries: topic.pages[number - 1].map(\.entry),
-            number: number, count: topic.pages.count, copy: copy)
+            path: path, title: topic.title, entries: entries, number: number, count: topic.kept, copy: copy)
     }
 }

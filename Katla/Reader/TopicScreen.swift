@@ -15,6 +15,11 @@ struct TopicScreen: View {
 
     private var sidePadding: CGFloat { isOpen ? 28 : 20 }
 
+    private var showsSaveStatus: Bool {
+        let address = state.address.web.unfiltered.value
+        return saved.progress?.address == address || saved.failure?.address == address
+    }
+
     private var state: TopicState { reader.state(of: screen) }
 
     /// Known from the list before the page has arrived.
@@ -31,6 +36,14 @@ struct TopicScreen: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar(removing: .title)
             .toolbar { toolbar }
+            .overlay(alignment: .bottom) {
+                SaveStatus(address: state.address.web.unfiltered.value)
+                    .padding(.horizontal, 16)
+                    .background(Palette.surface, in: Capsule())
+                    .padding(.horizontal, 20)
+                    .padding(.bottom, 8)
+                    .opacity(showsSaveStatus ? 1 : 0)
+            }
             .task(id: state.request) { await state.load(from: library) }
             // Out here: the column of entries goes while all of them are hidden.
             .onChange(of: reader.blocks.names) {
@@ -66,7 +79,6 @@ struct TopicScreen: View {
                         .foregroundStyle(Palette.textSecondary)
                         .frame(minHeight: 32)
                 }
-                SaveStatus(address: state.address.web.unfiltered.value)
                 ForEach(state.entries) { entry in
                     EntryView(entry: entry, reader: reader, marked: keeper.marked, keeper: keeper)
                 }
@@ -266,7 +278,8 @@ struct TopicScreen: View {
                 Button("Önceki başlık", systemImage: "chevron.up") { reader.step(-1) }
                     .disabled(reader.neighbor(-1) == nil)
             }
-            if state.address.savedAddress == nil {
+            // A single entry's page is not the topic.
+            if state.address.isTopic {
                 Button("Çevrimdışı kaydet", systemImage: "arrow.down.to.line") {
                     reader.keepOpen()
                     saved.save(state.address, from: library)

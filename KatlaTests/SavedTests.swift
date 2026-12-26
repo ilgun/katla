@@ -52,7 +52,7 @@ struct SavedTests {
         let again = SavedStore(folder: at, pause: .zero)
         let kept = try #require(again.topic(at: address))
         #expect(kept.isComplete)
-        #expect(kept.pages.count == 4)
+        #expect(kept.kept == 4)
         let offline = Library(source: Pages())
         offline.saved = again
         let page = try await offline.topicPage(at: SitePath.saved(address).page(3))
@@ -73,7 +73,7 @@ struct SavedTests {
         #expect(store.progress == nil)
         #expect(store.failure?.address == address)
         let kept = try #require(store.topic(at: address))
-        #expect(kept.pages.count == 2)
+        #expect(kept.kept == 2)
         #expect(!kept.isComplete)
         #expect(kept.summary.hasSuffix("2 / 4 sayfa (eksik)"))
         let offline = Library(source: Pages())
@@ -91,6 +91,26 @@ struct SavedTests {
         await save(source, into: store)
         #expect(store.topic(at: address)?.isComplete == true)
         #expect(store.failure != nil)
+    }
+
+    @Test func aBrokenResaveLeavesMostOfAPartialCopy() async throws {
+        let at = folder("partial-resave")
+        let store = SavedStore(folder: at, pause: .zero)
+        let first = Pages()
+        first.failsAt = 4
+        await save(first, into: store)
+        let second = Pages()
+        second.failsAt = 2
+        await save(second, into: store)
+        #expect(store.topic(at: address)?.kept == 3)
+        #expect(store.page(3, of: address)?.first?.author == "yazar 3")
+        #expect(SavedStore(folder: at, pause: .zero).topics.count == 1, "No half-made copy left")
+
+        await save(Pages(), into: store)
+        #expect(store.topic(at: address)?.isComplete == true)
+        store.remove(address)
+        #expect(store.failure == nil)
+        #expect(SavedStore(folder: at, pause: .zero).topics.isEmpty)
     }
 
     @Test func aCancelledSaveStopsAskingAndSaysNothingWentWrong() async throws {

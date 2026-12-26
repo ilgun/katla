@@ -22,7 +22,11 @@ final class TextSettings {
     static let shared = TextSettings(defaults: LaunchDefaults.current)
 
     var followsSystem: Bool {
-        didSet { defaults.set(followsSystem, forKey: "textSizeFollowsSystem") }
+        didSet {
+            defaults.set(followsSystem, forKey: "textSizeFollowsSystem")
+            // The slider showed the size on screen; it is chosen from there.
+            if oldValue, !followsSystem { size = inEffect }
+        }
     }
 
     /// Used while the system's size is not followed.

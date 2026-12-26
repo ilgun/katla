@@ -36,11 +36,22 @@ struct AuthorScreen: View {
             .frame(maxWidth: .infinity)
         }
         .background(Palette.background)
+        // Scrolling is reading: the page stays open if the phone closes now.
+        .onScrollPhaseChange { _, phase in
+            if phase == .interacting || phase == .animating { reader.keepOpen() }
+        }
         .navigationTitle(state.name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(removing: .title)
+        .toolbar {
+            ToolbarOverflowMenu {
+                Button("Kaydedilenler", systemImage: "bookmark") { reader.show(.saved) }
+                Button("Ayarlar", systemImage: "slider.horizontal.3") { reader.show(.settings) }
+            }
+        }
         .task(id: state.attempt) { await state.load(from: library) }
         .environment(\.openURL, OpenURLAction { url in
+            reader.keepOpen()
             guard let path = SitePath(href: url.absoluteString), path.isReadable else { return .systemAction }
             reader.follow(path, from: screen.path)
             return .handled
@@ -57,6 +68,7 @@ struct AuthorScreen: View {
                     .accessibilityAddTraits(.isHeader)
                 if !reader.blocks.contains(name) {
                     Button {
+                        reader.keepOpen()
                         reader.blockAsked = name
                     } label: {
                         Text("Engelle")

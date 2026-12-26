@@ -16,6 +16,8 @@ final class WebSession: NSObject, PageSource {
     @ObservationIgnored private var waiters: [CheckedContinuation<Void, any Error>] = []
     @ObservationIgnored private var watchdog: Task<Void, Never>?
     @ObservationIgnored private var openings = 0
+    /// Whether anyone waiting for the site to open may be shown its check.
+    @ObservationIgnored private var mayAsk = false
     @ObservationIgnored private var mainFrameStatus = 0
     @ObservationIgnored private var mainFrameIsChallenge = false
     @ObservationIgnored private var hasContentRules = false
@@ -68,10 +70,12 @@ final class WebSession: NSObject, PageSource {
     /// For saving: with no session open, or once the site asks for its check, this stops rather
     /// than showing the check or going through the front door again.
     func quietPage(at path: SitePath) async throws -> SourcePage {
-        guard state == .ready else { throw PageError.verificationCancelled }
+        try await open(asking: false)
+        let session = openings
         let (response, address) = try await fetch(path)
         guard !response.isChallenge else {
-            state = .idle
+            // Unless another request has already gone through the front door again.
+            if state == .ready, openings == session { state = .idle }
             throw PageError.verificationCancelled
         }
         return SourcePage(path: address, html: try response.html())
@@ -83,8 +87,9 @@ final class WebSession: NSObject, PageSource {
 
     // MARK: - Opening the site
 
-    private func open() async throws {
+    private func open(asking: Bool = true) async throws {
         if state == .ready { return }
+        if asking { mayAsk = true }
         try await withCheckedThrowingContinuation { continuation in
             waiters.append(continuation)
             guard state == .idle else { return }
@@ -113,24 +118,29 @@ final class WebSession: NSObject, PageSource {
             guard !Task.isCancelled, let self, self.state == .opening else { return }
             if await self.isShowingChallenge() {
                 guard self.state == .opening else { return }
-                self.needsReader = true
+                self.showCheck()
                 return
             }
             try? await Task.sleep(for: .seconds(25))
             guard !Task.isCancelled, self.state == .opening else { return }
             if await self.isShowingChallenge() {
                 guard self.state == .opening else { return }
-                self.needsReader = true
+                self.showCheck()
             } else {
                 self.finish(.failure(PageError.offline))
             }
         }
     }
 
+    private func showCheck() {
+        if mayAsk { needsReader = true } else { finish(.failure(PageError.verificationCancelled)) }
+    }
+
     private func finish(_ result: Result<Void, any Error>) {
         guard state == .opening else { return }
         watchdog?.cancel()
         needsReader = false
+        mayAsk = false
         if case .success = result {
             state = .ready
             openings += 1

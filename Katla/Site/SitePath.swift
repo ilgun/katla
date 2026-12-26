@@ -63,6 +63,8 @@ struct SitePath: Hashable {
         components.queryItems?.first { $0.name == "p" }?.value.flatMap(Int.init)
     }
 
+    var isTopic: Bool { path.wholeMatch(of: /\/[^\/]+--\d+/) != nil }
+
     var isFiltered: Bool { queryNames.contains("a") || queryNames.contains("day") }
 
     func page(_ number: Int) -> SitePath {
