@@ -52,6 +52,13 @@ final class PoseTests: XCTestCase {
     @MainActor private func flat() { pose("flat") { fold == nil } }
     @MainActor private func close() { pose("close") { window.frame.width < 600 } }
 
+    /// Flat, the way the phone opens, and closed, as the other tests expect to find it.
+    private func putBack() {
+        flat()
+        upright()
+        close()
+    }
+
     /// The top of what can be read: under the bar where there is one, else the safe area's.
     private var readableTop: CGFloat {
         isTall ? app.navigationBars.firstMatch.frame.maxY : 24
@@ -117,6 +124,7 @@ final class PoseTests: XCTestCase {
         }
         XCTAssertFalse(onward.isEnabled, "No end")
         XCTAssertTrue(back.isEnabled)
+        putBack()
     }
 
     @MainActor
@@ -134,6 +142,7 @@ final class PoseTests: XCTestCase {
             }
             tour(name)
         }
+        putBack()
     }
 
     /// Every screen in turn, holding each control against the fold.
