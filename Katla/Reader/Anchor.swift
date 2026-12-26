@@ -13,7 +13,7 @@ struct TextLine: Equatable {
     let entry: Entry.ID
     let paragraph: Int
     let characters: ClosedRange<Int>
-    /// The top of the line, in the window.
+    /// The top of the line: inside its text as reported, in the window once the keeper has placed it.
     var top: CGFloat
     /// The width the text was laid out in.
     var width: CGFloat = 0
@@ -130,7 +130,7 @@ enum Work {
 struct LineReporter: ViewModifier {
     let entry: Entry.ID
     let report: ([TextLine]) -> Void
-    var moved: (CGFloat) -> Void = { _ in }
+    var moved: (CGRect) -> Void = { _ in }
 
     @State private var cache = LineCache()
 
@@ -146,6 +146,6 @@ struct LineReporter: ViewModifier {
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
             }
-            .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named(PlaceKeeper.column)).minY } action: { moved($0) }
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(PlaceKeeper.column)) } action: { moved($0) }
     }
 }

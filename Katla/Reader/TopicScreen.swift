@@ -82,11 +82,12 @@ struct TopicScreen: View {
                 keeper.scrolling(phase)
             }
             .scrollPosition($keeper.position)
-            .onScrollGeometryChange(for: CGFloat.self) { geometry in
-                geometry.contentOffset.y + geometry.contentInsets.top
-            } action: { _, offset in
+            .onScrollGeometryChange(for: CGPoint.self) { geometry in
+                // The offset, and as x the width it was measured at: one must not arrive without the other.
+                CGPoint(x: geometry.containerSize.width, y: geometry.contentOffset.y + geometry.contentInsets.top)
+            } action: { _, scroll in
                 keeper.watch(state)
-                keeper.see(offset: offset)
+                keeper.see(offset: scroll.y, width: scroll.x)
             }
             // The frame is already inside the safe area, so its top is the top of what can be read.
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in

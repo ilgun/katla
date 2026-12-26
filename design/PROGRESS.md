@@ -185,7 +185,8 @@ request is the run that counts.
 
 - A real phone. A fold in the middle of a coast or a page load on the simulator (unit tested).
 - VoiceOver, text selection and links by hand after this change.
-- Scrolling speed on a page of many very long entries: every line is measured while scrolling.
+- Scrolling speed on a real phone with many very long entries. A test counts that a scroll measures
+  no text again and draws no entry again; no timing was taken.
 
 ### Differences from the design
 

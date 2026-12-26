@@ -22,6 +22,8 @@ final class PlaceKeeper {
     @ObservationIgnored private var lines: [Entry.ID: [TextLine]] = [:]
     @ObservationIgnored private var tops: [Entry.ID: CGFloat] = [:]
     @ObservationIgnored private var viewport = Viewport()
+    /// The width that came with the last offset.
+    @ObservationIgnored private var scrollWidth: CGFloat?
     @ObservationIgnored private var isScrolling = false
     /// Scrolls still allowed to put the place back; none when there is nothing to do.
     @ObservationIgnored private var tries = 0
@@ -48,15 +50,20 @@ final class PlaceKeeper {
         if tries > 0 { restoreSoon() } else { note() }
     }
 
-    func move(_ entry: Entry.ID, to top: CGFloat) {
+    func move(_ entry: Entry.ID, to frame: CGRect) {
         turn()
-        tops[entry] = top
+        tops[entry] = frame.minY
+        // Moved and of another width, the new lines still to come.
+        if let width = lines[entry]?.first?.width { fold(from: width, to: frame.width) }
         if tries > 0 { restoreSoon() } else { note() }
     }
 
     /// The offset alone, as on every frame of a scroll: nothing here may cost more than a look.
-    func see(offset: CGFloat) {
+    func see(offset: CGFloat, width: CGFloat) {
         turn()
+        // A fold may show first as an offset the narrower or wider page was clamped to.
+        if let scrollWidth { fold(from: scrollWidth, to: width) }
+        scrollWidth = width
         viewport.offset = offset
         guard viewport.width > 0 else { return }
         if tries > 0 { restoreSoon() } else { note() }
@@ -100,6 +107,11 @@ final class PlaceKeeper {
             position = ScrollPosition()
         }
         shown = path
+    }
+
+    /// Arms before anything can be noted from a layout that is half one width and half another.
+    private func fold(from old: CGFloat, to new: CGFloat) {
+        if tries == 0, abs(old - new) > 1, state?.place != nil { arm() }
     }
 
     private func arm() {
