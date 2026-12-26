@@ -222,10 +222,14 @@ private struct PanelScreen: View {
     let panel: ReaderState.Panel
 
     var body: some View {
-        switch panel {
-        case .settings: SettingsScreen()
-        case .blocked: BlockedAuthors()
+        Group {
+            switch panel {
+            case .settings: SettingsScreen()
+            case .blocked: BlockedAuthors()
+            }
         }
+        // The list's column is not to be folded away from here either.
+        .toolbar(removing: .sidebarToggle)
     }
 }
 
