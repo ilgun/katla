@@ -8,7 +8,7 @@
 #   ci/run.sh shots            pictures in every pose
 #   ci/run.sh release          a Release build for a device, not signed, packed as Katla.ipa
 #
-# unit, ui and shots need "build" first and a booted iPhone Duo's identifier (not its name) in
+# unit, ui, folds and shots need "build" first and a booted iPhone Duo's identifier (not its name) in
 # HINGE_DEVICE.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -230,5 +230,5 @@ case "${1:-}" in
   build | unit | shots | release) "$1" ;;
   ui) ui "${2:-}" ;;
   folds) folds "${2:-}" ;;
-  *) sed -n '2,10p' "$0"; exit 2 ;;
+  *) sed -n '2,12p' "$0"; exit 2 ;;
 esac

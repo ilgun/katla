@@ -82,6 +82,26 @@ struct PlaceKeeperTests {
         #expect(state.place?.top == 120)
     }
 
+    @Test func aPageThatCannotScrollFarEnoughStillEndsTheRestoring() async throws {
+        let (keeper, state, entry) = try await reading()
+        let before = try #require(state.place)
+        keeper.see(.init(edge: 100, offset: 200, width: 900))
+        // The scroll asked for never happens, as at the end of a page.
+        keeper.report(lines(entry, width: 600, tops: [180, 208]), of: entry)
+        try await settle()
+        #expect(!keeper.isRestoring)
+        #expect(keeper.marked == before)
+    }
+
+    @Test func aPageTurnCarriesNothingOver() async throws {
+        let (keeper, state, entry) = try await reading()
+        state.turn(to: 2)
+        await state.load(from: Library(source: SampleSource()))
+        let next = try #require(state.page?.entries.first?.id)
+        keeper.report(lines(next, width: 360, tops: [110, 140]), of: next)
+        #expect(state.place == nil, "\(entry) was on the page before")
+    }
+
     @Test func atTheTopThereIsNoPlace() async throws {
         let (keeper, state, entry) = try await reading()
         keeper.scrolling(.interacting)

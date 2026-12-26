@@ -84,7 +84,7 @@ struct TopicScreen: View {
             // Scrolling is reading: the topic stays open if the phone closes now. A scroll that no
             // finger drags, as VoiceOver's may be, is reported as animating.
             .onScrollPhaseChange { _, phase in
-                if phase == .interacting || phase == .animating { reader.keepOpen() }
+                if phase == .interacting || (phase == .animating && !keeper.isRestoring) { reader.keepOpen() }
                 keeper.scrolling(phase)
             }
             .scrollPosition($keeper.position)
@@ -107,6 +107,8 @@ struct TopicScreen: View {
             .onAppear { keeper.watch(state) }
             // A new page starts at its top.
             .id(page.number)
+            // The offset of the page before says nothing about this one. Outside the id, so it is seen.
+            .onChange(of: page.path) { offset = 0 }
         } else if let failure = state.failure {
             VStack(spacing: 0) {
                 // The same column as the entries, so the title does not jump sideways.
@@ -250,8 +252,9 @@ private struct EntryView: View {
                         marker(marked, on: layouts)
                     }
                 }
-                .modifier(LineReporter(entry: entry.id, report: report))
+                // As wide as the column, so a short text is seen to change with it like a long one.
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .modifier(LineReporter(entry: entry.id, report: report))
             HStack(spacing: 12) {
                 Text(entry.author)
                 Text(entry.date)
