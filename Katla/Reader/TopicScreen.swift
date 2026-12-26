@@ -229,8 +229,14 @@ private struct EntryView: View {
             .font(Typeface.meta)
             .foregroundStyle(Palette.textSecondary)
             .frame(minHeight: 44)
+            // Runs past the text on both sides, into the reader's side padding.
+            Palette.entryLine
+                .frame(height: 1)
+                .padding(.horizontal, -12)
+                .padding(.top, 4)
+                .accessibilityHidden(true)
         }
-        .padding(.top, 16)
+        .padding(.top, 18)
     }
 }
 
