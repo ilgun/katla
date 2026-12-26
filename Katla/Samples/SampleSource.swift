@@ -4,7 +4,24 @@ import Foundation
 /// Invented pages in the site's markup, for tests and screenshots. No real entries.
 /// Titles, counts and most entries are the ones in design/fixtures.json.
 final class SampleSource: PageSource {
+    /// A state to hold the app in for a picture or a test: "list-loading", "list-failed", "loading",
+    /// "failed" or "empty".
+    private let state: String?
+
+    init(state: String? = nil) {
+        self.state = state
+    }
+
     func page(at path: SitePath) async throws -> SourcePage {
+        let isList = Feed.allCases.contains { $0.path == path }
+        switch state {
+        case "list-loading" where isList, "loading" where !isList: try await Task.sleep(for: .seconds(3600))
+        case "list-failed" where isList, "failed" where !isList: throw PageError.offline
+        case "empty" where !isList:
+            let html = #"<h1 id="title" data-title="\#(Self.topics[0].0)"></h1><ul id="entry-item-list"></ul>"#
+            return SourcePage(path: path, html: html)
+        default: break
+        }
         let html = switch path.value {
         case "/basliklar/gundem": Self.feed
         case "/basliklar/bugun/1": Self.today

@@ -6,6 +6,7 @@ struct TopicScreen: View {
     @Environment(Library.self) private var library
     @Environment(ReaderState.self) private var reader
     @Environment(\.isOpenLayout) private var isOpen
+    @Environment(\.listCanFade) private var listCanFade
     /// The system's own, which leaves the app; the one set below reads links here.
     @Environment(\.openURL) private var openURL
     @State private var isChoosingPage = false
@@ -50,24 +51,12 @@ struct TopicScreen: View {
 
     @ViewBuilder
     private var content: some View {
-        if let page = state.page {
+        if let page = state.page, page.entries.isEmpty {
+            standing { emptyPage(page) }
+        } else if let page = state.page {
             column {
                 heading
-                if page.path.isFiltered {
-                    Button("Tüm entry'leri göster") {
-                        reader.keepOpen()
-                        state.showAll()
-                    }
-                        .font(Typeface.meta)
-                        .foregroundStyle(Palette.link)
-                        .buttonStyle(.borderless)
-                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .trailing)
-                }
-                if page.entries.isEmpty {
-                    Text("Bu sayfada entry yok.")
-                        .font(Typeface.entry)
-                        .foregroundStyle(Palette.textSecondary)
-                }
+                if page.path.isFiltered { filterLine }
                 ForEach(page.entries) { entry in
                     EntryView(entry: entry, marked: keeper.marked, keeper: keeper)
                 }
@@ -87,7 +76,8 @@ struct TopicScreen: View {
                 CGPoint(x: geometry.containerSize.width, y: geometry.contentOffset.y + geometry.contentInsets.top)
             } action: { _, scroll in
                 keeper.watch(state)
-                keeper.see(offset: scroll.y, width: scroll.x)
+                let moved = keeper.see(offset: scroll.y, width: scroll.x)
+                if listCanFade { reader.read(moved) }
             }
             // The frame is already inside the safe area, so its top is the top of what can be read.
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
@@ -104,12 +94,7 @@ struct TopicScreen: View {
             // A new page starts at its top.
             .id(page.number)
         } else if let failure = state.failure {
-            VStack(spacing: 0) {
-                // The same column as the entries, so the title does not jump sideways.
-                heading
-                    .frame(maxWidth: 514)
-                    .padding(.horizontal, sidePadding)
-                    .frame(maxWidth: .infinity)
+            standing {
                 FailureView(title: "Başlık açılamadı", message: failure) {
                     reader.keepOpen()
                     state.retry()
@@ -118,7 +103,57 @@ struct TopicScreen: View {
         } else {
             column {
                 heading.padding(.bottom, 16)
-                Skeleton(lines: [0.9, 1, 0.55, 1, 0.92, 0.95, 0.4], spacing: 22)
+                Skeleton(groups: [[0.96, 1, 0.58], [1, 0.94, 0.98, 0.4], [0.92, 0.7]], spacing: 16)
+            }
+        }
+    }
+
+    /// The title, with something that does not scroll in the space under it.
+    private func standing(@ViewBuilder _ content: () -> some View) -> some View {
+        VStack(spacing: 0) {
+            // The same column as the entries, so the title does not jump sideways.
+            heading
+                .frame(maxWidth: 514)
+                .padding(.horizontal, sidePadding)
+                .frame(maxWidth: .infinity)
+            content()
+                .frame(maxHeight: .infinity)
+        }
+    }
+
+    private func showAll() {
+        reader.keepOpen()
+        state.showAll()
+    }
+
+    private var filterLine: some View {
+        HStack(alignment: .firstTextBaseline) {
+            if let count = reader.todayCount(for: screen) {
+                Text("bugün \(count) entry")
+                    .foregroundStyle(Palette.textSecondary)
+            }
+            Spacer(minLength: 12)
+            Button("Tüm entry'leri göster") { showAll() }
+                .foregroundStyle(Palette.link)
+                .buttonStyle(.borderless)
+                .frame(minHeight: 44)
+        }
+        .font(Typeface.meta)
+    }
+
+    private func emptyPage(_ page: TopicPage) -> some View {
+        let isFiltered = page.path.isFiltered
+        return ContentUnavailableView {
+            Text(isFiltered ? "Bugün entry yok" : "Entry yok")
+                .font(Typeface.button)
+                .foregroundStyle(Palette.textPrimary)
+        } description: {
+            Text(isFiltered ? "Bu başlığa bugün yazılmamış. Eskilerini okuyabilirsin." : "Bu sayfada entry yok.")
+                .font(Typeface.meta)
+                .foregroundStyle(Palette.textSecondary)
+        } actions: {
+            if isFiltered {
+                CapsuleButton("Tüm entry'leri göster", color: Palette.link) { showAll() }
             }
         }
     }
@@ -307,25 +342,33 @@ private struct PagePicker: View {
 
     @Environment(\.dismiss) private var dismiss
 
+    private func page(_ number: Int) -> some View {
+        Button {
+            choose(number)
+            dismiss()
+        } label: {
+            Text(verbatim: "\(number)")
+                .font(number == current ? Typeface.button : Typeface.topicRow)
+                .monospacedDigit()
+                .foregroundStyle(number == current ? Palette.textPrimary : Palette.text)
+                .frame(maxWidth: .infinity, minHeight: 52)
+                .background(number == current ? Palette.accentFill : Palette.control, in: RoundedRectangle(cornerRadius: 14))
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(number == current ? .isSelected : [])
+    }
+
     var body: some View {
         NavigationStack {
             ScrollViewReader { proxy in
-                List(1...max(count, 1), id: \.self) { number in
-                    Button {
-                        choose(number)
-                        dismiss()
-                    } label: {
-                        Text(verbatim: "\(number)")
-                            .font(number == current ? Typeface.button : Typeface.topicRow)
-                            .monospacedDigit()
-                            .foregroundStyle(number == current ? Palette.textPrimary : Palette.text)
-                            .frame(maxWidth: .infinity, minHeight: 44)
+                ScrollView {
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 5), spacing: 8) {
+                        ForEach(1...max(count, 1), id: \.self) { number in
+                            page(number).id(number)
+                        }
                     }
-                    .accessibilityAddTraits(number == current ? .isSelected : [])
-                    .listRowBackground(number == current ? Palette.selection : Palette.surface)
+                    .padding(20)
                 }
-                .listStyle(.plain)
-                .scrollContentBackground(.hidden)
                 .onAppear { proxy.scrollTo(current, anchor: .center) }
             }
             .background(Palette.surface)

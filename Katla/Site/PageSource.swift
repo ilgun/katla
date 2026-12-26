@@ -21,7 +21,7 @@ enum PageError: LocalizedError, Equatable {
 
     var errorDescription: String? {
         switch self {
-        case .offline: "Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene."
+        case .offline: "Bağlantını kontrol edip yeniden dene."
         case .notFound: "Bu sayfa bulunamadı. Silinmiş olabilir."
         case .tooManyRequests: "Çok sık istek gönderildi. Biraz bekleyip tekrar dene."
         case .verificationCancelled: "Doğrulama tamamlanmadı."

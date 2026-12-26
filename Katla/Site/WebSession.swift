@@ -22,6 +22,20 @@ final class WebSession: NSObject, PageSource {
 
     private enum State { case idle, opening, ready }
 
+    #if DEBUG
+    /// Stands in for the site in tests and pictures, so that the live site is never asked: what
+    /// to show while a check waits, and what a request then returns.
+    struct StandIn {
+        var show: (WKWebView) -> Void
+        var fetch: (SitePath) async throws -> (PageResponse, SitePath)
+    }
+    @ObservationIgnored var standIn: StandIn?
+
+    func standInPassed() {
+        finish(.success(()))
+    }
+    #endif
+
     override init() {
         let configuration = WKWebViewConfiguration()
         configuration.websiteDataStore = .default()
@@ -68,6 +82,13 @@ final class WebSession: NSObject, PageSource {
     }
 
     private func load() async {
+        #if DEBUG
+        if let standIn {
+            needsReader = true
+            standIn.show(webView)
+            return
+        }
+        #endif
         await installContentRules()
         guard state == .opening else { return }
         mainFrameStatus = 0
@@ -140,6 +161,9 @@ final class WebSession: NSObject, PageSource {
     // MARK: - Requests
 
     private func fetch(_ path: SitePath) async throws -> (PageResponse, SitePath) {
+        #if DEBUG
+        if let standIn { return try await standIn.fetch(path) }
+        #endif
         let script = """
         const response = await fetch(url, {
           credentials: 'include',
@@ -173,6 +197,9 @@ final class WebSession: NSObject, PageSource {
 extension WebSession: WKNavigationDelegate {
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction) async -> WKNavigationActionPolicy {
         guard action.targetFrame?.isMainFrame == true, let url = action.request.url else { return .allow }
+        #if DEBUG
+        if standIn != nil { return url.scheme == "about" ? .allow : .cancel }
+        #endif
         return SitePath(href: url.absoluteString) == nil ? .cancel : .allow
     }
 
@@ -185,6 +212,9 @@ extension WebSession: WKNavigationDelegate {
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        #if DEBUG
+        if standIn != nil { return }
+        #endif
         Task {
             if await isShowingChallenge() { return }
             guard (200...299).contains(mainFrameStatus) else {

@@ -59,14 +59,18 @@ final class PlaceKeeper {
     }
 
     /// The offset alone, as on every frame of a scroll: nothing here may cost more than a look.
-    func see(offset: CGFloat, width: CGFloat) {
+    /// Returns how far the reader moved: nothing for a new layout or for putting the place back.
+    @discardableResult
+    func see(offset: CGFloat, width: CGFloat) -> CGFloat {
         turn()
         // A fold may show first as an offset the narrower or wider page was clamped to.
         if let scrollWidth { fold(from: scrollWidth, to: width) }
         scrollWidth = width
+        let moved = isScrolling && tries == 0 ? abs(offset - viewport.offset) : 0
         viewport.offset = offset
-        guard viewport.width > 0 else { return }
+        guard viewport.width > 0 else { return moved }
         if tries > 0 { restoreSoon() } else { note() }
+        return moved
     }
 
     func see(edge: CGFloat, width: CGFloat) {

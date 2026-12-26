@@ -5,6 +5,8 @@ extension EnvironmentValues {
     /// Whether there is room for both columns. Decided once, by the window: a column inside a
     /// split view reports its own size class.
     @Entry var isOpenLayout = false
+    /// Open and wider than high, where the list fades while the reader reads.
+    @Entry var listCanFade = false
 }
 
 /// One split view for every pose: topics on the left and entries on the right when there is
@@ -13,6 +15,7 @@ struct RootView: View {
     @Environment(Library.self) private var library
     @Environment(ReaderState.self) private var reader
     @Environment(\.horizontalSizeClass) private var sizeClass
+    @State private var isLandscape = false
 
     var body: some View {
         ZStack {
@@ -28,6 +31,8 @@ struct RootView: View {
                 .accessibilityHidden(library.session?.needsReader ?? false)
         }
         .tint(Palette.textPrimary)
+        .onGeometryChange(for: Bool.self) { $0.size.width > $0.size.height } action: { isLandscape = $0 }
+        .environment(\.listCanFade, sizeClass == .regular && isLandscape)
         .environment(\.isOpenLayout, sizeClass == .regular)
         .onChange(of: sizeClass, initial: true) {
             if sizeClass == .regular { reader.widen() } else { reader.narrow() }
@@ -127,24 +132,23 @@ private struct VerificationView: View {
     let session: WebSession
 
     var body: some View {
-        VStack(spacing: 0) {
-            HStack(alignment: .firstTextBaseline) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Site senden kısa bir doğrulama istiyor")
-                        .font(Typeface.button)
-                        .foregroundStyle(Palette.textPrimary)
-                    Text("Tamamlayınca kaldığın yere döneceksin.")
-                        .font(Typeface.meta)
-                        .foregroundStyle(Palette.textSecondary)
-                }
-                Spacer()
-                Button("Vazgeç") { session.cancelVerification() }
-                    .font(Typeface.button)
-                    .foregroundStyle(Palette.link)
-            }
-            .padding()
+        VStack(alignment: .leading, spacing: 0) {
+            Text("Site kısa bir kontrol istiyor")
+                .font(Typeface.topicTitle)
+                .foregroundStyle(Palette.textPrimary)
+                .accessibilityAddTraits(.isHeader)
+            Text("Bazen isteğin bir insandan geldiğini doğrulamak istiyorlar. Tamamlayınca kaldığın yerden devam edersin.")
+                .font(Typeface.topicRow)
+                .foregroundStyle(Palette.text)
+                .padding(.top, 12)
             BrowserHost(webView: session.webView)
+                .clipShape(RoundedRectangle(cornerRadius: 20))
+                .padding(.vertical, 20)
+            CapsuleButton("Vazgeç") { session.cancelVerification() }
         }
+        .padding(28)
+        .frame(maxWidth: 806, maxHeight: .infinity, alignment: .topLeading)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .background(Palette.background)
     }
 }

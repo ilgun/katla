@@ -6,19 +6,37 @@ struct TopicList: View {
     @Environment(ReaderState.self) private var reader
     @State private var failures: [Feed: String] = [:]
     @State private var refreshFailed = false
+    @Environment(\.colorSchemeContrast) private var contrast
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.listCanFade) private var canFade
 
     var body: some View {
         @Bindable var reader = reader
         let feed = reader.tab
         let topics = reader.lists[feed] ?? []
 
-        List(topics, selection: $reader.selection) { topic in
-            TopicRow(topic: topic, isCurrent: topic.path == reader.currentTopic)
-                .tag(topic.path)
+        let isFaded = reader.isListFaded && canFade && contrast != .increased
+
+        ScrollViewReader { proxy in
+            List(topics, selection: $reader.selection) { topic in
+                TopicRow(topic: topic, isCurrent: topic.path == reader.currentTopic, isFaded: isFaded)
+                    .tag(topic.path)
+            }
+            .listStyle(.plain)
+            .environment(\.defaultMinListRowHeight, 44)
+            .scrollContentBackground(.hidden)
+            .animation(reduceMotion ? nil : .easeInOut(duration: 0.4), value: isFaded)
+            // A finger on the list, resting or moving, means the reader is looking at it.
+            .onScrollPhaseChange { _, phase in
+                if phase == .tracking || phase == .interacting { reader.restoreList() }
+            }
+            .onChange(of: reader.reveal, initial: true) {
+                guard let path = reader.reveal else { return }
+                // No anchor: the list moves only as far as it must.
+                proxy.scrollTo(path)
+                reader.revealed()
+            }
         }
-        .listStyle(.plain)
-        .environment(\.defaultMinListRowHeight, 44)
-        .scrollContentBackground(.hidden)
         // Each tab has its own list, so one does not inherit another's scroll position.
         .id(feed)
         .background(Palette.background)
@@ -30,7 +48,7 @@ struct TopicList: View {
         .alert("Liste yenilenemedi", isPresented: $refreshFailed) {} message: { Text(failures[feed] ?? "") }
         .overlay(alignment: .top) {
             if topics.isEmpty, failures[feed] == nil {
-                Skeleton(lines: [0.68, 0.5, 0.37, 0.62, 0.85, 0.44, 0.56], spacing: 32)
+                Skeleton(groups: [[0.68, 0.5, 0.37, 0.62, 0.85, 0.44, 0.56, 0.64, 0.39, 0.52]], spacing: 32)
                     .padding(20)
             }
         }
@@ -61,8 +79,15 @@ struct TopicList: View {
 struct TopicRow: View {
     let topic: TopicSummary
     let isCurrent: Bool
+    var isFaded = false
+
+    /// The current row never recedes.
+    private var recedes: Bool { isFaded && !isCurrent }
 
     var body: some View {
+        #if DEBUG
+        let _ = Work.rowBodies[topic.title, default: 0] += 1
+        #endif
         HStack(alignment: .firstTextBaseline, spacing: 14) {
             // Semibold is wider and can take another line. Every row makes room for it, so that
             // marking a row cannot move the rows below.
@@ -72,13 +97,14 @@ struct TopicRow: View {
                     .hidden()
                 Text(topic.title)
                     .font(isCurrent ? Typeface.topicRow.weight(.semibold) : Typeface.topicRow)
-                    .foregroundStyle(isCurrent ? Palette.textPrimary : Palette.text)
+                    .foregroundStyle(isCurrent ? Palette.textPrimary : recedes ? Palette.textReceded : Palette.text)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             if !topic.count.isEmpty {
                 Text(topic.count)
                     .font(Typeface.count)
-                    .foregroundStyle(Palette.textSecondary)
+                    // Clear, not gone: it keeps its space, so no title wraps anew and no row moves.
+                    .foregroundStyle(recedes ? Color.clear : Palette.textSecondary)
                     .accessibilityLabel("\(topic.count) entry")
             }
         }

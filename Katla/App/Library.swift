@@ -18,8 +18,10 @@ final class Library {
         #if DEBUG
         let arguments = ProcessInfo.processInfo.arguments
         if arguments.contains("-sample") {
-            return Library(source: SampleSource(), opensFirstTopic: arguments.contains("-open-first"))
+            let state = arguments.firstIndex(of: "-state").flatMap { arguments.dropFirst($0 + 1).first }
+            return Library(source: SampleSource(state: state), opensFirstTopic: arguments.contains("-open-first"))
         }
+        if arguments.contains("-check") { return Library(source: WebSession.standingIn()) }
         #endif
         return Library(source: WebSession())
     }
