@@ -4,7 +4,7 @@
 #   ci/run.sh build            compile the app and its tests for the simulator
 #   ci/run.sh unit             unit tests
 #   ci/run.sh ui [Class/test]  UI tests on the closed phone, all of them or one
-#   ci/run.sh folds [Class/test] the tests that fold the phone while reading
+#   ci/run.sh folds [Class/test] the tests that fold the phone while reading; "A B" runs two classes
 #   ci/run.sh shots            pictures in every pose
 #   ci/run.sh release          a Release build for a device, not signed, packed as Katla.ipa
 #
@@ -70,13 +70,29 @@ settle() {
   if busy; then echo "The load did not settle: $(load)"; else echo "Load now: $(load)"; fi
 }
 
-ui() {
-  local result=0 angle
-  hinge close --wait
+# hinge waits 30 s for the display, which a busy Mac can need minutes for. Tests must not start before.
+closed_first() {
+  local began=$SECONDS
+  if hinge close --wait; then return; fi
+  while ((SECONDS - began < ${FOLD_LIMIT:-300})); do
+    if switched close; then echo "Closed after $((SECONDS - began)) s"; return; fi
+    sleep 5
+  done
+  echo "error: the phone did not close"
+  return 1
+}
+
+ui() { # [Class/test], or several with spaces between
+  local result=0 angle name log=ui only=()
+  # A name of its own for each call, so that two in one job do not overwrite each other.
+  [[ -z ${1:-} ]] || log=ui-${1//[^A-Za-z]/-}
+  for name in ${1:-}; do only+=("-only-testing:KatlaUITests/$name"); done
+  ((${#only[@]})) || only=(-only-testing:KatlaUITests)
+  closed_first || return
   settle
-  tests ui "back swipe|Test Case|Executed" "-only-testing:KatlaUITests${1:+/$1}" || result=$?
+  tests "$log" "back swipe|Test Case|Executed" "${only[@]}" || result=$?
   # The pictures the tests took, such as the list after going back.
-  xcrun xcresulttool export attachments --path "$out/ui.xcresult" --output-path "$out/tests" || true
+  xcrun xcresulttool export attachments --path "$out/$log.xcresult" --output-path "$out/tests${log#ui}" || true
   angle=$(hinge get)
   echo "Hinge angle after the tests: $angle"
   awk -v a="$angle" 'BEGIN { exit !(a < 1) }' || result=1

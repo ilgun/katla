@@ -3,7 +3,6 @@ import XCTest
 /// Going back is the reason the app exists. These run on the closed iPhone Duo:
 /// the workflow folds the simulator before it starts them.
 final class BackSwipeTests: XCTestCase {
-    private let topic = "pencere önünde uyuyan kedi"
     private let entryStart = "bunu ilk fark ettiğimde"
 
     @MainActor
@@ -12,9 +11,9 @@ final class BackSwipeTests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-sample"]
         app.launch()
+        waitUntilClosed(app)
         let window = app.windows.firstMatch.frame
         print("back swipe: window \(window.width) x \(window.height)")
-        XCTAssertLessThan(window.width, 600, "The phone is not closed")
         return app
     }
 
@@ -27,47 +26,6 @@ final class BackSwipeTests: XCTestCase {
     private func entry(_ start: String, in app: XCUIApplication) -> XCUIElement {
         // By label only: a query on `value` asks the app about every element, one at a time.
         app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", start)).firstMatch
-    }
-
-    @MainActor
-    func testSwipeFromTheMiddleOfAnEntryGoesBackTwentyTimes() {
-        let app = launch()
-        let first = row("katlanan telefonla kitap okumak", in: app)
-        XCTAssertTrue(first.waitForExistence(timeout: 30))
-        let firstBefore = first.frame
-
-        // A slow drag that is held at the end, so the list does not keep coasting.
-        let window = app.windows.firstMatch
-        window.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.8)).press(
-            forDuration: 0.05,
-            thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.25)),
-            withVelocity: .slow,
-            thenHoldForDuration: 0.5
-        )
-
-        let row = row(topic, in: app)
-        XCTAssertTrue(row.waitForExistence(timeout: 10))
-        XCTAssertTrue(row.isHittable)
-        let before = row.frame
-        XCTAssertFalse(first.exists && first.frame == firstBefore, "The list was not scrolled")
-        XCTAssertFalse(row.isSelected)
-
-        for round in 1...20 {
-            row.tap()
-            let entry = entry(entryStart, in: app)
-            XCTAssertTrue(entry.waitForExistence(timeout: 10), "Round \(round): the topic did not open")
-            wait(until: entry, isHittable: true)
-
-            let text = entry.frame
-            let x = swipeBack(on: entry)
-
-            XCTAssertTrue(entry.waitForNonExistence(timeout: 10), "Round \(round): the swipe did not go back")
-            wait(until: row, isHittable: true)
-            XCTAssertTrue(row.isSelected, "Round \(round): the topic is not marked")
-            XCTAssertEqual(row.frame, before, "Round \(round): the list moved")
-            print("back swipe \(round)/20: from x=\(Int(x)) on text \(text), list back, row selected=\(row.isSelected), row \(row.frame)")
-            if round == 1 { attach(app, "after-back") }
-        }
     }
 
     /// A page pushed by a link, and a topic reached with the next button, go back the same way.

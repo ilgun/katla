@@ -15,7 +15,7 @@ final class ReadingTests: XCTestCase {
         app.launchArguments = ["-sample"]
         app.launch()
         let window = app.windows.firstMatch
-        XCTAssertLessThan(window.frame.width, 600, "The phone is not closed")
+        waitUntilClosed(app)
         let row = row(topic, in: app)
         XCTAssertTrue(row.waitForExistence(timeout: 30))
         row.tap()
@@ -63,7 +63,7 @@ final class ReadingTests: XCTestCase {
         app.launchArguments = ["-sample"]
         app.launch()
         let window = app.windows.firstMatch
-        XCTAssertLessThan(window.frame.width, 600, "The phone is not closed")
+        waitUntilClosed(app)
         XCTAssertTrue(row(topic, in: app).waitForExistence(timeout: 30))
         let from = window.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.75))
         from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: 0, dy: -260)),
@@ -92,7 +92,7 @@ final class ReadingTests: XCTestCase {
         app.launchArguments = ["-sample", "-open-first"]
         app.launch()
         let window = app.windows.firstMatch
-        XCTAssertLessThan(window.frame.width, 600, "The phone is not closed")
+        waitUntilClosed(app)
         ask("open", "safety-open", in: folder)
         wait("the open width") { window.frame.width > 600 }
         let menu = app.buttons["Entry menüsü"].firstMatch
@@ -127,7 +127,7 @@ final class ReadingTests: XCTestCase {
         app.launchArguments = ["-sample", "-open-first"]
         app.launch()
         let window = app.windows.firstMatch
-        XCTAssertLessThan(window.frame.width, 600, "The phone is not closed")
+        waitUntilClosed(app)
         ask("open", "settings-open", in: folder)
         wait("the open width") { window.frame.width > 600 }
         let entry = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "açınca iki sayfa")).firstMatch
@@ -163,7 +163,7 @@ final class ReadingTests: XCTestCase {
         app.launchArguments = ["-sample", "-open-first"]
         app.launch()
         let window = app.windows.firstMatch
-        XCTAssertLessThan(window.frame.width, 600, "The phone is not closed")
+        waitUntilClosed(app)
         ask("open", "search-open", in: folder)
         wait("the open width") { window.frame.width > 600 }
         let other = row("formula 1", in: app)
@@ -200,7 +200,7 @@ final class ReadingTests: XCTestCase {
         app.launchArguments = ["-sample", "-open-first", "-saved"]
         app.launch()
         let window = app.windows.firstMatch
-        XCTAssertLessThan(window.frame.width, 600, "The phone is not closed")
+        waitUntilClosed(app)
         ask("open", "author-open", in: folder)
         wait("the open width") { window.frame.width > 600 }
         let other = row("formula 1", in: app)

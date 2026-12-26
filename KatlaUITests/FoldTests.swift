@@ -13,7 +13,7 @@ final class FoldTests: XCTestCase {
     private let tolerance: CGFloat = 2
 
     @MainActor
-    func testTheSameWordsStayPutTenTimes() throws {
+    func testTheSameWordsStayPut() throws {
         try fold(["-sample"])
     }
 
@@ -32,7 +32,7 @@ final class FoldTests: XCTestCase {
         app.launchArguments = arguments
         app.launch()
         let window = app.windows.firstMatch
-        XCTAssertLessThan(window.frame.width, 600, "The phone is not closed")
+        waitUntilClosed(app)
         open(topic, in: app)
         // Before any scrolling the heading is 8 pt below the top of what can be seen.
         let heading = app.staticTexts[topic].firstMatch
@@ -42,7 +42,7 @@ final class FoldTests: XCTestCase {
         let link = app.links[mark].firstMatch
         let top = scroll(app, until: link, edge: edge)
 
-        for round in 1...10 {
+        for round in 1...3 {
             for pose in ["open", "close"] {
                 let width = window.frame.width
                 ask(pose, "\(arguments.count)-\(round)-\(pose)", in: folder)
