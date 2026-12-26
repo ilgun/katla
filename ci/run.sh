@@ -5,7 +5,7 @@
 #   ci/run.sh unit             unit tests
 #   ci/run.sh ui [Class/test]  UI tests on the closed phone, all of them or one
 #   ci/run.sh shots            pictures in every pose
-#   ci/run.sh release          a Release build for a device, not signed
+#   ci/run.sh release          a Release build for a device, not signed, packed as Katla.ipa
 #
 # unit, ui and shots need "build" first and a booted iPhone Duo's identifier (not its name) in
 # HINGE_DEVICE.
@@ -174,6 +174,23 @@ shots() {
 release() {
   xcode release "warning: .*Katla" build -configuration Release -destination 'generic/platform=iOS' \
     -derivedDataPath "$derived-release"
+  package "$derived-release/Build/Products/Release-iphoneos/Katla.app"
+}
+
+# An .ipa is a zip with the app in a folder named Payload. It is not signed: the tool that installs
+# it signs it with the owner's own Apple account.
+package() { # the built app
+  local stage
+  stage=$(mktemp -d)
+  mkdir "$stage/Payload"
+  ditto "$1" "$stage/Payload/Katla.app"
+  # Built for a phone and not for the simulator, or no tool can install it.
+  [[ $(plutil -extract CFBundleSupportedPlatforms.0 raw "$1/Info.plist") == iPhoneOS ]] \
+    || { echo "error: this is not a build for a phone"; return 1; }
+  rm -f "$out/Katla.ipa"
+  ditto -c -k --norsrc --keepParent "$stage/Payload" "$out/Katla.ipa"
+  rm -rf "$stage"
+  echo "Katla.ipa: $(lipo -archs "$1/Katla"), iOS $(plutil -extract MinimumOSVersion raw "$1/Info.plist") and up, $(du -h "$out/Katla.ipa" | cut -f1)"
 }
 
 case "${1:-}" in
