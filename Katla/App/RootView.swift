@@ -40,6 +40,16 @@ struct RootView: View {
         .sheet(item: Bindable(reader).sheet) { sheet in
             self.content(of: sheet)
         }
+        .alert(
+            "\(reader.blockAsked ?? "") engellensin mi?",
+            isPresented: Binding(get: { reader.blockAsked != nil }, set: { if !$0 { reader.blockAsked = nil } }),
+            presenting: reader.blockAsked
+        ) { author in
+            Button("Engelle", role: .destructive) { reader.blocks.block(author) }
+            Button("Vazgeç", role: .cancel) {}
+        } message: { _ in
+            Text("Entry'lerini artık görmezsin. Menüdeki Engellenen yazarlar'dan geri alabilirsin.")
+        }
         .tint(Palette.textPrimary)
         .onGeometryChange(for: Bool.self) { $0.size.width > $0.size.height } action: { isLandscape = $0 }
         .environment(\.listCanFade, sizeClass == .regular && isLandscape)
@@ -68,6 +78,19 @@ struct RootView: View {
         case .share(let url):
             ShareSheet(url: url) { reader.sheet = nil }
                 .presentationDetents([.medium, .large])
+        case .report(let entry, let author):
+            ReportSheet(entry: entry, author: author)
+                .presentationDetents([.large])
+        case .blocked:
+            NavigationStack {
+                BlockedAuthors()
+                    .toolbar {
+                        ToolbarItem(placement: .primaryAction) {
+                            Button("Kapat", systemImage: "xmark") { reader.sheet = nil }
+                        }
+                    }
+            }
+            .presentationDetents([.large])
         }
     }
 
@@ -90,7 +113,10 @@ struct RootView: View {
                 .toolbarMinimizationBehavior(.never, for: .navigationBar)
                 .toolbar(removing: .sidebarToggle)
                 .toolbar {
-                    if !isOpen { tabItems }
+                    if !isOpen {
+                        tabItems
+                        blockedItem
+                    }
                 }
                 // The system draws no line between the columns on this background.
                 .overlay(alignment: .trailing) {
@@ -130,6 +156,13 @@ struct RootView: View {
         .padding(.vertical, 8)
     }
 
+    /// Until there is a settings screen, where the blocked authors are reached from.
+    private var blockedItem: some ToolbarContent {
+        ToolbarOverflowMenu {
+            Button("Engellenen yazarlar", systemImage: "nosign") { reader.sheet = .blocked }
+        }
+    }
+
     /// Closed, the tabs are ordinary toolbar items; the system stacks them in its strip.
     private var tabItems: some ToolbarContent {
         ToolbarItemGroup(placement: .bottomBar) {
@@ -156,6 +189,7 @@ struct RootView: View {
                 .foregroundStyle(Palette.textSecondary)
         }
         .background(Palette.background)
+        .toolbar { blockedItem }
     }
 }
 

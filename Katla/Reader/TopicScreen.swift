@@ -42,7 +42,7 @@ struct TopicScreen: View {
 
     @ViewBuilder
     private var content: some View {
-        if let page = state.page, page.entries.isEmpty {
+        if let page = state.page, state.entries.isEmpty {
             standing {
                 VStack(spacing: 0) {
                     emptyPage(page)
@@ -54,8 +54,8 @@ struct TopicScreen: View {
             column {
                 heading
                 if page.path.isFiltered { filterLine }
-                ForEach(page.entries) { entry in
-                    EntryView(entry: entry, marked: keeper.marked, keeper: keeper)
+                ForEach(state.entries) { entry in
+                    EntryView(entry: entry, marked: keeper.marked, keeper: keeper, reader: reader)
                 }
                 if page.count > 1 { pager(for: page) }
             }
@@ -81,6 +81,7 @@ struct TopicScreen: View {
                 keeper.watch(state)
                 keeper.see(edge: frame.minY, width: frame.width)
             }
+            .onChange(of: reader.blocks.names) { keeper.entriesChanged() }
             .task(id: keeper.marked) {
                 guard keeper.marked != nil else { return }
                 try? await Task.sleep(for: .seconds(1))
@@ -138,7 +139,26 @@ struct TopicScreen: View {
         .font(Typeface.meta)
     }
 
+    @ViewBuilder
     private func emptyPage(_ page: TopicPage) -> some View {
+        if page.entries.isEmpty {
+            noEntries(page)
+        } else {
+            ContentUnavailableView {
+                Text("Entry'ler gizli")
+                    .font(Typeface.button)
+                    .foregroundStyle(Palette.textPrimary)
+            } description: {
+                Text("Bu sayfadaki entry'lerin hepsini engellediğin yazarlar yazmış.")
+                    .font(Typeface.meta)
+                    .foregroundStyle(Palette.textSecondary)
+            } actions: {
+                CapsuleButton("Engellenen yazarlar") { reader.sheet = .blocked }
+            }
+        }
+    }
+
+    private func noEntries(_ page: TopicPage) -> some View {
         let isFiltered = page.path.isFiltered
         return ContentUnavailableView {
             Text(isFiltered ? "Bugün entry yok" : "Entry yok")
@@ -239,6 +259,10 @@ struct TopicScreen: View {
                 reader.keepOpen()
                 openURL(state.address.url)
             }
+            Button("Engellenen yazarlar", systemImage: "nosign") {
+                reader.keepOpen()
+                reader.sheet = .blocked
+            }
         }
     }
 }
@@ -264,6 +288,8 @@ private struct EntryView: View {
     let entry: Entry
     let marked: Place?
     let keeper: PlaceKeeper
+    /// Only told things from here: reading it in the body would draw the entry again as it changes.
+    let reader: ReaderState
 
     var body: some View {
         #if DEBUG
@@ -300,6 +326,8 @@ private struct EntryView: View {
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("\(entry.favorites) favori")
                 }
+                Spacer(minLength: 0)
+                menu
             }
             .font(Typeface.meta)
             .foregroundStyle(Palette.textSecondary)
@@ -312,6 +340,35 @@ private struct EntryView: View {
                 .accessibilityHidden(true)
         }
         .padding(.top, 18)
+    }
+
+    /// A menu on its button only: a press or a gesture on the text would compete with selecting
+    /// it and with the back swipe.
+    private var menu: some View {
+        Menu {
+            Button("Paylaş", systemImage: "square.and.arrow.up") {
+                reader.keepOpen()
+                if let path = SitePath(href: "/entry/\(entry.id)") { reader.sheet = .share(path.url) }
+            }
+            Button("Metni kopyala", systemImage: "doc.on.doc") {
+                reader.keepOpen()
+                UIPasteboard.general.string = String(entry.body.characters)
+            }
+            Button("Şikâyet et", systemImage: "flag") {
+                reader.keepOpen()
+                reader.sheet = .report(entry.id, author: entry.author)
+            }
+            Button("Yazarı engelle", systemImage: "nosign", role: .destructive) {
+                reader.keepOpen()
+                reader.blockAsked = entry.author
+            }
+        } label: {
+            Image(systemName: "ellipsis")
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .menuOrder(.fixed)
+        .accessibilityLabel("Entry menüsü")
     }
 
     private func marker(_ place: Place, on layouts: [Text.LayoutKey.AnchoredLayout]) -> some View {

@@ -28,11 +28,22 @@ final class ReaderState {
     enum Sheet: Identifiable, Hashable {
         case pages(Screen)
         case share(URL)
+        case report(Entry.ID, author: String)
+        case blocked
 
         var id: Self { self }
     }
 
     var sheet: Sheet?
+
+    /// Whom the reader has been asked about blocking. Here for the same reason as the sheet.
+    var blockAsked: String?
+
+    let blocks: BlockList
+
+    init(blocks: BlockList = BlockList()) {
+        self.blocks = blocks
+    }
 
     /// The list's other rows recede while the reader reads.
     private(set) var isListFaded = false
@@ -89,7 +100,7 @@ final class ReaderState {
     /// The page and contents of a topic on screen.
     func state(of screen: Screen) -> TopicState {
         if let state = screens[screen] { return state }
-        let state = TopicState(path: screen.path)
+        let state = TopicState(path: screen.path, blocks: blocks)
         screens[screen] = state
         return state
     }
@@ -218,8 +229,18 @@ final class TopicState {
     private(set) var title: String?
     @ObservationIgnored private var shown: Request?
 
-    init(path: SitePath) {
+    @ObservationIgnored private let blocks: BlockList?
+
+    init(path: SitePath, blocks: BlockList? = nil) {
         request = Request(path: path)
+        self.blocks = blocks
+    }
+
+    /// The page's entries without those of blocked authors.
+    var entries: [Entry] {
+        let all = page?.entries ?? []
+        guard let blocks else { return all }
+        return all.filter { !blocks.contains($0.author) }
     }
 
     /// The address of what is on screen, or else of what was asked for.

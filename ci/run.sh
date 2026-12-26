@@ -242,6 +242,7 @@ package() { # the built app
 case "${1:-}" in
   build | unit | shots | release) "$1" ;;
   ui) ui "${2:-}" ;;
+  sdk) f=$(find "$(xcrun --sdk iphonesimulator --show-sdk-path)/System/Library/Frameworks/SwiftUI.framework/Modules" -name "arm64*.swiftinterface" ! -name "*.private.*" | head -1); grep -A14 "struct PresentationPlacement\b\|extension SwiftUI.PresentationPlacement" $f | cut -c1-200 | sed "s/^/SDK /" ;;
   folds) folds "${2:-}" ;;
   *) sed -n '2,12p' "$0"; exit 2 ;;
 esac
