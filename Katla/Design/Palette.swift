@@ -8,6 +8,7 @@ enum Palette {
     static let control = Color(ColorResource.control)
     static let selection = Color(ColorResource.selection)
     static let separator = Color(ColorResource.separator)
+    static let entryLine = Color(ColorResource.entryLine)
     static let textPrimary = Color(ColorResource.textPrimary)
     static let text = Color(ColorResource.text)
     static let textSecondary = Color(ColorResource.textSecondary)

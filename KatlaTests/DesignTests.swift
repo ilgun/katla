@@ -26,8 +26,8 @@ struct DesignTests {
     }
 
     @Test(arguments: [
-        "background", "surface", "control", "selection", "separator", "textPrimary", "text",
-        "textSecondary", "textReceded", "link", "accentFill", "placeMarker", "destructive"
+        "background", "surface", "control", "selection", "separator", "entryLine", "textPrimary",
+        "text", "textSecondary", "textReceded", "link", "accentFill", "placeMarker", "destructive"
     ])
     func theColourExists(_ name: String) {
         #expect(UIColor(named: name) != nil)

@@ -41,7 +41,7 @@ Do not:
 | `selection` and `trail` as private state in `FeedScreen` | `ReaderState` (section 3), so a pose change cannot lose them |
 | Toolbar chevrons up and down turn pages | Chevron down means **next topic**. Paging moves to the end of the entries and to Sayfaya git. |
 | `Önceki` / `Sonraki` text buttons and a page menu | The five-part pager (section 6) |
-| Dividers between entries; author and date on the right | No dividers; author, date and favourites on the left, ellipsis on the right |
+| Dividers between entries; author and date on the right | A thin line under each entry (section 7); author, date and favourites on the left, ellipsis on the right |
 | System font and colours, light and dark | Tokens, dark only |
 | Plain `Text` for the author | A link to the author's profile |
 | `trophy` for debe | `star` |
@@ -153,9 +153,10 @@ Give every toolbar item a title and a symbol. The vertical strip shows only the 
 - Current topic: `selection` fill, `textPrimary`, semibold.
 
 **Entry**
-- 16 pt above, then the text, then a line 44 pt high: author, date, favourites, and an ellipsis at the far right.
+- 18 pt above, then the text, then a row 44 pt high: author, date, favourites, and an ellipsis at the far right.
 - Favourites use a heart and are hidden at 0. It is information, not a button.
-- No dividers or cards.
+- Then 4 pt of space and a 1 pt line in `entryLine`, running 12 pt past the text on both sides. Every entry has one, including the last, in topics and author pages alike. No cards or boxes.
+- The line is decoration: hide it from VoiceOver.
 - The ellipsis opens: Paylaş, Metni kopyala, Şikâyet et, Yazarı engelle (`entry-menu`).
 - Links in the text use `link`. A `(bkz: ...)` link opens that topic.
 
