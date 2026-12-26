@@ -252,8 +252,8 @@ opening, once. `ReaderState` keeps the topic, the sheet and the list's top row.
 
 Branch `milestone-4`, draft pull request into `main`.
 
-**Status: built and checked on the simulator.** Not tried on a phone. The full check on the pull
-request is the run that counts.
+**Status: merged into `main`.** Not tried on a phone. The last full check, run 51990251994, was
+green in all five parts.
 
 ### Done
 
@@ -278,6 +278,38 @@ request is the run that counts.
 - A real phone, the live site, VoiceOver, large text sizes on the new sheets.
 - That the place holds on screen when a block removes entries above (the keeper is unit tested).
 
+## Milestone 5: search, author, saved, settings
+
+Branch `milestone-5`, draft pull request into `main`.
+
+**Status: built and checked on the simulator.** Not tried on a phone. The full check on the pull
+request is the run that counts.
+
+### Done
+
+- Ayarlar: size (the slider is off while the system's is used), Atkinson, San Francisco or New York.
+  A change keeps the reader's place, like a fold. Engellenen yazarlar is under it; the two texts that
+  named a menu now name Ayarlar.
+- Search: the site's autocomplete, topics then authors, in the list's column when open. Words are
+  lower-cased the Turkish way. No counts: autocomplete gives none.
+- Author pages: recent entries under their titles, Engelle, undo there. Names in entries are links.
+- Saved topics: every page as text, one after another with a pause, progress and cancel, nothing
+  retried by itself. A copy that lacks pages says so. One file for each page. A new copy replaces
+  the old only when it holds as much. Left swipe removes, in that list only.
+- Settings, saved and search take the list's column when open. Closed, what was opened from a topic
+  lies over it, and a topic opened from one of them lies over that.
+
+### Never met a real page
+
+The autocomplete answer and the author's entries are read as ek$ilik reads them, and tested against
+invented pages only. Anything else shows the failed state. An author with nothing written would show
+it too. Also untried on the site: the name's form in an address, and a saved run of many pages.
+
+### Not checked
+
+- A real phone, the live site, VoiceOver.
+- Very long saved topics. A kept place on author pages (topics and saved topics keep theirs).
+
 ## Blocks App Store submission
 
 From App Review Guideline 1.2 (apps with user content) as understood here; check the current text.
@@ -293,4 +325,4 @@ None of these exist, and none has been made up.
 
 ## Next
 
-Milestone 5: search, author pages, saved topics, offline copies, settings. Not started.
+Milestone 6: portrait, book, table, Split View multitasking. Not started.
