@@ -67,7 +67,13 @@ final class SafetyTests: XCTestCase {
         let undo = app.buttons["\(author) engelini kaldır"]
         XCTAssertTrue(undo.waitForExistence(timeout: 10))
         undo.tap()
-        for _ in 0..<2 { app.navigationBars.buttons.element(boundBy: 0).tap() }
+        // Back twice, by the system's swipe: the back button is in the strip, not in a bar.
+        for _ in 0..<2 {
+            let from = app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.6))
+            from.press(forDuration: 0, thenDragTo: from.withOffset(CGVector(dx: 270, dy: 0)),
+                       withVelocity: .default, thenHoldForDuration: 0)
+            Thread.sleep(forTimeInterval: 1)
+        }
         XCTAssertTrue(entry(in: app).waitForExistence(timeout: 10))
     }
 
