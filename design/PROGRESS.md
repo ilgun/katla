@@ -4,8 +4,8 @@
 
 Branch `milestone-1`, draft pull request #5 into `design-handoff`.
 
-**Status: built and checked on the simulator, waiting for review and a try on the phone.** The
-full check on the pull request is the run that counts.
+**Status: merged into `main`.** The app was installed on a real iPhone Duo on
+26 December 2026. The back swipe works there by hand, and the live site loads there with #8.
 
 ### Done
 
@@ -113,13 +113,18 @@ minutes was overwritten by a later one, and CoreDevice's view during them was no
 **Inferred:** that the two failures in the check were the same slowness of the simulator, and not
 the app. Nothing was recorded at either failure. The copy stuck on a close, not on an unfold.
 
+**Run 51937625349**, second unfold after 300 s. Measured for this run: LCD-1 was the only active
+display, Katla was drawn on it at full size with its main thread idle, and only the backlight read
+off. The fold check no longer asks for the backlight. That the two failures above had this cause
+is inferred.
+
 **Change:** the picture step now waits longer for the same fold, up to 300 s, without folding
 again, only while samples show the app's main thread idle. A busy app, or a display that never
 switches, still fails it, and leaves a sample, the displays' state and pictures behind.
 
 ### Not checked
 
-- The live site, a real phone, a TestFlight upload.
+- A TestFlight upload.
 - **To try by hand on a real Duo:** swipe back many times in a row, and see that the list always
   answers at once.
 - Loading and failure screens, the site check screen, VoiceOver, larger text sizes.
@@ -127,7 +132,6 @@ switches, still fails it, and leaves a sample, the displays' state and pictures 
 
 ### Left for later milestones (no controls on screen for them)
 
-- 2: text anchor and place marker. `ReaderState` has no `anchor` yet.
 - 3: list fading, "bugün 128 entry", the list following next topic, the finished loading and
   failure states, the site check screen.
 - 4: entry menu, report, block. Where reports go is open (issue #2) and blocks App Store
@@ -148,6 +152,52 @@ switches, still fails it, and leaves a sample, the displays' state and pictures 
 - Error messages in `PageError` and the tab names are not in the String Catalog, to leave
   `Katla/Site/` alone. The one change there is debe's symbol, `trophy` to `star`.
 
+## Milestone 2: fold continuity
+
+Branch `milestone-2`, draft pull request #10 into `main`.
+
+**Status: built and checked on the simulator.** Not tried on a phone. The full check on the pull
+request is the run that counts.
+
+### Done
+
+- Each topic screen keeps the entry, paragraph and character at the start of its first fully
+  visible line, updated by scrolling. After a change of width that line is scrolled back to the
+  same height, the words are marked with `placeMarker` for 1 s and fade (no animation with
+  Reduce Motion).
+- Lines come from SwiftUI's `Text.LayoutKey`, so the entry is still a plain selectable `Text`.
+  No gesture was added. The column is a `VStack` now, since every line is needed.
+- The reader's finger ends a restore. A page at its top stays at its top, with nothing marked.
+- A long invented entry in `SampleSource`.
+
+### Checked on the iPhone Duo simulator
+
+- Ten times open and close in the middle of the long entry: the line stayed within 0.2 pt at the
+  default text size and 0.07 pt at AX3. The test allows 2 pt (screen pixel rounding and the 0.5 pt
+  at which the restore stops; a line is 28 pt).
+- The marker is behind the same words closed and open (looked at with a fade made long for one
+  run).
+- Unit tests for the anchor and for the order of events: a fold while coasting, two quick folds,
+  a scroll right after a fold, a fold while the page loads, a page that cannot scroll far enough,
+  a page turn.
+
+**Run 51953865334**, default size, stopped at the 16th fold. Measured: the fold helper took the
+temporary file a request is written through for the request, ran `hinge` with nothing and died, so
+nothing answered. A fault of the harness, not of the app; fixed in `ci/run.sh`.
+
+### Not checked
+
+- A real phone. A fold in the middle of a coast or a page load on the simulator (unit tested).
+- VoiceOver, text selection and links by hand after this change.
+- Scrolling speed on a real phone with many very long entries. A test counts that a scroll measures
+  no text again and draws no entry again; no timing was taken.
+
+### Differences from the design
+
+- `after.png` shows a small topic title at the top once scrolled. The app hides the bar title, as
+  in milestone 1.
+
 ## Next
 
-Milestone 2 (fold continuity) is on hold until the owner says to start it.
+Milestone 3: list fading, "bugün 128 entry", the list following next topic, the finished loading
+and failure states, the site check screen. Not started.

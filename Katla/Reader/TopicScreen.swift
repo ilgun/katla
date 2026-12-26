@@ -10,6 +10,8 @@ struct TopicScreen: View {
     @Environment(\.openURL) private var openURL
     @State private var isChoosingPage = false
     @State private var isSharing = false
+    @State private var keeper = PlaceKeeper()
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var sidePadding: CGFloat { isOpen ? 28 : 20 }
 
@@ -67,15 +69,38 @@ struct TopicScreen: View {
                         .foregroundStyle(Palette.textSecondary)
                 }
                 ForEach(page.entries) { entry in
-                    EntryView(entry: entry)
+                    EntryView(entry: entry, marked: keeper.marked, keeper: keeper)
                 }
                 if page.count > 1 { pager(for: page) }
             }
+            // The scroll goes straight to the keeper, not through view state: nothing is drawn again
+            // because the page moved.
             // Scrolling is reading: the topic stays open if the phone closes now. A scroll that no
             // finger drags, as VoiceOver's may be, is reported as animating.
             .onScrollPhaseChange { _, phase in
-                if phase == .interacting || phase == .animating { reader.keepOpen() }
+                if phase == .interacting || (phase == .animating && !keeper.isRestoring) { reader.keepOpen() }
+                keeper.scrolling(phase)
             }
+            .scrollPosition($keeper.position)
+            .onScrollGeometryChange(for: CGPoint.self) { geometry in
+                // The offset, and as x the width it was measured at: one must not arrive without the other.
+                CGPoint(x: geometry.containerSize.width, y: geometry.contentOffset.y + geometry.contentInsets.top)
+            } action: { _, scroll in
+                keeper.watch(state)
+                keeper.see(offset: scroll.y, width: scroll.x)
+            }
+            // The frame is already inside the safe area, so its top is the top of what can be read.
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
+                keeper.watch(state)
+                keeper.see(edge: frame.minY, width: frame.width)
+            }
+            .task(id: keeper.marked) {
+                guard keeper.marked != nil else { return }
+                try? await Task.sleep(for: .seconds(1))
+                guard !Task.isCancelled else { return }
+                withAnimation(reduceMotion ? nil : .easeOut(duration: 0.4)) { keeper.fade() }
+            }
+            .onAppear { keeper.watch(state) }
             // A new page starts at its top.
             .id(page.number)
         } else if let failure = state.failure {
@@ -101,10 +126,12 @@ struct TopicScreen: View {
     private func column(@ViewBuilder _ content: () -> some View) -> some View {
         let views = content()
         return ScrollView {
-            LazyVStack(alignment: .leading, spacing: 0) { views }
+            // Not lazy: keeping the place needs every line, and a page has few entries.
+            VStack(alignment: .leading, spacing: 0) { views }
                 .frame(maxWidth: 514)
                 .padding(.horizontal, sidePadding)
                 .frame(maxWidth: .infinity)
+                .coordinateSpace(.named(PlaceKeeper.column))
         }
     }
 
@@ -203,8 +230,13 @@ private struct ShareSheet: UIViewControllerRepresentable {
 
 private struct EntryView: View {
     let entry: Entry
+    let marked: Place?
+    let keeper: PlaceKeeper
 
     var body: some View {
+        #if DEBUG
+        let _ = Work.entryBodies[entry.id, default: 0] += 1
+        #endif
         VStack(alignment: .leading, spacing: 0) {
             Text(entry.body)
                 .font(Typeface.entry)
@@ -213,7 +245,18 @@ private struct EntryView: View {
                 // Tokens ask for 28-point lines at size 18; the typeface gives about 23.5 by itself.
                 .lineSpacing(4.5)
                 .textSelection(.enabled)
+                .backgroundPreferenceValue(Text.LayoutKey.self) { layouts in
+                    if let marked, marked.anchor.entry == entry.id {
+                        marker(marked, on: layouts)
+                    }
+                }
+                // As wide as the column, so a short text is seen to change with it like a long one.
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .modifier(LineReporter(entry: entry.id) {
+                    keeper.report($0, of: entry.id)
+                } moved: {
+                    keeper.move(entry.id, to: $0)
+                })
             HStack(spacing: 12) {
                 Text(entry.author)
                 Text(entry.date)
@@ -237,6 +280,23 @@ private struct EntryView: View {
                 .accessibilityHidden(true)
         }
         .padding(.top, 18)
+    }
+
+    private func marker(_ place: Place, on layouts: [Text.LayoutKey.AnchoredLayout]) -> some View {
+        GeometryReader { geometry in
+            ForEach(Array(layouts.enumerated()), id: \.offset) { _, anchored in
+                let origin = geometry[anchored.origin]
+                let boxes = anchored.layout.boxes(paragraph: place.anchor.paragraph, characters: place.words)
+                ForEach(Array(boxes.enumerated()), id: \.offset) { _, box in
+                    RoundedRectangle(cornerRadius: 4)
+                        .fill(Palette.placeMarker)
+                        .frame(width: box.width + 4, height: box.height)
+                        .offset(x: origin.x + box.minX - 2, y: origin.y + box.minY)
+                }
+            }
+        }
+        .transition(.opacity)
+        .accessibilityHidden(true)
     }
 }
 
