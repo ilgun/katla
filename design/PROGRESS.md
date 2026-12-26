@@ -4,7 +4,7 @@
 
 Branch `milestone-1`, draft pull request #5 into `design-handoff`.
 
-**Status: merged into `design-handoff`.** The app was installed on a real iPhone Duo on
+**Status: merged into `main`.** The app was installed on a real iPhone Duo on
 26 December 2026. The back swipe works there by hand, and the live site loads there with #8.
 
 ### Done
@@ -154,7 +154,7 @@ switches, still fails it, and leaves a sample, the displays' state and pictures 
 
 ## Milestone 2: fold continuity
 
-Branch `milestone-2`, draft pull request #10 into `design-handoff`.
+Branch `milestone-2`, draft pull request #10 into `main`.
 
 **Status: built and checked on the simulator.** Not tried on a phone. The full check on the pull
 request is the run that counts.
