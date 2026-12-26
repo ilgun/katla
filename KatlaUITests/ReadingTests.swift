@@ -152,6 +152,43 @@ final class ReadingTests: XCTestCase {
         XCTAssertTrue(app.switches["Sistem boyutunu kullan"].waitForExistence(timeout: 10), "Closing lost the settings")
     }
 
+    /// Open, the results take the list's column, and leaving brings the list back where it was.
+    @MainActor
+    func testTheSearchBesideTheTopic() throws {
+        guard let folder = ProcessInfo.processInfo.environment["FOLD_DIR"] else {
+            throw XCTSkip("Run by ci/run.sh folds, which can fold the phone")
+        }
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-sample", "-open-first"]
+        app.launch()
+        let window = app.windows.firstMatch
+        XCTAssertLessThan(window.frame.width, 600, "The phone is not closed")
+        ask("open", "search-open", in: folder)
+        wait("the open width") { window.frame.width > 600 }
+        let other = row("formula 1", in: app)
+        XCTAssertTrue(other.waitForExistence(timeout: 30))
+        let before = other.frame
+        app.buttons["Ara"].firstMatch.tap()
+        let field = app.textFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        field.tap()
+        field.typeText("sabah")
+        let found = app.buttons["found:sabah vapurunda çay içmek"]
+        XCTAssertTrue(found.waitForExistence(timeout: 10))
+        XCTAssertLessThan(found.frame.midX, window.frame.width / 2, "The results are not in the list\x27s column")
+        found.tap()
+        XCTAssertTrue(app.staticTexts["sabah vapurunda çay içmek"].waitForExistence(timeout: 10))
+        XCTAssertTrue(found.isSelected, "The topic beside the results is not marked")
+        sleep(1)
+        attach("search-open")
+        app.buttons["Aramayı temizle"].tap()
+        app.buttons["Aramayı kapat"].tap()
+        XCTAssertTrue(other.waitForExistence(timeout: 10))
+        XCTAssertEqual(other.frame, before, "The list moved")
+        ask("close", "search-close", in: folder)
+    }
+
     @MainActor
     private func row(_ title: String, in app: XCUIApplication) -> XCUIElement {
         app.staticTexts.matching(identifier: "topic:\(title)").firstMatch
