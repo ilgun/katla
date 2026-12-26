@@ -53,6 +53,7 @@ final class SettingsUITests: XCTestCase {
             from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: 270, dy: 0)),
                        withVelocity: .fast, thenHoldForDuration: 0)
             Thread.sleep(forTimeInterval: 1)
+            attach("back-swipe")
         }
 
         XCTAssertTrue(link.waitForExistence(timeout: 10), "Not back on the topic")
