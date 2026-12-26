@@ -9,6 +9,12 @@ struct TopicList: View {
     @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.listCanFade) private var canFade
+    @State private var onScreen = OnScreen()
+
+    /// The rows in sight. Not view state: nothing is drawn differently as they come and go.
+    private final class OnScreen {
+        var rows: Set<SitePath> = []
+    }
 
     var body: some View {
         @Bindable var reader = reader
@@ -21,6 +27,9 @@ struct TopicList: View {
             List(topics, selection: $reader.selection) { topic in
                 TopicRow(topic: topic, isCurrent: topic.path == reader.currentTopic, isFaded: isFaded)
                     .tag(topic.path)
+                    .onScrollVisibilityChange(threshold: 0.9) { isVisible in
+                        if isVisible { onScreen.rows.insert(topic.path) } else { onScreen.rows.remove(topic.path) }
+                    }
             }
             .listStyle(.plain)
             .environment(\.defaultMinListRowHeight, 44)
@@ -29,6 +38,14 @@ struct TopicList: View {
             // A finger on the list, resting or moving, means the reader is looking at it.
             .onScrollPhaseChange { _, phase in
                 if phase == .tracking || phase == .interacting { reader.restoreList() }
+                if phase == .idle, let top = topics.first(where: { onScreen.rows.contains($0.path) }) {
+                    reader.listTops[feed] = top.path
+                }
+            }
+            .onChange(of: reader.listPlace, initial: true) {
+                guard let path = reader.listPlace else { return }
+                proxy.scrollTo(path, anchor: .top)
+                reader.placedList()
             }
             .onChange(of: reader.reveal, initial: true) {
                 guard let path = reader.reveal else { return }

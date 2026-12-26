@@ -16,6 +16,8 @@ struct RootView: View {
     @Environment(ReaderState.self) private var reader
     @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var isLandscape = false
+    @State private var startedClosed: Bool?
+    @State private var hasOpened = false
 
     var body: some View {
         ZStack {
@@ -28,6 +30,11 @@ struct RootView: View {
             // Sidebars are translucent; without this the hidden page would show through them.
             Palette.background.ignoresSafeArea()
             split
+                // A split view made collapsed never gets the topic's bottom bar back once it
+                // opens (iOS 27.1: Sonraki başlık and Sayfaya git were gone). One made open keeps
+                // it through every fold. So a phone that was closed at launch gets a new split view
+                // the first time it opens, and only then. ReaderState holds where the reader is.
+                .id(startedClosed == true && (hasOpened || sizeClass == .regular))
                 .accessibilityHidden(library.session?.needsReader ?? false)
         }
         .tint(Palette.textPrimary)
@@ -35,7 +42,14 @@ struct RootView: View {
         .environment(\.listCanFade, sizeClass == .regular && isLandscape)
         .environment(\.isOpenLayout, sizeClass == .regular)
         .onChange(of: sizeClass, initial: true) {
-            if sizeClass == .regular { reader.widen() } else { reader.narrow() }
+            if startedClosed == nil { startedClosed = sizeClass != .regular }
+            if sizeClass == .regular {
+                if startedClosed == true, !hasOpened { reader.keepListPlace() }
+                hasOpened = true
+                reader.widen()
+            } else {
+                reader.narrow()
+            }
         }
     }
 

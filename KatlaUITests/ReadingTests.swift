@@ -52,6 +52,35 @@ final class ReadingTests: XCTestCase {
         attach("page-sheet-closed")
     }
 
+    /// The phone was closed at launch, so the first opening makes the split view anew.
+    @MainActor
+    func testTheListKeepsItsPlaceAtTheFirstOpening() throws {
+        guard let folder = ProcessInfo.processInfo.environment["FOLD_DIR"] else {
+            throw XCTSkip("Run by ci/run.sh folds, which can fold the phone")
+        }
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-sample"]
+        app.launch()
+        let window = app.windows.firstMatch
+        XCTAssertLessThan(window.frame.width, 600, "The phone is not closed")
+        XCTAssertTrue(row(topic, in: app).waitForExistence(timeout: 30))
+        let from = window.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.75))
+        from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: 0, dy: -260)),
+                   withVelocity: .slow, thenHoldForDuration: 0.5)
+        let lower = row("trende cam kenarı", in: app)
+        XCTAssertTrue(lower.isHittable)
+        XCTAssertFalse(row(topic, in: app).isHittable, "The list was not scrolled")
+        lower.tap()
+        ask("open", "list-open", in: folder)
+        wait("the open width") { window.frame.width > 600 }
+        attach("list-after-first-opening")
+        XCTAssertTrue(row("trende cam kenarı", in: app).waitForExistence(timeout: 15))
+        XCTAssertTrue(row("trende cam kenarı", in: app).isHittable, "The topic left the screen")
+        XCTAssertFalse(row(topic, in: app).isHittable, "The list is back at its top")
+        ask("close", "list-close", in: folder)
+    }
+
     @MainActor
     private func row(_ title: String, in app: XCUIApplication) -> XCUIElement {
         app.staticTexts.matching(identifier: "topic:\(title)").firstMatch

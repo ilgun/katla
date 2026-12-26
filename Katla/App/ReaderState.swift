@@ -99,6 +99,19 @@ final class ReaderState {
         reveal = nil
     }
 
+    /// The topic at the top of each list when the reader last scrolled it.
+    @ObservationIgnored var listTops: [Feed: SitePath] = [:]
+    /// Set for a list that is about to be made anew, so that it can go where it was.
+    private(set) var listPlace: SitePath?
+
+    func keepListPlace() {
+        listPlace = listTops[tab]
+    }
+
+    func placedList() {
+        listPlace = nil
+    }
+
     /// The reader moved this far through the entries.
     func read(_ distance: CGFloat) {
         // Written only when it changes, so that a scroll draws nothing again.
