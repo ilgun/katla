@@ -111,6 +111,11 @@ final class SampleSource: PageSource {
     ]
 
     private static let entries: [String: [(String, String, String, Int)]] = [
+        // Long, with links at the start of paragraphs, for the tests that fold while reading it.
+        "kütüphanede uyuyakalmak": [
+            (#"akşamüstü pencerenin yanındaki masaya oturdum, niyetim yalnızca bir bölüm okuyup kalkmaktı. ışık yumuşaktı, sandalye de fena değildi.<br><br><a class="b" href="/?q=uyku">rafların arası</a> hâlâ aklımda: ikinci sayfanın ortasında aynı cümleyi üç kere okuduğumu fark ettim. göz kapaklarım ağırlaşıyor, satırlar birbirine karışıyordu.<br><br>görevli abla yanımdan geçerken çantamı toparlamamı söylemedi, yalnızca gülümsedi. alışkın belli ki.<br><br>ikinci sayfanın ortasında aynı cümleyi üç kere okuduğumu fark ettim. göz kapaklarım ağırlaşıyor, satırlar birbirine karışıyordu.<br><br><a class="b" href="/?q=uyku">okuma salonu</a> hâlâ aklımda: görevli abla yanımdan geçerken çantamı toparlamamı söylemedi, yalnızca gülümsedi. alışkın belli ki.<br><br>akşamüstü pencerenin yanındaki masaya oturdum, niyetim yalnızca bir bölüm okuyup kalkmaktı. ışık yumuşaktı, sandalye de fena değildi.<br><br>görevli abla yanımdan geçerken çantamı toparlamamı söylemedi, yalnızca gülümsedi. alışkın belli ki.<br><br><a class="b" href="/?q=uyku">kapanış zili</a> hâlâ aklımda: akşamüstü pencerenin yanındaki masaya oturdum, niyetim yalnızca bir bölüm okuyup kalkmaktı. ışık yumuşaktı, sandalye de fena değildi.<br><br>ikinci sayfanın ortasında aynı cümleyi üç kere okuduğumu fark ettim. göz kapaklarım ağırlaşıyor, satırlar birbirine karışıyordu."#,
+             "ornek yazar", "25.12.2026 12:00", 5),
+        ],
         "sabah vapurunda çay içmek": [
             ("vapur iskeleden ayrılırken bardağın camında oluşan buğu, sabahın en iyi haberi.",
              "son vagon", "25.12.2026 07:52", 12),

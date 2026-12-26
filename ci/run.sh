@@ -4,6 +4,7 @@
 #   ci/run.sh build            compile the app and its tests for the simulator
 #   ci/run.sh unit             unit tests
 #   ci/run.sh ui [Class/test]  UI tests on the closed phone, all of them or one
+#   ci/run.sh folds [Class/test] the tests that fold the phone while reading
 #   ci/run.sh shots            pictures in every pose
 #   ci/run.sh release          a Release build for a device, not signed, packed as Katla.ipa
 #
@@ -160,6 +161,35 @@ fold() { # open | close
   return 1
 }
 
+# A fold test cannot reach hinge, which runs on the Mac. It asks for a pose in a file and is told
+# "ok" or "failed", with the same patience and the same rules as the pictures.
+answer_folds() { # folder
+  local ask name result
+  while true; do
+    for ask in "$1"/ask-*; do
+      [[ -e $ask ]] || continue
+      name=${ask##*/ask-}
+      result=ok
+      fold "$(cat "$ask")" >&2 || result=failed
+      rm "$ask"
+      echo "$result" > "$1/answer-$name"
+      mv "$1/answer-$name" "$1/done-$name"
+    done
+    sleep 0.5
+  done
+}
+
+folds() { # [Class/test]
+  local dir helper result=0
+  dir=$(mktemp -d /tmp/fold.XXXXXX)
+  export TEST_RUNNER_FOLD_DIR=$dir
+  answer_folds "$dir" &
+  helper=$!
+  ui "${1:-FoldTests}" || result=$?
+  kill "$helper" 2> /dev/null || true
+  return "$result"
+}
+
 shots() {
   xcrun simctl install "$HINGE_DEVICE" "$derived/Build/Products/Debug-iphonesimulator/Katla.app"
   hinge close --wait
@@ -199,5 +229,6 @@ package() { # the built app
 case "${1:-}" in
   build | unit | shots | release) "$1" ;;
   ui) ui "${2:-}" ;;
+  folds) folds "${2:-}" ;;
   *) sed -n '2,10p' "$0"; exit 2 ;;
 esac

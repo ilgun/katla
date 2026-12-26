@@ -131,7 +131,13 @@ final class TopicState {
         var attempt = 0
     }
 
-    var request: Request
+    var request: Request {
+        // Another page or filter has other lines.
+        didSet { if request.path != oldValue.path { place = nil } }
+    }
+    /// The line at the top of the screen, and the width it was last seen in.
+    @ObservationIgnored var place: Place?
+    @ObservationIgnored var width: CGFloat?
     private(set) var page: TopicPage?
     private(set) var failure: String?
     /// Kept while another page of the same topic loads, or fails to.

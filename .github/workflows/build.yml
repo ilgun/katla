@@ -17,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [tests, swipe, release]
+        part: [tests, swipe, folds, release]
     env:
       HOMEBREW_NO_AUTO_UPDATE: 1
     steps:
@@ -47,6 +47,9 @@ jobs:
       - name: UI tests on the closed phone, with the back swipe
         if: matrix.part == 'swipe'
         run: ci/run.sh ui
+      - name: Folding while reading
+        if: matrix.part == 'folds'
+        run: ci/run.sh folds
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
