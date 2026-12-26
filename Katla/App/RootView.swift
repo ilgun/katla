@@ -5,6 +5,8 @@ extension EnvironmentValues {
     /// Whether there is room for both columns. Decided once, by the window: a column inside a
     /// split view reports its own size class.
     @Entry var isOpenLayout = false
+    /// Open and wider than high, where the list fades while the reader reads.
+    @Entry var listCanFade = false
 }
 
 /// One split view for every pose: topics on the left and entries on the right when there is
@@ -13,6 +15,9 @@ struct RootView: View {
     @Environment(Library.self) private var library
     @Environment(ReaderState.self) private var reader
     @Environment(\.horizontalSizeClass) private var sizeClass
+    @State private var isLandscape = false
+    @State private var startedClosed: Bool?
+    @State private var hasOpened = false
 
     var body: some View {
         ZStack {
@@ -25,12 +30,44 @@ struct RootView: View {
             // Sidebars are translucent; without this the hidden page would show through them.
             Palette.background.ignoresSafeArea()
             split
+                // A split view made collapsed never gets the topic's bottom bar back once it
+                // opens (iOS 27.1: Sonraki başlık and Sayfaya git were gone). One made open keeps
+                // it through every fold. So a phone that was closed at launch gets a new split view
+                // the first time it opens, and only then. ReaderState holds where the reader is.
+                .id(startedClosed == true && (hasOpened || sizeClass == .regular))
                 .accessibilityHidden(library.session?.needsReader ?? false)
         }
+        .sheet(item: Bindable(reader).sheet) { sheet in
+            self.content(of: sheet)
+        }
         .tint(Palette.textPrimary)
+        .onGeometryChange(for: Bool.self) { $0.size.width > $0.size.height } action: { isLandscape = $0 }
+        .environment(\.listCanFade, sizeClass == .regular && isLandscape)
         .environment(\.isOpenLayout, sizeClass == .regular)
         .onChange(of: sizeClass, initial: true) {
-            if sizeClass == .regular { reader.widen() } else { reader.narrow() }
+            if startedClosed == nil { startedClosed = sizeClass != .regular }
+            if sizeClass == .regular {
+                if startedClosed == true, !hasOpened { reader.keepListPlace() }
+                hasOpened = true
+                reader.widen()
+            } else {
+                reader.narrow()
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func content(of sheet: ReaderState.Sheet) -> some View {
+        switch sheet {
+        case .pages(let screen):
+            let state = reader.state(of: screen)
+            PagePicker(current: state.page?.number ?? 1, count: state.page?.count ?? 1) { number in
+                reader.keepOpen()
+                state.turn(to: number)
+            }
+        case .share(let url):
+            ShareSheet(url: url) { reader.sheet = nil }
+                .presentationDetents([.medium, .large])
         }
     }
 
@@ -125,27 +162,39 @@ struct RootView: View {
 /// The site's own check, shown only when it needs a tap.
 private struct VerificationView: View {
     let session: WebSession
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        VStack(spacing: 0) {
-            HStack(alignment: .firstTextBaseline) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Site senden kısa bir doğrulama istiyor")
-                        .font(Typeface.button)
-                        .foregroundStyle(Palette.textPrimary)
-                    Text("Tamamlayınca kaldığın yere döneceksin.")
-                        .font(Typeface.meta)
-                        .foregroundStyle(Palette.textSecondary)
-                }
-                Spacer()
-                Button("Vazgeç") { session.cancelVerification() }
-                    .font(Typeface.button)
-                    .foregroundStyle(Palette.link)
+        Group {
+            // At the largest sizes the words would squeeze the site's page out of sight.
+            if typeSize.isAccessibilitySize {
+                ScrollView { check(pageHeight: 420) }
+            } else {
+                check(pageHeight: nil)
             }
-            .padding()
-            BrowserHost(webView: session.webView)
         }
         .background(Palette.background)
+    }
+
+    private func check(pageHeight: CGFloat?) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text("Site kısa bir kontrol istiyor")
+                .font(Typeface.topicTitle)
+                .foregroundStyle(Palette.textPrimary)
+                .accessibilityAddTraits(.isHeader)
+            Text("Bazen isteğin bir insandan geldiğini doğrulamak istiyorlar. Tamamlayınca kaldığın yerden devam edersin.")
+                .font(Typeface.topicRow)
+                .foregroundStyle(Palette.text)
+                .padding(.top, 12)
+            BrowserHost(webView: session.webView)
+                .frame(height: pageHeight)
+                .clipShape(RoundedRectangle(cornerRadius: 20))
+                .padding(.vertical, 20)
+            CapsuleButton("Vazgeç") { session.cancelVerification() }
+        }
+        .padding(28)
+        .frame(maxWidth: 806, maxHeight: .infinity, alignment: .topLeading)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 

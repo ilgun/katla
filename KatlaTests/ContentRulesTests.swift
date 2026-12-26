@@ -20,7 +20,11 @@ struct ContentRulesTests {
         configuration.userContentController.add(list)
         let webView = WKWebView(frame: CGRect(x: 0, y: 0, width: 390, height: 600), configuration: configuration)
         webView.loadHTMLString("<!doctype html><title>parts</title><body></body>", baseURL: SitePath.origin)
-        while webView.isLoading || webView.title != "parts" { try await Task.sleep(for: .milliseconds(50)) }
+        // Ten seconds at most, so that a page that never loads fails the test and does not hang it.
+        for _ in 0..<200 where webView.isLoading || webView.title != "parts" {
+            try await Task.sleep(for: .milliseconds(50))
+        }
+        try #require(webView.title == "parts", "The page did not load")
         let value = try await webView.callAsyncJavaScript(Self.script, arguments: [:], in: nil, contentWorld: .page)
         return try #require(value as? [String: String])
     }

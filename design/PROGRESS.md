@@ -156,8 +156,11 @@ switches, still fails it, and leaves a sample, the displays' state and pictures 
 
 Branch `milestone-2`, draft pull request #10 into `main`.
 
-**Status: built and checked on the simulator.** Not tried on a phone. The full check on the pull
-request is the run that counts.
+**Status: merged into `main`.** Not tried on a phone.
+
+The last full check, run 51957399088 on `9d0b1c7`: `folds`, `tests` and `release` passed. The line
+stayed within 0.17 pt at the default size and 0.07 pt at AX3 over ten folds each. `swipe` did not
+run: the test runner timed out waiting for accessibility to load.
 
 ### Done
 
@@ -197,7 +200,51 @@ nothing answered. A fault of the harness, not of the app; fixed in `ci/run.sh`.
 - `after.png` shows a small topic title at the top once scrolled. The app hides the bar title, as
   in milestone 1.
 
+## Milestone 3: reading
+
+Branch `milestone-3`, draft pull request into `main`.
+
+**Status: built and checked on the simulator.** Not tried on a phone. The full check on the pull
+request is the run that counts.
+
+### A bug from milestone 1
+
+After opening a phone that was closed at launch, Sonraki başlık and Sayfaya git were gone, for every
+topic. Measured in tries: a split view made collapsed never shows the detail's bottom bar once it
+opens; one made open keeps it through later folds. Changing the toolbar, its placement, the sidebar
+or the split view's style did not help. Now such a launch makes the split view anew at the first
+opening, once. `ReaderState` keeps the topic, the sheet and the list's top row.
+
+### Done
+
+- The list recedes after 24 pt of reading in the open landscape layout, and returns at a touch.
+- Sonraki başlık scrolls the list to the topic.
+- "bugün 128 entry" for a filtered topic picked from a list, with that list's own number.
+- none, loading, failed, empty, list-loading, list-failed; the site check screen; Sayfaya git as a
+  grid.
+- `-sample -state ...` and `-check` (a stand-in for the check) for pictures, in debug builds only.
+  The check has a fourth part, `reading`, and pictures of every state.
+
+### Checked on the iPhone Duo simulator
+
+- Both buttons after open, close and open again. No row moves as the list recedes. The list keeps
+  its place at the first opening. The fold tests pass with the rebuilt split view.
+- A scroll draws no row and no entry again, apart from the one change as the list recedes.
+- A check passed repeats the request; Vazgeç fails it and the next try asks again (stand-in).
+
+### Not checked
+
+- A real phone, the live site, the real check.
+- Whether the live list's number is today's entry count. The app shows the list's number and works
+  nothing out.
+- Reduce Motion, Increase Contrast, VoiceOver.
+- A sheet held open through the first opening of the phone.
+
+### Differences from the design
+
+- The closed list's title is the small bar title, as since milestone 1.
+- At accessibility sizes the check screen scrolls, and Sayfaya git has three columns.
+
 ## Next
 
-Milestone 3: list fading, "bugün 128 entry", the list following next topic, the finished loading
-and failure states, the site check screen. Not started.
+Milestone 4: entry menu, report, block. Not started.

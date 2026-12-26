@@ -191,16 +191,28 @@ folds() { # [Class/test]
   return "$result"
 }
 
+# Every state the app can be held in with invented pages. The check is a stand-in, never the site.
+states() { # closed | open
+  local state
+  for state in list-loading list-failed; do start -sample -state "$state"; shoot "$1-$state"; done
+  for state in loading failed empty; do start -sample -open-first -state "$state"; shoot "$1-$state"; done
+  start -check; shoot "$1-check"
+  start -check -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXL; shoot "$1-check-large"
+}
+
 shots() {
   xcrun simctl install "$HINGE_DEVICE" "$derived/Build/Products/Debug-iphonesimulator/Katla.app"
   hinge close --wait
   start -sample; shoot closed-list
   start -sample -open-first; shoot closed-topic
+  states closed
+  start -sample -open-first
   # Folding must keep the topic: open and close again without starting over.
   fold open; shoot folded-open-topic
   fold close; shoot folded-closed-topic
   fold open
   start -sample; shoot open-list
+  states open
   start -sample -open-first; shoot open-topic
   hinge half --wait; shoot half-topic
 }

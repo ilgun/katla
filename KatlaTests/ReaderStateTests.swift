@@ -162,7 +162,7 @@ struct ReaderStateTests {
         let state = TopicState(path: SitePath(href: "/konu--1")!)
         await state.load(from: Library(source: BrokenSource()))
         #expect(state.page == nil)
-        #expect(state.failure == PageError.offline.errorDescription)
+        #expect(state.failure?.hasPrefix(PageError.offline.localizedDescription) == true)
     }
 
     @Test func aLoadedPageIsNotLoadedAgain() async {

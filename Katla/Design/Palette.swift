@@ -13,5 +13,7 @@ enum Palette {
     static let textPrimary = Color(ColorResource.textPrimary)
     static let text = Color(ColorResource.text)
     static let textSecondary = Color(ColorResource.textSecondary)
+    static let textReceded = Color(ColorResource.textReceded)
+    static let accentFill = Color(ColorResource.accentFill)
     static let link = Color(ColorResource.link)
 }

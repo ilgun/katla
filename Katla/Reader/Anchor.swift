@@ -122,6 +122,7 @@ final class LineCache {
 enum Work {
     static var numberings: [Entry.ID: Int] = [:]
     static var entryBodies: [Entry.ID: Int] = [:]
+    static var rowBodies: [String: Int] = [:]
 }
 #endif
 

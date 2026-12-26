@@ -15,7 +15,33 @@ final class ReaderState {
         static func fromList(_ path: SitePath) -> Screen { Screen(id: 0, path: path) }
     }
 
-    var tab: Feed = .popular
+    var tab: Feed = .popular {
+        didSet {
+            guard tab != oldValue else { return }
+            restoreList()
+            // Its list is made anew, at the top.
+            listTops[tab] = nil
+        }
+    }
+
+    /// A sheet over everything. Here, so that a split view made anew cannot take it down.
+    enum Sheet: Identifiable, Hashable {
+        case pages(Screen)
+        case share(URL)
+
+        var id: Self { self }
+    }
+
+    var sheet: Sheet?
+
+    /// The list's other rows recede while the reader reads.
+    private(set) var isListFaded = false
+    @ObservationIgnored private var readDistance: CGFloat = 0
+    /// A finger is on the list, or it is still moving from one.
+    @ObservationIgnored var isListBusy = false
+
+    /// A topic reached without touching the list, which the list still has to show.
+    private(set) var reveal: SitePath?
 
     /// What the split view has open. The system clears it when the reader goes back on a closed phone.
     var selection: SitePath? {
@@ -81,11 +107,57 @@ final class ReaderState {
     }
 
     func step(_ offset: Int) {
-        if let path = neighbor(offset) { selection = path }
+        guard let path = neighbor(offset) else { return }
+        selection = path
+        reveal = path
+        // A list made anew shows this one too.
+        listTops[tab] = path
+    }
+
+    func revealed() {
+        reveal = nil
+    }
+
+    /// The topic at the top of each list when the reader last scrolled it.
+    @ObservationIgnored var listTops: [Feed: SitePath] = [:]
+    /// Set for a list that is about to be made anew, so that it can go where it was.
+    private(set) var listPlace: SitePath?
+
+    func keepListPlace() {
+        // The list that was being touched is going away.
+        isListBusy = false
+        listPlace = listTops[tab]
+    }
+
+    func placedList() {
+        listPlace = nil
+    }
+
+    /// The reader moved this far through the entries.
+    func read(_ distance: CGFloat) {
+        // Written only when it changes, so that a scroll draws nothing again.
+        guard !isListFaded, !isListBusy, distance > 0 else { return }
+        readDistance += distance
+        if readDistance >= 24 { isListFaded = true }
+    }
+
+    func restoreList() {
+        readDistance = 0
+        if isListFaded { isListFaded = false }
+    }
+
+    /// How many of today's entries the list counted for this topic: only for a filtered topic picked
+    /// from that list. Never worked out from anything else.
+    func todayCount(for screen: Screen) -> String? {
+        guard screen.isFromList, screen.path.isFiltered,
+              let count = origin.first(where: { $0.path == screen.path })?.count, !count.isEmpty
+        else { return nil }
+        return count
     }
 
     /// With room for both columns, the topic last read is open again.
     func widen() {
+        restoreList()
         guard selection == nil, let currentTopic else { return }
         // Not a new visit: the page and its contents stay as they were.
         isRestoring = true
@@ -96,6 +168,7 @@ final class ReaderState {
 
     /// One column again. A reader who only looked while it was open goes back to the list.
     func narrow() {
+        restoreList()
         if isOnlyRestored { selection = nil }
         isOnlyRestored = false
     }
@@ -114,6 +187,7 @@ final class ReaderState {
     private func open(_ path: SitePath) {
         guard !isRestoring else { return }
         isOnlyRestored = false
+        restoreList()
         if let list = lists[tab], list.contains(where: { $0.path == path }) { origin = list }
         currentTopic = path
         detailPath = []
@@ -179,6 +253,10 @@ final class TopicState {
         } catch {
             guard !Task.isCancelled, wanted == request else { return }
             failure = error.localizedDescription
+            // Not after a page turn: the line on the page before is gone with it.
+            if error as? PageError == .offline, title == nil {
+                failure? += " " + String(localized: "Kaldığın yer duruyor.")
+            }
         }
     }
 }
