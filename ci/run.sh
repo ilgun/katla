@@ -167,8 +167,9 @@ answer_folds() { # folder
   local ask name result
   while true; do
     for ask in "$1"/ask-*; do
-      [[ -e $ask ]] || continue
       name=${ask##*/ask-}
+      # Not the temporary file a request is written through, whose name has a dot.
+      [[ -e $ask && $name != *.* ]] || continue
       result=ok
       fold "$(cat "$ask")" >&2 || result=failed
       rm "$ask"

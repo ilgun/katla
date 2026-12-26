@@ -181,6 +181,10 @@ request is the run that counts.
   a scroll right after a fold, a fold while the page loads, a page that cannot scroll far enough,
   a page turn.
 
+**Run 51953865334**, default size, stopped at the 16th fold. Measured: the fold helper took the
+temporary file a request is written through for the request, ran `hinge` with nothing and died, so
+nothing answered. A fault of the harness, not of the app; fixed in `ci/run.sh`.
+
 ### Not checked
 
 - A real phone. A fold in the middle of a coast or a page load on the simulator (unit tested).
