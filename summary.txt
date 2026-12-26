@@ -1,0 +1,30 @@
+== build
+** TEST BUILD SUCCEEDED **
+== build took 31 s, exit 0
+== sdk
+func presentationBackgroundInteraction(_ interaction: SwiftUI.PresentationBackgroundInteraction) -> some SwiftUICore.View
+func presentationCompactAdaptation(_ adaptation: SwiftUI.PresentationAdaptation) -> some SwiftUICore.View
+func presentationCompactAdaptation(horizontal horizontalAdaptation: SwiftUI.PresentationAdaptation, vertical verticalAdaptation: SwiftUI.PresentationAdaptation) -> some SwiftUICore.View
+func presentationContentInteraction(_ behavior: SwiftUI.PresentationContentInteraction) -> some SwiftUICore.View
+func presentationCornerRadius(_ cornerRadius: CoreFoundation.CGFloat?) -> some SwiftUICore.View
+func presentationDetents(_ detents: Swift.Set<SwiftUI.PresentationDetent>, selection: SwiftUICore.Binding<SwiftUI.PresentationDetent>) -> some SwiftUICore.View
+func presentationDetents(_ detents: Swift.Set<SwiftUI.PresentationDetent>) -> some SwiftUICore.View
+func presentationDragIndicator(_ visibility: SwiftUICore.Visibility) -> some SwiftUICore.View
+func presentationPlacement(_ placement: SwiftUI.PresentationPlacement) -> some SwiftUICore.View
+func presentationPreventsAppTermination(_ prevents: Swift.Bool?) -> some SwiftUICore.View
+func presentationSizing(_ sizing: some PresentationSizing) -> some SwiftUICore.View
+struct AutomaticPresentationSizing
+struct FittedPresentationSizing
+struct FormPresentationSizing
+struct PagePresentationSizing
+struct PresentationAdaptation
+struct PresentationBackgroundInteraction
+struct PresentationContentInteraction
+struct PresentationDetent
+struct PresentationMode
+struct PresentationPlacement
+struct PresentationSizingContext
+struct PresentationSizingRoot
+struct SearchPresentationToolbarBehavior
+== sdk took 0 s, exit 0
+== total 51 s on the Mac
