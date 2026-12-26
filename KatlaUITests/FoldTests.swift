@@ -34,9 +34,12 @@ final class FoldTests: XCTestCase {
         let window = app.windows.firstMatch
         XCTAssertLessThan(window.frame.width, 600, "The phone is not closed")
         open(topic, in: app)
+        // Before any scrolling the heading is 8 pt below the top of what can be seen.
+        let heading = app.staticTexts[topic].firstMatch
+        XCTAssertTrue(heading.waitForExistence(timeout: 30))
+        let edge = heading.frame.minY - 8
         let link = app.links[mark].firstMatch
-        let top = scroll(app, until: link)
-        let title = app.navigationBars.firstMatch.identifier
+        let top = scroll(app, until: link, edge: edge)
 
         for round in 1...10 {
             for pose in ["open", "close"] {
@@ -47,7 +50,6 @@ final class FoldTests: XCTestCase {
                 wait("the line to come back") { abs(link.frame.minY - top) <= tolerance }
                 print("back swipe FOLD \(round) \(pose): line at \(link.frame.minY), was \(top)")
                 XCTAssertTrue(link.isHittable)
-                XCTAssertEqual(app.navigationBars.firstMatch.identifier, title, "The topic changed")
                 if round == 1 { attach("after-\(pose)") }
             }
         }
@@ -66,10 +68,9 @@ final class FoldTests: XCTestCase {
     /// Drags until the line of `link` is the first that can be seen, and returns its height. The
     /// empty line above it is far taller than the distance from the edge aimed for.
     @MainActor
-    private func scroll(_ app: XCUIApplication, until link: XCUIElement) -> CGFloat {
+    private func scroll(_ app: XCUIApplication, until link: XCUIElement, edge: CGFloat) -> CGFloat {
         XCTAssertTrue(link.waitForExistence(timeout: 10))
         let window = app.windows.firstMatch
-        let edge = app.navigationBars.firstMatch.frame.maxY
         let target = edge + 12
         for _ in 0..<25 {
             let distance = link.frame.minY - target

@@ -89,7 +89,7 @@ struct TopicScreen: View {
             // finger drags, as VoiceOver's may be, is reported as animating.
             .onScrollPhaseChange { _, phase in
                 if phase == .interacting || phase == .animating { reader.keepOpen() }
-                keeper.scrolling(phase != .idle)
+                keeper.scrolling(phase)
             }
             .scrollPosition($keeper.position)
             .onScrollGeometryChange(for: Scrolled.self) { geometry in

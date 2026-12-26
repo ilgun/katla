@@ -28,7 +28,11 @@ final class PlaceKeeper {
     }
 
     func report(_ new: [TextLine], of entry: Entry.ID) {
+        // A text of another width has reflowed: the place to put back is the one from before it, even
+        // if the reader was still coasting when the phone folded.
+        let reflowed = lines[entry]?.first.map { old in new.first.map { abs(old.width - $0.width) > 1 } ?? false } ?? false
         lines[entry] = new
+        if reflowed, state?.place != nil { arm() }
         if tries > 0 { restoreSoon() } else { note() }
     }
 
@@ -37,19 +41,26 @@ final class PlaceKeeper {
         let old = viewport
         viewport = new
         // Also a screen made anew for the other pose finds the width it left behind.
-        if let width = state?.width, abs(width - new.width) > 1, state?.place != nil {
-            tries = 6
-            marked = nil
-        }
+        if let width = state?.width, abs(width - new.width) > 1, state?.place != nil { arm() }
         if old.width != new.width { state?.width = new.width }
         if tries > 0 { restoreSoon() } else { note() }
     }
 
-    func scrolling(_ isScrolling: Bool) {
-        // The reader's own finger ends any putting back.
-        if isScrolling { tries = 0 }
-        if self.isScrolling, !isScrolling { note(evenWhenStill: true) }
+    func scrolling(_ phase: ScrollPhase) {
+        // The reader's own finger ends any putting back, right after a fold too.
+        if phase == .interacting {
+            tries = 0
+            pending?.cancel()
+        }
+        let isScrolling = phase != .idle && tries == 0
+        if self.isScrolling, !isScrolling, tries == 0 { note(evenWhenStill: true) }
         self.isScrolling = isScrolling
+    }
+
+    private func arm() {
+        tries = 6
+        marked = nil
+        isScrolling = false
     }
 
     /// Only scrolling changes the place: a new layout moves lines without the reader moving.

@@ -15,6 +15,8 @@ struct TextLine: Equatable {
     let characters: ClosedRange<Int>
     /// The top of the line, in the window.
     let top: CGFloat
+    /// The width the text was laid out in.
+    var width: CGFloat = 0
 
     var start: Anchor { Anchor(entry: entry, paragraph: paragraph, character: characters.lowerBound) }
 
@@ -103,7 +105,7 @@ struct LineReporter: ViewModifier {
             return anchored.layout.numberedLines.map { numbered in
                 TextLine(
                     entry: entry, paragraph: numbered.paragraph, characters: numbered.characters,
-                    top: top + origin.y + numbered.line.typographicBounds.rect.minY)
+                    top: top + origin.y + numbered.line.typographicBounds.rect.minY, width: geometry.size.width)
             }
         }
     }
