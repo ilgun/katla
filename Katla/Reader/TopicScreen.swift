@@ -31,6 +31,11 @@ struct TopicScreen: View {
             .toolbar(removing: .title)
             .toolbar { toolbar }
             .task(id: state.request) { await state.load(from: library) }
+            // Out here: the column of entries goes while all of them are hidden.
+            .onChange(of: reader.blocks.names) {
+                keeper.watch(state)
+                keeper.entriesChanged()
+            }
             .environment(\.openURL, OpenURLAction { url in
                 // Following any link is using the topic, wherever it leads.
                 reader.keepOpen()
@@ -42,7 +47,7 @@ struct TopicScreen: View {
 
     @ViewBuilder
     private var content: some View {
-        if let page = state.page, page.entries.isEmpty {
+        if let page = state.page, state.entries.isEmpty {
             standing {
                 VStack(spacing: 0) {
                     emptyPage(page)
@@ -54,8 +59,8 @@ struct TopicScreen: View {
             column {
                 heading
                 if page.path.isFiltered { filterLine }
-                ForEach(page.entries) { entry in
-                    EntryView(entry: entry, marked: keeper.marked, keeper: keeper)
+                ForEach(state.entries) { entry in
+                    EntryView(entry: entry, marked: keeper.marked, keeper: keeper, reader: reader)
                 }
                 if page.count > 1 { pager(for: page) }
             }
@@ -138,7 +143,30 @@ struct TopicScreen: View {
         .font(Typeface.meta)
     }
 
+    @ViewBuilder
     private func emptyPage(_ page: TopicPage) -> some View {
+        if page.entries.isEmpty {
+            noEntries(page)
+        } else {
+            ContentUnavailableView {
+                Text("Entry'ler gizli")
+                    .font(Typeface.button)
+                    .foregroundStyle(Palette.textPrimary)
+            } description: {
+                Text("Bu sayfadaki entry'lerin hepsini engellediğin yazarlar yazmış.")
+                    .font(Typeface.meta)
+                    .foregroundStyle(Palette.textSecondary)
+            } actions: {
+                // The unfiltered topic may hold entries by others.
+                if page.path.isFiltered {
+                    CapsuleButton("Tüm entry'leri göster", color: Palette.link) { showAll() }
+                }
+                CapsuleButton("Engellenen yazarlar") { reader.sheet = .blocked }
+            }
+        }
+    }
+
+    private func noEntries(_ page: TopicPage) -> some View {
         let isFiltered = page.path.isFiltered
         return ContentUnavailableView {
             Text(isFiltered ? "Bugün entry yok" : "Entry yok")
@@ -239,6 +267,10 @@ struct TopicScreen: View {
                 reader.keepOpen()
                 openURL(state.address.url)
             }
+            Button("Engellenen yazarlar", systemImage: "nosign") {
+                reader.keepOpen()
+                reader.sheet = .blocked
+            }
         }
     }
 }
@@ -264,6 +296,8 @@ private struct EntryView: View {
     let entry: Entry
     let marked: Place?
     let keeper: PlaceKeeper
+    /// Only told things from here: reading it in the body would draw the entry again as it changes.
+    let reader: ReaderState
 
     var body: some View {
         #if DEBUG
@@ -289,17 +323,25 @@ private struct EntryView: View {
                 } moved: {
                     keeper.move(entry.id, to: $0)
                 })
-            HStack(spacing: 12) {
-                Text(entry.author)
-                Text(entry.date)
-                if entry.favorites > 0 {
-                    HStack(spacing: 4) {
-                        Image(systemName: "heart")
-                        Text("\(entry.favorites)").monospacedDigit()
+            // No spacing before the button: its own 44 points hold the room, and an edited
+            // entry's two times need the width.
+            HStack(spacing: 0) {
+                HStack(spacing: 12) {
+                    Text(entry.author)
+                    Text(entry.date)
+                    if entry.favorites > 0 {
+                        HStack(spacing: 4) {
+                            Image(systemName: "heart")
+                            Text("\(entry.favorites)").monospacedDigit()
+                        }
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel("\(entry.favorites) favori")
                     }
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("\(entry.favorites) favori")
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                menu
+                    // The dots end where the text does.
+                    .padding(.trailing, -12)
             }
             .font(Typeface.meta)
             .foregroundStyle(Palette.textSecondary)
@@ -312,6 +354,35 @@ private struct EntryView: View {
                 .accessibilityHidden(true)
         }
         .padding(.top, 18)
+    }
+
+    /// A menu on its button only: a press or a gesture on the text would compete with selecting
+    /// it and with the back swipe.
+    private var menu: some View {
+        Menu {
+            Button("Paylaş", systemImage: "square.and.arrow.up") {
+                reader.keepOpen()
+                if let path = SitePath(href: "/entry/\(entry.id)") { reader.sheet = .share(path.url) }
+            }
+            Button("Metni kopyala", systemImage: "doc.on.doc") {
+                reader.keepOpen()
+                UIPasteboard.general.string = String(entry.body.characters)
+            }
+            Button("Şikâyet et", systemImage: "flag") {
+                reader.keepOpen()
+                reader.sheet = .report(entry.id, author: entry.author)
+            }
+            Button("Yazarı engelle", systemImage: "nosign", role: .destructive) {
+                reader.keepOpen()
+                reader.blockAsked = entry.author
+            }
+        } label: {
+            Image(systemName: "ellipsis")
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .menuOrder(.fixed)
+        .accessibilityLabel("Entry menüsü")
     }
 
     private func marker(_ place: Place, on layouts: [Text.LayoutKey.AnchoredLayout]) -> some View {

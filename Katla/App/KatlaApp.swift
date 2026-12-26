@@ -3,7 +3,7 @@ import SwiftUI
 @main
 struct KatlaApp: App {
     @State private var library = Library.forLaunch()
-    @State private var reader = ReaderState()
+    @State private var reader = ReaderState(blocks: .forLaunch())
 
     init() {
         Typeface.register()

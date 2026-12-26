@@ -27,6 +27,8 @@ final class PlaceKeeper {
     @ObservationIgnored private var isScrolling = false
     /// Scrolls still allowed to put the place back; none when there is nothing to do.
     @ObservationIgnored private var tries = 0
+    /// Putting back after a block, which moves nothing the reader did and so marks nothing.
+    @ObservationIgnored private var isQuiet = false
     /// Where the last of those scrolls went.
     @ObservationIgnored private var asked: CGFloat?
     /// The page the lines and the offset belong to.
@@ -100,6 +102,28 @@ final class PlaceKeeper {
         self.isScrolling = isScrolling
     }
 
+    /// Entries have left the page or come back to it. The line being read keeps its height; if
+    /// its entry has gone, the first line of the next one takes that height, or the last line of
+    /// the one before when none follows.
+    func entriesChanged() {
+        guard let state, let place = state.place else { return }
+        let shown = Set(state.entries.map(\.id))
+        // With everything hidden there is nothing to move; the place waits for an entry to return.
+        guard !shown.isEmpty else { return }
+        if !shown.contains(place.anchor.entry) {
+            let all = (state.page?.entries ?? []).map(\.id)
+            guard let gone = all.firstIndex(of: place.anchor.entry) else { return }
+            let next = all[gone...].first(where: shown.contains)
+            let taking = next.flatMap { lines[$0]?.first } ?? all[..<gone].last(where: shown.contains).flatMap { lines[$0]?.last }
+            guard var line = taking else { return }
+            line.top = place.top
+            state.place = Place(first: [line], below: -.greatestFiniteMagnitude)
+        }
+        arm()
+        isQuiet = true
+        restoreSoon()
+    }
+
     /// Another page in the same screen starts at its top, with nothing carried over.
     private func turn() {
         guard let path = state?.page?.path, path != shown else { return }
@@ -119,6 +143,7 @@ final class PlaceKeeper {
     }
 
     private func arm() {
+        isQuiet = false
         tries = 6
         asked = nil
         marked = nil
@@ -137,7 +162,9 @@ final class PlaceKeeper {
         // Only the page on screen: lines of another page may still be held.
         for entry in state?.page?.entries ?? [] {
             guard let own = lines[entry.id], let start = start(of: entry.id), let last = own.last,
-                  start + last.top >= viewport.edge - 0.5
+                  start + last.top >= viewport.edge - 0.5,
+                  // Asked last and of few: this runs on every frame of a scroll.
+                  state?.hides(entry) != true
             else { continue }
             guard var line = own.first(where: { start + $0.top >= viewport.edge - 0.5 }) else { continue }
             line.top += start
@@ -182,7 +209,7 @@ final class PlaceKeeper {
             restoreSoon()
         } else {
             tries = 0
-            marked = place
+            if !isQuiet { marked = place }
         }
     }
 
