@@ -18,7 +18,11 @@ targets:
   Katla:
     type: application
     platform: iOS
-    sources: [Katla]
+    sources:
+      - Katla
+      # The licences of the code used here ask for their notices in every copy of the app.
+      - path: THIRD_PARTY_NOTICES.md
+        buildPhase: resources
     dependencies:
       - package: Kanna
     settings:

@@ -27,6 +27,11 @@ Pull requests are built and tested on GitHub's Macs, which also upload iPhone Du
 in the closed, half-open and open poses.
 A UI test folds the simulator closed and swipes back from the middle of an entry twenty times.
 
+The `release` part of each check also holds `Katla.ipa`, an unsigned app file. A tool such as
+[Sideloadly](https://sideloadly.io) can sign it with your own Apple account and install it. With a free
+account it runs for 7 days and then has to be renewed. Take the file only from a check of one of this
+repository's own branches: a pull request from a fork builds that fork's code.
+
 A push to a branch named `testflight` sends a build to TestFlight; the secrets it needs are listed in
 [`.github/workflows/testflight.yml`](.github/workflows/testflight.yml).
 
