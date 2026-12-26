@@ -52,3 +52,11 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+## Atkinson Hyperlegible Next
+
+The typeface in `Katla/Fonts`, unchanged from [google/fonts](https://github.com/google/fonts/tree/main/ofl/atkinsonhyperlegiblenext)
+(the variable upright file, renamed to drop the brackets). Licensed under the SIL Open Font License,
+Version 1.1; the full text is in `Katla/Fonts/OFL.txt` and ships inside the app.
+
+Copyright 2020-2024 The Atkinson Hyperlegible Next Project Authors (https://github.com/googlefonts/atkinson-hyperlegible-next)
