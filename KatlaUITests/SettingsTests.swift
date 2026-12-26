@@ -50,8 +50,9 @@ final class SettingsUITests: XCTestCase {
         // Back as everywhere: a swipe from the middle of the screen.
         for _ in 0..<2 {
             let from = window.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.6))
-            from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: 270, dy: 0)),
-                       withVelocity: .fast, thenHoldForDuration: 0)
+            // Not resting first: the system never goes back from a finger that does (milestone 1).
+            from.press(forDuration: 0, thenDragTo: from.withOffset(CGVector(dx: 270, dy: 0)),
+                       withVelocity: .default, thenHoldForDuration: 0)
             Thread.sleep(forTimeInterval: 1)
             attach("back-swipe")
         }
