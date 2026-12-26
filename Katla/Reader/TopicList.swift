@@ -36,6 +36,7 @@ struct TopicList: View {
             .animation(reduceMotion ? nil : .easeInOut(duration: 0.4), value: isFaded)
             // A finger on the list, resting or moving, means the reader is looking at it.
             .onScrollPhaseChange { _, phase in
+                reader.isListBusy = phase != .idle
                 if phase == .tracking || phase == .interacting { reader.restoreList() }
                 if phase == .idle, let top = topics.first(where: { onScreen.rows.contains($0.path) }) {
                     reader.listTops[feed] = top.path

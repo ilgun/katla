@@ -16,12 +16,29 @@ final class ReaderState {
     }
 
     var tab: Feed = .popular {
-        didSet { restoreList() }
+        didSet {
+            guard tab != oldValue else { return }
+            restoreList()
+            // Its list is made anew, at the top.
+            listTops[tab] = nil
+        }
     }
+
+    /// A sheet over everything. Here, so that a split view made anew cannot take it down.
+    enum Sheet: Identifiable, Hashable {
+        case pages(Screen)
+        case share(URL)
+
+        var id: Self { self }
+    }
+
+    var sheet: Sheet?
 
     /// The list's other rows recede while the reader reads.
     private(set) var isListFaded = false
     @ObservationIgnored private var readDistance: CGFloat = 0
+    /// A finger is on the list, or it is still moving from one.
+    @ObservationIgnored var isListBusy = false
 
     /// A topic reached without touching the list, which the list still has to show.
     private(set) var reveal: SitePath?
@@ -93,6 +110,8 @@ final class ReaderState {
         guard let path = neighbor(offset) else { return }
         selection = path
         reveal = path
+        // A list made anew shows this one too.
+        listTops[tab] = path
     }
 
     func revealed() {
@@ -105,6 +124,8 @@ final class ReaderState {
     private(set) var listPlace: SitePath?
 
     func keepListPlace() {
+        // The list that was being touched is going away.
+        isListBusy = false
         listPlace = listTops[tab]
     }
 
@@ -115,7 +136,7 @@ final class ReaderState {
     /// The reader moved this far through the entries.
     func read(_ distance: CGFloat) {
         // Written only when it changes, so that a scroll draws nothing again.
-        guard !isListFaded, distance > 0 else { return }
+        guard !isListFaded, !isListBusy, distance > 0 else { return }
         readDistance += distance
         if readDistance >= 24 { isListFaded = true }
     }
@@ -232,7 +253,8 @@ final class TopicState {
         } catch {
             guard !Task.isCancelled, wanted == request else { return }
             failure = error.localizedDescription
-            if error as? PageError == .offline {
+            // Not after a page turn: the line on the page before is gone with it.
+            if error as? PageError == .offline, title == nil {
                 failure? += " " + String(localized: "Kaldığın yer duruyor.")
             }
         }

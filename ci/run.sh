@@ -197,6 +197,7 @@ states() { # closed | open
   for state in list-loading list-failed; do start -sample -state "$state"; shoot "$1-$state"; done
   for state in loading failed empty; do start -sample -open-first -state "$state"; shoot "$1-$state"; done
   start -check; shoot "$1-check"
+  start -check -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXL; shoot "$1-check-large"
 }
 
 shots() {

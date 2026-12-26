@@ -37,6 +37,9 @@ struct RootView: View {
                 .id(startedClosed == true && (hasOpened || sizeClass == .regular))
                 .accessibilityHidden(library.session?.needsReader ?? false)
         }
+        .sheet(item: Bindable(reader).sheet) { sheet in
+            self.content(of: sheet)
+        }
         .tint(Palette.textPrimary)
         .onGeometryChange(for: Bool.self) { $0.size.width > $0.size.height } action: { isLandscape = $0 }
         .environment(\.listCanFade, sizeClass == .regular && isLandscape)
@@ -50,6 +53,21 @@ struct RootView: View {
             } else {
                 reader.narrow()
             }
+        }
+    }
+
+    @ViewBuilder
+    private func content(of sheet: ReaderState.Sheet) -> some View {
+        switch sheet {
+        case .pages(let screen):
+            let state = reader.state(of: screen)
+            PagePicker(current: state.page?.number ?? 1, count: state.page?.count ?? 1) { number in
+                reader.keepOpen()
+                state.turn(to: number)
+            }
+        case .share(let url):
+            ShareSheet(url: url) { reader.sheet = nil }
+                .presentationDetents([.medium, .large])
         }
     }
 
@@ -144,8 +162,21 @@ struct RootView: View {
 /// The site's own check, shown only when it needs a tap.
 private struct VerificationView: View {
     let session: WebSession
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
+        Group {
+            // At the largest sizes the words would squeeze the site's page out of sight.
+            if typeSize.isAccessibilitySize {
+                ScrollView { check(pageHeight: 420) }
+            } else {
+                check(pageHeight: nil)
+            }
+        }
+        .background(Palette.background)
+    }
+
+    private func check(pageHeight: CGFloat?) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Text("Site kısa bir kontrol istiyor")
                 .font(Typeface.topicTitle)
@@ -156,6 +187,7 @@ private struct VerificationView: View {
                 .foregroundStyle(Palette.text)
                 .padding(.top, 12)
             BrowserHost(webView: session.webView)
+                .frame(height: pageHeight)
                 .clipShape(RoundedRectangle(cornerRadius: 20))
                 .padding(.vertical, 20)
             CapsuleButton("Vazgeç") { session.cancelVerification() }
@@ -163,7 +195,6 @@ private struct VerificationView: View {
         .padding(28)
         .frame(maxWidth: 806, maxHeight: .infinity, alignment: .topLeading)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.background)
     }
 }
 

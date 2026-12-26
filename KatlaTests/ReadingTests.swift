@@ -65,6 +65,31 @@ struct ReadingTests {
         #expect(reader.todayCount(for: .fromList(topics[2].path)) == nil, "debe counts nothing")
     }
 
+    @Test func theListDoesNotRecedeUnderAFinger() {
+        let reader = reader()
+        reader.isListBusy = true
+        reader.read(100)
+        #expect(!reader.isListFaded)
+        reader.isListBusy = false
+        reader.read(100)
+        #expect(reader.isListFaded)
+    }
+
+    @Test func aListMadeAnewGoesWhereItWas() {
+        let reader = reader()
+        reader.listTops[.popular] = topics[1].path
+        reader.keepListPlace()
+        #expect(reader.listPlace == topics[1].path)
+        reader.tab = .today
+        reader.tab = .popular
+        reader.keepListPlace()
+        #expect(reader.listPlace == nil, "Another tab and back leaves the list at its top")
+        reader.selection = topics[0].path
+        reader.step(1)
+        reader.keepListPlace()
+        #expect(reader.listPlace == topics[1].path)
+    }
+
     @Test func aTopicThatCouldNotBeReachedSaysThePlaceIsKept() async {
         let state = TopicState(path: topics[0].path)
         await state.load(from: Library(source: SampleSource(state: "failed")))

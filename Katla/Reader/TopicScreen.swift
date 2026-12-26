@@ -9,8 +9,6 @@ struct TopicScreen: View {
     @Environment(\.listCanFade) private var listCanFade
     /// The system's own, which leaves the app; the one set below reads links here.
     @Environment(\.openURL) private var openURL
-    @State private var isChoosingPage = false
-    @State private var isSharing = false
     @State private var keeper = PlaceKeeper()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -32,13 +30,6 @@ struct TopicScreen: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar(removing: .title)
             .toolbar { toolbar }
-            .sheet(isPresented: $isChoosingPage) {
-                PagePicker(current: state.page?.number ?? 1, count: state.page?.count ?? 1) { turn(to: $0) }
-            }
-            .sheet(isPresented: $isSharing) {
-                ShareSheet(url: state.address.url) { isSharing = false }
-                    .presentationDetents([.medium, .large])
-            }
             .task(id: state.request) { await state.load(from: library) }
             .environment(\.openURL, OpenURLAction { url in
                 // Following any link is using the topic, wherever it leads.
@@ -52,7 +43,13 @@ struct TopicScreen: View {
     @ViewBuilder
     private var content: some View {
         if let page = state.page, page.entries.isEmpty {
-            standing { emptyPage(page) }
+            standing {
+                VStack(spacing: 0) {
+                    emptyPage(page)
+                        .frame(maxHeight: .infinity)
+                    if page.count > 1 { pager(for: page).padding(.horizontal, sidePadding) }
+                }
+            }
         } else if let page = state.page {
             column {
                 heading
@@ -223,7 +220,7 @@ struct TopicScreen: View {
             }
             Button("Sayfaya git", systemImage: "doc.text") {
                 reader.keepOpen()
-                isChoosingPage = true
+                reader.sheet = .pages(screen)
             }
                 .disabled((state.page?.count ?? 1) <= 1)
         }
@@ -236,7 +233,7 @@ struct TopicScreen: View {
             // A button and not ShareLink, which cannot say that the reader is using the topic.
             Button("Başlığı paylaş", systemImage: "square.and.arrow.up") {
                 reader.keepOpen()
-                isSharing = true
+                reader.sheet = .share(state.address.url)
             }
             Button("Safari'de aç", systemImage: "safari") {
                 reader.keepOpen()
@@ -246,7 +243,7 @@ struct TopicScreen: View {
     }
 }
 
-private struct ShareSheet: UIViewControllerRepresentable {
+struct ShareSheet: UIViewControllerRepresentable {
     let url: URL
     let close: () -> Void
 
@@ -335,12 +332,13 @@ private struct EntryView: View {
     }
 }
 
-private struct PagePicker: View {
+struct PagePicker: View {
     let current: Int
     let count: Int
     let choose: (Int) -> Void
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private func page(_ number: Int) -> some View {
         Button {
@@ -350,6 +348,8 @@ private struct PagePicker: View {
             Text(verbatim: "\(number)")
                 .font(number == current ? Typeface.button : Typeface.topicRow)
                 .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
                 .foregroundStyle(number == current ? Palette.textPrimary : Palette.text)
                 .frame(maxWidth: .infinity, minHeight: 52)
                 .background(number == current ? Palette.accentFill : Palette.control, in: RoundedRectangle(cornerRadius: 14))
@@ -362,7 +362,7 @@ private struct PagePicker: View {
         NavigationStack {
             ScrollViewReader { proxy in
                 ScrollView {
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 5), spacing: 8) {
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: typeSize.isAccessibilitySize ? 3 : 5), spacing: 8) {
                         ForEach(1...max(count, 1), id: \.self) { number in
                             page(number).id(number)
                         }
