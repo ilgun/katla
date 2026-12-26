@@ -103,11 +103,14 @@ idle_share() { # sample file
     END { if (total) printf "%d\n", idle * 100 / total; else print 0 }' "$1"
 }
 
-# Whether the display that belongs to this pose is the only active one, as hinge itself asks.
+# Whether the display that belongs to this pose is the only active one. hinge also wants its backlight
+# on. On a busy Mac the simulator can leave that off for minutes with the app drawn on the display and
+# idle (run 51937625349), so it is only reported here.
 switched() { # open | close
   local active
   active=$(hinge posture | grep "(active)") || return 1
-  [[ $(wc -l <<< "$active") -eq 1 && $active != *"backlight: off"* ]] || return 1
+  [[ $(wc -l <<< "$active") -eq 1 ]] || return 1
+  [[ $active != *"backlight: off"* ]] || echo "The simulator reports this display's backlight as off."
   if [[ $1 == close ]]; then [[ $active == *"(primary)"* ]]; else [[ $active != *"(primary)"* ]]; fi
 }
 
