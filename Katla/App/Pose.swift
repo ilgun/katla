@@ -38,20 +38,22 @@ struct AboveFold<Below: View>: ViewModifier {
     @ViewBuilder let below: Below
 
     func body(content: Content) -> some View {
-        content
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                if let fold {
-                    below
-                        // Nothing on the fold itself.
-                        .padding(.top, fold.height)
-                        .frame(maxWidth: .infinity, alignment: .top)
-                        .frame(height: height, alignment: .top)
-                        .background(Palette.background)
-                }
+        // Stacked and not laid over: what scrolls ends at the fold, so nothing of it lies on the
+        // fold or under it, to be pressed or read. The content keeps its identity either way.
+        VStack(spacing: 0) {
+            content
+            if let fold {
+                below
+                    // Nothing on the fold itself.
+                    .padding(.top, fold.height)
+                    .frame(maxWidth: .infinity, alignment: .top)
+                    .frame(height: height, alignment: .top)
+                    .background(Palette.background)
             }
-            .onGeometryChange(for: CGFloat.self) { [fold] geometry in
-                fold.map { max(geometry.frame(in: .global).maxY - $0.minY, 0) } ?? 0
-            } action: { height = $0 }
+        }
+        .onGeometryChange(for: CGFloat.self) { [fold] geometry in
+            fold.map { max(geometry.frame(in: .global).maxY - $0.minY, 0) } ?? 0
+        } action: { height = $0 }
     }
 }
 

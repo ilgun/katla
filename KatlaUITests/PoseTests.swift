@@ -206,12 +206,24 @@ final class PoseTests: XCTestCase {
     private func check(_ pose: String, _ screen: String) {
         Thread.sleep(forTimeInterval: 1)
         guard let fold else { return XCTFail("No fold in the \(pose) pose") }
+        let isTable = fold.width > fold.height
+        // On a table nothing that scrolls may reach the fold at all.
+        if isTable {
+            for query in [app.scrollViews, app.collectionViews] {
+                for area in query.allElementsBoundByIndex where area.exists && area.frame.minY < fold.minY {
+                    XCTAssertLessThanOrEqual(area.frame.maxY, fold.minY + 1,
+                                             "\(pose), \(screen): what scrolls reaches the fold")
+                }
+            }
+        }
         var checked = 0
         for query in [app.buttons, app.switches, app.sliders, app.textFields, app.links, app.cells] {
             for element in query.allElementsBoundByIndex where element.isHittable {
-                let frame = element.frame
-                XCTAssertFalse(fold.contains(CGPoint(x: frame.midX, y: frame.midY)),
-                               "\(pose), \(screen): \(element.label) at \(frame) sits on the fold \(fold)")
+                var frame = element.frame
+                // A row cut off by the end of what scrolls is only there as far as that end.
+                if isTable, frame.minY < fold.minY { frame.size.height = min(frame.height, fold.minY - frame.minY) }
+                XCTAssertTrue(frame.intersection(fold).isEmpty,
+                              "\(pose), \(screen): \(element.label) at \(element.frame) sits on the fold \(fold)")
                 checked += 1
             }
         }
