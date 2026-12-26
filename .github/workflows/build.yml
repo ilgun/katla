@@ -17,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [tests, swipe, folds, reading, release]
+        part: [tests, swipe, folds, reading, poses, release]
     env:
       HOMEBREW_NO_AUTO_UPDATE: 1
     steps:
@@ -53,6 +53,9 @@ jobs:
       - name: The open phone while reading
         if: matrix.part == 'reading'
         run: ci/run.sh folds ReadingTests
+      - name: Portrait, book and table
+        if: matrix.part == 'poses'
+        run: ci/run.sh folds PoseTests
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

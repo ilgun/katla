@@ -15,9 +15,17 @@ struct RootView: View {
     @Environment(Library.self) private var library
     @Environment(ReaderState.self) private var reader
     @Environment(\.horizontalSizeClass) private var sizeClass
-    @State private var isLandscape = false
-    @State private var startedClosed: Bool?
-    @State private var hasOpened = false
+    @State private var window = WindowShape()
+    /// Counts the split views made; a new number makes a new one.
+    @State private var splits = 0
+    /// Whether the split view on screen was made collapsed.
+    @State private var isBornCollapsed = false
+
+    private var isRegular: Bool { sizeClass == .regular }
+    /// Higher than wide, or standing on a table: one column, as the design has it. A split view
+    /// cannot be collapsed by asking, so it is a stack of its own.
+    private var isOneColumn: Bool { isRegular && (window.tableFold != nil || !window.isLandscape) }
+    private var hasTwoColumns: Bool { isRegular && !isOneColumn }
 
     var body: some View {
         ZStack {
@@ -29,13 +37,20 @@ struct RootView: View {
             }
             // Sidebars are translucent; without this the hidden page would show through them.
             Palette.background.ignoresSafeArea()
-            split
-                // A split view made collapsed never gets the topic's bottom bar back once it
-                // opens (iOS 27.1: Sonraki başlık and Sayfaya git were gone). One made open keeps
-                // it through every fold. So a phone that was closed at launch gets a new split view
-                // the first time it opens, and only then. ReaderState holds where the reader is.
-                .id(startedClosed == true && (hasOpened || sizeClass == .regular))
-                .accessibilityHidden(library.session?.needsReader ?? false)
+            Group {
+                if isOneColumn {
+                    stack
+                } else {
+                    split
+                        // A split view made collapsed never gets the topic's bottom bar back once it
+                        // opens (iOS 27.1: Sonraki başlık and Sayfaya git were gone). One made open
+                        // keeps it through every fold. So one that was made collapsed is made anew
+                        // when it opens, once. ReaderState holds where the reader is.
+                        .id(splits)
+                        .onAppear { isBornCollapsed = !isRegular }
+                }
+            }
+            .accessibilityHidden(library.session?.needsReader ?? false)
         }
         .sheet(item: Bindable(reader).sheet) { sheet in
             self.content(of: sheet)
@@ -50,17 +65,42 @@ struct RootView: View {
         } message: { _ in
             Text("Entry'lerini artık görmezsin. Ayarlar, Engellenen yazarlar'dan geri alabilirsin.")
         }
+        #if DEBUG
+        // For the pose tests only: an element over the fold, to hold the controls' frames against.
+        .overlay {
+            if let fold = window.fold {
+                GeometryReader { geometry in
+                    let origin = geometry.frame(in: .global).origin
+                    Color.clear
+                        .accessibilityElement()
+                        .accessibilityIdentifier("fold")
+                        .frame(width: fold.width, height: fold.height)
+                        .position(x: fold.midX - origin.x, y: fold.midY - origin.y)
+                        .allowsHitTesting(false)
+                }
+            }
+        }
+        #endif
         .tint(Palette.textPrimary)
-        .onGeometryChange(for: Bool.self) { $0.size.width > $0.size.height } action: { isLandscape = $0 }
-        .environment(\.listCanFade, sizeClass == .regular && isLandscape)
-        .environment(\.isOpenLayout, sizeClass == .regular)
-        .onChange(of: sizeClass, initial: true) {
-            if startedClosed == nil { startedClosed = sizeClass != .regular }
-            if sizeClass == .regular {
-                if startedClosed == true, !hasOpened { reader.keepListPlace() }
-                hasOpened = true
+        .onGeometryChange(for: WindowShape.self) { WindowShape($0) } action: { window = $0 }
+        // The fold's angle moves nothing: only whether there is a fold, and where.
+        .animation(nil, value: window)
+        .environment(\.listCanFade, hasTwoColumns)
+        .environment(\.isOpenLayout, hasTwoColumns)
+        .environment(\.tableFold, isOneColumn ? window.tableFold : nil)
+        .onChange(of: isRegular) {
+            if isRegular, isBornCollapsed {
+                reader.keepListPlace()
+                isBornCollapsed = false
+                splits += 1
+            }
+        }
+        .onChange(of: hasTwoColumns, initial: true) {
+            if hasTwoColumns {
                 reader.widen()
             } else {
+                // A list about to be made anew goes where it was.
+                reader.keepListPlace()
                 reader.narrow()
             }
         }
@@ -88,7 +128,11 @@ struct RootView: View {
 
     private var split: some View {
         @Bindable var reader = reader
-        let isOpen = sizeClass == .regular
+        let isOpen = isRegular
+        // Held like a book the columns are equal, and nothing comes near the fold.
+        let book = window.bookFold
+        let clear = (book?.width ?? 0) / 2
+        let half = book?.midX
 
         // Closed and on a topic, the panels go over it; otherwise they are the list column's.
         let overTopic = !isOpen && reader.selection != nil && reader.panelsCoverTopic
@@ -137,7 +181,8 @@ struct RootView: View {
                       .allowsHitTesting(false)
               }
           }
-          .navigationSplitViewColumnWidth(min: 260, ideal: 312, max: 380)
+          .safeAreaPadding(.trailing, clear)
+          .navigationSplitViewColumnWidth(min: half ?? 260, ideal: half ?? 312, max: half ?? 380)
         } detail: {
             NavigationStack(path: topicRoutes) {
                 Group {
@@ -155,8 +200,52 @@ struct RootView: View {
                     }
                 }
             }
+            .safeAreaPadding(.leading, clear)
         }
         .navigationSplitViewStyle(.balanced)
+    }
+
+    /// One column with room: the same state in a plain stack. The list is its root; the topic, what
+    /// links lead to, and the panels lie over it in the order they were opened.
+    private var stack: some View {
+        let routes = Binding(
+            get: {
+                let panels = reader.panels.map(Route.panel)
+                var screens: [Route] = []
+                if reader.selection != nil, let topic = reader.currentTopic {
+                    screens = [.screen(.fromList(topic))] + reader.detailPath.map(Route.screen)
+                }
+                return reader.panelsCoverTopic ? screens + panels : panels + screens
+            },
+            set: { (routes: [Route]) in
+                let screens = routes.compactMap(\.screen)
+                reader.panels = routes.compactMap(\.panel)
+                reader.detailPath = screens.filter { !$0.isFromList }
+                if !screens.contains(where: \.isFromList), reader.selection != nil { reader.selection = nil }
+            })
+
+        return NavigationStack(path: routes) {
+            TopicList()
+                .aboveFold()
+                .navigationTitle(reader.tab.title)
+                .toolbarTitleDisplayMode(.inlineLarge)
+                .toolbarMinimizationBehavior(.never, for: .navigationBar)
+                .toolbar {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button("Ara", systemImage: "magnifyingglass") { reader.show(.search) }
+                    }
+                    tabItems
+                    settingsItem
+                }
+                .navigationDestination(for: Route.self) { route in
+                    switch route {
+                    case .screen(let screen):
+                        ReadingScreen(screen: screen)
+                            .id(screen.isFromList ? reader.visit : -screen.id)
+                    case .panel(let panel): PanelScreen(panel: panel)
+                    }
+                }
+        }
     }
 
     private var tabPicker: some View {
@@ -245,6 +334,7 @@ private struct ReadingScreen: View {
     var body: some View {
         if screen.path.authorName != nil {
             AuthorScreen(screen: screen)
+                .aboveFold()
         } else {
             TopicScreen(screen: screen)
         }
@@ -265,6 +355,7 @@ private struct PanelScreen: View {
         }
         // The list's column is not to be folded away from here either.
         .toolbar(removing: .sidebarToggle)
+        .aboveFold()
     }
 }
 

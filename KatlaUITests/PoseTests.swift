@@ -1,0 +1,272 @@
+import XCTest
+
+/// Portrait, book and table. The phone is posed by `ci/run.sh folds`, asked through files.
+final class PoseTests: XCTestCase {
+    private var folder = ""
+    private var app = XCUIApplication()
+    private var round = 0
+    private var window: XCUIElement { app.windows.firstMatch }
+
+    @MainActor
+    private func launch(_ arguments: [String]) throws {
+        guard let folder = ProcessInfo.processInfo.environment["FOLD_DIR"] else {
+            throw XCTSkip("Run by ci/run.sh folds, which can pose the phone")
+        }
+        self.folder = folder
+        continueAfterFailure = false
+        app = XCUIApplication()
+        app.launchArguments = arguments
+        app.launch()
+        XCTAssertLessThan(window.frame.width, 600, "The phone is not closed")
+    }
+
+    /// Asks for a pose and waits until the app's window, or its fold, shows it.
+    @MainActor
+    private func pose(_ name: String, until shows: () -> Bool) {
+        round += 1
+        let file = "pose-\(Int(Date().timeIntervalSince1970))-\(round)"
+        FileManager.default.createFile(atPath: "\(folder)/ask-\(file)", contents: Data(name.utf8))
+        let done = "\(folder)/done-\(file)"
+        let began = Date()
+        while !FileManager.default.fileExists(atPath: done) {
+            XCTAssertLessThan(Date().timeIntervalSince(began), 400, "The script did not answer")
+            Thread.sleep(forTimeInterval: 0.5)
+        }
+        XCTAssertEqual(try? String(contentsOfFile: done, encoding: .utf8), "ok\n", "The phone did not \(name)")
+        wait("the app to show \(name)", until: shows)
+        Thread.sleep(forTimeInterval: 1)
+    }
+
+    private var isTall: Bool { window.frame.height > window.frame.width && window.frame.width > 600 }
+    private var isWide: Bool { window.frame.width > window.frame.height }
+    private var fold: CGRect? {
+        let element = app.otherElements["fold"].firstMatch
+        return element.exists ? element.frame : nil
+    }
+
+    @MainActor private func open() { pose("open") { window.frame.width > 600 } }
+    @MainActor private func turn() { pose("turn") { isTall } }
+    @MainActor private func upright() { pose("upright") { isWide } }
+    @MainActor private func half() { pose("half") { fold != nil } }
+    @MainActor private func flat() { pose("flat") { fold == nil } }
+    @MainActor private func close() { pose("close") { window.frame.width < 600 } }
+
+    /// The top of what can be read: under the bar where there is one, else the safe area's.
+    private var readableTop: CGFloat {
+        isTall ? app.navigationBars.firstMatch.frame.maxY : 24
+    }
+
+    @MainActor
+    func testTheSameWordsStayPutThroughEveryPose() throws {
+        try launch(["-sample"])
+        openLongTopic()
+        let link = app.links["okuma salonu"].firstMatch
+        scroll(until: link, at: 36)
+        let below = link.frame.minY - readableTop
+        for (name, step) in [("open", open), ("turn", turn), ("half", half), ("flat", flat),
+                             ("upright", upright), ("half", half), ("flat", flat), ("close", close)] {
+            step()
+            wait("the line to come back after \(name)") { abs(link.frame.minY - readableTop - below) <= 4 }
+            print("back swipe POSE \(name): \(link.frame.minY - readableTop) below the top, was \(below)")
+        }
+    }
+
+    @MainActor
+    func testOneColumnInPortraitAndTheTableButtons() throws {
+        try launch(["-sample"])
+        open()
+        turn()
+        let other = app.staticTexts.matching(identifier: "topic:formula 1").firstMatch
+        XCTAssertTrue(other.waitForExistence(timeout: 20))
+        attach("portrait-list")
+        openLongTopic()
+        let link = app.links["okuma salonu"].firstMatch
+        XCTAssertTrue(link.waitForExistence(timeout: 10))
+        XCTAssertFalse(other.isHittable, "The list is beside the topic in portrait")
+        attach("portrait-topic")
+        swipeBack()
+        XCTAssertTrue(other.waitForExistence(timeout: 10), "Back did not reach the list")
+        XCTAssertTrue(other.isHittable)
+        openLongTopic()
+
+        half()
+        let onward = app.buttons["sonraki ekran"]
+        let back = app.buttons["önceki ekran"]
+        XCTAssertTrue(onward.waitForExistence(timeout: 10))
+        XCTAssertFalse(back.isEnabled, "At the top already")
+        attach("table")
+        let line = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "kütüphanede")).firstMatch
+        let before = link.frame.minY
+        let visible = fold!.minY - app.navigationBars.firstMatch.frame.maxY
+        onward.tap()
+        Thread.sleep(forTimeInterval: 1)
+        let moved = before - link.frame.minY
+        print("back swipe POSE a screen on: moved \(moved) of \(visible) visible \(line.exists)")
+        XCTAssertEqual(moved, visible - 28, accuracy: 12, "A screen less one line")
+        back.tap()
+        Thread.sleep(forTimeInterval: 1)
+        XCTAssertEqual(link.frame.minY, before, accuracy: 2, "Back where it was")
+        XCTAssertFalse(back.isEnabled)
+        var presses = 0
+        while onward.isEnabled, presses < 30 {
+            onward.tap()
+            Thread.sleep(forTimeInterval: 0.3)
+            presses += 1
+        }
+        XCTAssertFalse(onward.isEnabled, "No end")
+        XCTAssertTrue(back.isEnabled)
+    }
+
+    @MainActor
+    func testNothingTappableSitsOnTheFold() throws {
+        try launch(["-sample", "-saved"])
+        open()
+        // Table first, while one column; then the book.
+        turn()
+        half()
+        for name in ["table", "book"] {
+            if name == "book" {
+                flat()
+                upright()
+                half()
+            }
+            tour(name)
+        }
+    }
+
+    /// Every screen in turn, holding each control against the fold.
+    @MainActor
+    private func tour(_ pose: String) {
+        let row = app.staticTexts.matching(identifier: "topic:katlanan telefonla kitap okumak").firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 20))
+        check(pose, "list")
+        row.tap()
+        XCTAssertTrue(app.buttons["Entry menüsü"].firstMatch.waitForExistence(timeout: 10))
+        check(pose, "topic")
+        if pose == "book" { attach("book") }
+
+        app.buttons["Sayfaya git"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Kapat"].waitForExistence(timeout: 10))
+        check(pose, "page sheet")
+        app.buttons["Kapat"].tap()
+        app.buttons["Entry menüsü"].firstMatch.tap()
+        app.buttons["Şikâyet et"].tap()
+        XCTAssertTrue(app.buttons["Gönder"].waitForExistence(timeout: 10))
+        check(pose, "report")
+        app.buttons["Kapat"].tap()
+        app.buttons["Entry menüsü"].firstMatch.tap()
+        app.buttons["Yazarı engelle"].tap()
+        XCTAssertTrue(app.alerts.firstMatch.waitForExistence(timeout: 10))
+        check(pose, "alert")
+        app.alerts.buttons["Vazgeç"].tap()
+
+        app.buttons["ornek yazar"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Engelle"].waitForExistence(timeout: 10))
+        check(pose, "author")
+        swipeBack()
+
+        menu("Ayarlar")
+        XCTAssertTrue(app.switches["Sistem boyutunu kullan"].waitForExistence(timeout: 10))
+        check(pose, "settings")
+        app.buttons["Engellenen yazarlar"].tap()
+        check(pose, "blocked")
+        swipeBack(times: 2)
+        menu("Kaydedilenler")
+        XCTAssertTrue(app.buttons["saved:komşudan gelen piyano sesi"].waitForExistence(timeout: 10))
+        check(pose, "saved")
+        swipeBack()
+        swipeBack()
+        let search = app.buttons["Ara"].firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 10), "Not back on the list")
+        search.tap()
+        let field = app.textFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        field.tap()
+        field.typeText("kitap")
+        XCTAssertTrue(app.buttons["author:kitap kurdu"].waitForExistence(timeout: 10))
+        check(pose, "search")
+        swipeBack()
+        XCTAssertTrue(row.waitForExistence(timeout: 10), "Not back on the list")
+    }
+
+    /// Bars, buttons and fields may not touch the fold at all. A row or a link in what scrolls
+    /// may pass under it, but not where it would be pressed.
+    @MainActor
+    private func check(_ pose: String, _ screen: String) {
+        Thread.sleep(forTimeInterval: 1)
+        guard let fold else { return XCTFail("No fold in the \(pose) pose") }
+        var checked = 0
+        for query in [app.buttons, app.switches, app.sliders, app.textFields, app.links, app.cells] {
+            for element in query.allElementsBoundByIndex where element.isHittable {
+                let frame = element.frame
+                XCTAssertFalse(fold.contains(CGPoint(x: frame.midX, y: frame.midY)),
+                               "\(pose), \(screen): \(element.label) at \(frame) sits on the fold \(fold)")
+                checked += 1
+            }
+        }
+        XCTAssertGreaterThan(checked, 0, "\(pose), \(screen): nothing was checked")
+        print("back swipe POSE \(pose) \(screen): \(checked) controls clear of \(fold)")
+    }
+
+    @MainActor
+    private func menu(_ item: String) {
+        app.buttons["Daha Fazla"].firstMatch.tap()
+        let button = app.buttons[item]
+        XCTAssertTrue(button.waitForExistence(timeout: 10), "\(item) is missing")
+        button.tap()
+    }
+
+    @MainActor
+    private func openLongTopic() {
+        let topic = app.staticTexts.matching(identifier: "topic:kütüphanede uyuyakalmak").firstMatch
+        XCTAssertTrue(app.staticTexts.matching(identifier: "topic:formula 1").firstMatch.waitForExistence(timeout: 30))
+        for _ in 0..<12 where !(topic.exists && topic.isHittable) {
+            app.swipeUp()
+        }
+        topic.tap()
+    }
+
+    @MainActor
+    private func scroll(until link: XCUIElement, at target: CGFloat) {
+        XCTAssertTrue(link.waitForExistence(timeout: 10))
+        for _ in 0..<25 {
+            let distance = link.frame.minY - target
+            if abs(distance) <= 8 { break }
+            let step = min(max(distance, -250), 250)
+            let from = window.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: step > 0 ? 0.75 : 0.35))
+            from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: 0, dy: -step)),
+                       withVelocity: .slow, thenHoldForDuration: 0.5)
+        }
+    }
+
+    @MainActor
+    private func swipeBack(times: Int = 1) {
+        for _ in 0..<times {
+            let from = window.coordinate(withNormalizedOffset: CGVector(dx: isWide ? 0.6 : 0.2, dy: 0.3))
+            // Not resting first: the system never goes back from a finger that does.
+            from.press(forDuration: 0, thenDragTo: from.withOffset(CGVector(dx: 270, dy: 0)),
+                       withVelocity: .default, thenHoldForDuration: 0)
+            Thread.sleep(forTimeInterval: 1)
+        }
+    }
+
+    @MainActor
+    private func wait(_ what: String, until condition: () -> Bool) {
+        let began = Date()
+        while !condition() {
+            XCTAssertLessThan(Date().timeIntervalSince(began), 30, "Waited 30 s for \(what)")
+            Thread.sleep(forTimeInterval: 0.3)
+        }
+    }
+
+    @MainActor
+    private func attach(_ name: String) {
+        Thread.sleep(forTimeInterval: 1)
+        for (index, screen) in XCUIScreen.screens.enumerated() {
+            let attachment = XCTAttachment(screenshot: screen.screenshot())
+            attachment.name = "\(name)-\(index)"
+            attachment.lifetime = .keepAlways
+            add(attachment)
+        }
+    }
+}

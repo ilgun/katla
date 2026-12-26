@@ -161,6 +161,19 @@ fold() { # open | close
   return 1
 }
 
+# Opening and closing switch displays; the rest turns or half-opens the open phone, which the app
+# sees as a window of another shape. "upright" is the way the phone opens, wider than high.
+pose() { # open | close | turn | upright | half | flat
+  case "$1" in
+    open | close) fold "$1" ;;
+    turn) hinge orient landscape-left ;;
+    upright) hinge orient portrait ;;
+    half) hinge half ;;
+    flat) hinge open ;;
+    *) return 1 ;;
+  esac
+}
+
 # A fold test cannot reach hinge, which runs on the Mac. It asks for a pose in a file and is told
 # "ok" or "failed", with the same patience and the same rules as the pictures.
 answer_folds() { # folder
@@ -171,7 +184,7 @@ answer_folds() { # folder
       # Not the temporary file a request is written through, whose name has a dot.
       [[ -e $ask && $name != *.* ]] || continue
       result=ok
-      fold "$(cat "$ask")" >&2 || result=failed
+      pose "$(cat "$ask")" >&2 || result=failed
       rm "$ask"
       echo "$result" > "$1/answer-$name"
       mv "$1/answer-$name" "$1/done-$name"
@@ -188,6 +201,9 @@ folds() { # [Class/test]
   helper=$!
   ui "${1:-FoldTests}" || result=$?
   kill "$helper" 2> /dev/null || true
+  # Whatever a test left, the next one starts closed and the way the phone opens.
+  hinge orient portrait > /dev/null 2>&1 || true
+  hinge close --wait > /dev/null 2>&1 || true
   return "$result"
 }
 

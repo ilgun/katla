@@ -160,6 +160,12 @@ final class ReaderState {
         return origin[index + offset].path
     }
 
+    /// The topics after this one, in the list the reader came from.
+    func upcoming(_ count: Int) -> [TopicSummary] {
+        guard let index = origin.firstIndex(where: { $0.path == currentTopic }) else { return [] }
+        return Array(origin[(index + 1)...].prefix(count))
+    }
+
     func step(_ offset: Int) {
         guard let path = neighbor(offset) else { return }
         selection = path
