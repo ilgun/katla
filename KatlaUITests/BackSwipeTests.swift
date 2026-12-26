@@ -3,6 +3,7 @@ import XCTest
 /// Going back is the reason the app exists. These run on the closed iPhone Duo:
 /// the workflow folds the simulator before it starts them.
 final class BackSwipeTests: XCTestCase {
+    private let topic = "pencere önünde uyuyan kedi"
     private let entryStart = "bunu ilk fark ettiğimde"
 
     @MainActor
@@ -26,6 +27,36 @@ final class BackSwipeTests: XCTestCase {
     private func entry(_ start: String, in app: XCUIApplication) -> XCUIElement {
         // By label only: a query on `value` asks the app about every element, one at a time.
         app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", start)).firstMatch
+    }
+
+    /// One swipe from the middle of the text, with the list scrolled: it once moved 58 pt on return.
+    @MainActor
+    func testTheListHasNotMovedAfterGoingBack() {
+        let app = launch()
+        let first = row("katlanan telefonla kitap okumak", in: app)
+        XCTAssertTrue(first.waitForExistence(timeout: 30))
+        let firstBefore = first.frame
+        // A slow drag that is held at the end, so the list does not keep coasting.
+        let window = app.windows.firstMatch
+        window.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.8)).press(
+            forDuration: 0.05,
+            thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.25)),
+            withVelocity: .slow,
+            thenHoldForDuration: 0.5
+        )
+        let row = row(topic, in: app)
+        XCTAssertTrue(row.waitForExistence(timeout: 10))
+        wait(until: row, isHittable: true)
+        let before = row.frame
+        XCTAssertFalse(first.exists && first.frame == firstBefore, "The list was not scrolled")
+
+        row.tap()
+        let entry = entry(entryStart, in: app)
+        swipeBack(on: entry)
+        XCTAssertTrue(entry.waitForNonExistence(timeout: 10), "The swipe did not go back")
+        wait(until: row, isHittable: true)
+        XCTAssertTrue(row.isSelected, "The topic is not marked")
+        XCTAssertEqual(row.frame, before, "The list moved")
     }
 
     /// A page pushed by a link, and a topic reached with the next button, go back the same way.
