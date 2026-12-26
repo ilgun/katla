@@ -6,6 +6,8 @@ import SwiftUI
 nonisolated struct WindowShape: Equatable {
     var isLandscape = true
     var fold: CGRect?
+    /// Where the window's content ends, above the home indicator.
+    var bottom: CGFloat = 0
 
     init(isLandscape: Bool = true, fold: CGRect? = nil) {
         self.isLandscape = isLandscape
@@ -15,6 +17,7 @@ nonisolated struct WindowShape: Equatable {
     init(_ geometry: GeometryProxy) {
         let origin = geometry.frame(in: .global).origin
         isLandscape = geometry.size.width > geometry.size.height
+        bottom = origin.y + geometry.size.height
         // Only a fold that is in use: flat, the region is there but inactive, and is not returned.
         fold = geometry.reservedRegions(kind: .division).first?.frame.offsetBy(dx: origin.x, dy: origin.y)
     }

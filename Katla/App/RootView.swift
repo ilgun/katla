@@ -106,6 +106,12 @@ struct RootView: View {
         }
     }
 
+    /// On a table a sheet lies wholly under the fold, its handle too.
+    private func detents(_ usual: Set<PresentationDetent>) -> Set<PresentationDetent> {
+        guard isOneColumn, let fold = window.tableFold else { return usual }
+        return [.height(max(window.bottom - fold.maxY - 12, 200))]
+    }
+
     @ViewBuilder
     private func content(of sheet: ReaderState.Sheet) -> some View {
         switch sheet {
@@ -115,12 +121,13 @@ struct RootView: View {
                 reader.keepOpen()
                 state.turn(to: number)
             }
+            .presentationDetents(detents([.medium, .large]))
         case .share(let url):
             ShareSheet(url: url) { reader.sheet = nil }
-                .presentationDetents([.medium, .large])
+                .presentationDetents(detents([.medium, .large]))
         case .report(let entry, let author):
             ReportSheet(entry: entry, author: author)
-                .presentationDetents([.large])
+                .presentationDetents(detents([.large]))
                 // Open, on the side of the entries it is about.
                 .presentationPlacement(sizeClass == .regular ? .trailing : .automatic)
         }

@@ -524,6 +524,5 @@ struct PagePicker: View {
                 }
             }
         }
-        .presentationDetents([.medium, .large])
     }
 }
