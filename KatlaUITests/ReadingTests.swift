@@ -176,7 +176,7 @@ final class ReadingTests: XCTestCase {
         field.typeText("sabah")
         let found = app.buttons["found:sabah vapurunda çay içmek"]
         XCTAssertTrue(found.waitForExistence(timeout: 10))
-        XCTAssertLessThan(found.frame.midX, window.frame.width / 2, "The results are not in the list\x27s column")
+        XCTAssertLessThan(found.frame.midX, window.frame.width / 2, "The results are not in the list's column")
         found.tap()
         XCTAssertTrue(app.staticTexts["sabah vapurunda çay içmek"].waitForExistence(timeout: 10))
         XCTAssertTrue(found.isSelected, "The topic beside the results is not marked")
