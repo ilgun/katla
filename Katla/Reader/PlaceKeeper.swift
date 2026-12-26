@@ -66,6 +66,12 @@ final class PlaceKeeper {
     /// Only scrolling changes the place: a new layout moves lines without the reader moving.
     private func note(evenWhenStill: Bool = false) {
         guard isScrolling || evenWhenStill || state?.place == nil else { return }
+        // At the top there is no place to keep: the page stays at its top, also through the sizes
+        // the first layout passes through.
+        guard viewport.offset > 0.5 else {
+            state?.place = nil
+            return
+        }
         // Only the page on screen: lines of another page may still be held.
         let all = (state?.page?.entries ?? []).flatMap { lines[$0.id] ?? [] }
         if let place = Place(first: all, below: viewport.edge) { state?.place = place }
@@ -87,7 +93,8 @@ final class PlaceKeeper {
         guard let place = state?.place,
               let line = lines[place.anchor.entry]?.first(where: { $0.holds(place.anchor) })
         else { return }
-        let error = line.top - place.top
+        // Never above what can be read, should this width have more over the text.
+        let error = line.top - max(place.top, viewport.edge)
         tries -= 1
         if abs(error) > 0.5, tries > 0 {
             position.scrollTo(y: max(viewport.offset + error, 0))

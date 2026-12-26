@@ -1,0 +1,97 @@
+import SwiftUI
+import Testing
+@testable import Katla
+
+/// The order things happen in around a fold, without a phone.
+@MainActor
+struct PlaceKeeperTests {
+    /// A keeper on a loaded page, closed, with two lines of the first entry and the reader at the first.
+    private func reading() async throws -> (PlaceKeeper, TopicState, String) {
+        let state = TopicState(path: SitePath(href: "/ornek-baslik--1")!)
+        await state.load(from: Library(source: SampleSource()))
+        let entry = try #require(state.page?.entries.first?.id)
+        let keeper = PlaceKeeper()
+        keeper.watch(state)
+        keeper.see(.init(edge: 100, offset: 200, width: 400))
+        keeper.report(lines(entry, width: 360, tops: [110, 140]), of: entry)
+        return (keeper, state, entry)
+    }
+
+    private func lines(_ entry: String, width: CGFloat, tops: [CGFloat]) -> [TextLine] {
+        tops.enumerated().map { index, top in
+            TextLine(entry: entry, paragraph: 0, characters: index * 40...index * 40 + 39, top: top, width: width)
+        }
+    }
+
+    private func settle() async throws {
+        try await Task.sleep(for: .milliseconds(400))
+    }
+
+    @Test func aFoldWhileCoastingKeepsThePlaceFromBeforeIt() async throws {
+        let (keeper, state, entry) = try await reading()
+        keeper.scrolling(.interacting)
+        keeper.scrolling(.decelerating)
+        keeper.report(lines(entry, width: 360, tops: [60, 110]), of: entry)
+        let before = try #require(state.place)
+        #expect(before.anchor.character == 40)
+
+        keeper.report(lines(entry, width: 600, tops: [30, 58]), of: entry)
+        keeper.see(.init(edge: 100, offset: 50, width: 900))
+        keeper.scrolling(.idle)
+        #expect(state.place == before)
+    }
+
+    @Test func twoQuickFoldsKeepTheSamePlace() async throws {
+        let (keeper, state, entry) = try await reading()
+        let before = try #require(state.place)
+        keeper.see(.init(edge: 100, offset: 200, width: 900))
+        keeper.report(lines(entry, width: 600, tops: [180, 208]), of: entry)
+        keeper.see(.init(edge: 100, offset: 200, width: 400))
+        keeper.report(lines(entry, width: 360, tops: [110, 140]), of: entry)
+        try await settle()
+        #expect(state.place == before)
+        #expect(keeper.marked == before)
+    }
+
+    @Test func theReadersScrollRightAfterAFoldWins() async throws {
+        let (keeper, state, entry) = try await reading()
+        let before = try #require(state.place)
+        keeper.see(.init(edge: 100, offset: 200, width: 900))
+        keeper.report(lines(entry, width: 600, tops: [180, 208]), of: entry)
+        keeper.scrolling(.interacting)
+        keeper.report(lines(entry, width: 600, tops: [70, 105]), of: entry)
+        try await settle()
+        #expect(keeper.marked == nil)
+        #expect(state.place != before)
+        #expect(state.place?.top == 105)
+    }
+
+    @Test func aFoldWhileThePageLoadsHasNothingToPutBack() async throws {
+        let state = TopicState(path: SitePath(href: "/ornek-baslik--1")!)
+        let keeper = PlaceKeeper()
+        keeper.watch(state)
+        keeper.see(.init(edge: 100, offset: 200, width: 400))
+        keeper.see(.init(edge: 100, offset: 200, width: 900))
+        try await settle()
+        #expect(state.place == nil)
+        #expect(keeper.marked == nil)
+
+        await state.load(from: Library(source: SampleSource()))
+        let entry = try #require(state.page?.entries.first?.id)
+        keeper.report(lines(entry, width: 600, tops: [120, 148]), of: entry)
+        #expect(state.place?.top == 120)
+    }
+
+    @Test func atTheTopThereIsNoPlace() async throws {
+        let (keeper, state, entry) = try await reading()
+        keeper.scrolling(.interacting)
+        keeper.see(.init(edge: 100, offset: 0, width: 400))
+        keeper.scrolling(.idle)
+        #expect(state.place == nil)
+
+        keeper.see(.init(edge: 100, offset: 0, width: 900))
+        keeper.report(lines(entry, width: 600, tops: [180, 208]), of: entry)
+        try await settle()
+        #expect(keeper.marked == nil)
+    }
+}

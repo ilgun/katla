@@ -38,6 +38,7 @@ final class FoldTests: XCTestCase {
         let heading = app.staticTexts[topic].firstMatch
         XCTAssertTrue(heading.waitForExistence(timeout: 30))
         let edge = heading.frame.minY - 8
+        print("back swipe FOLD heading \(heading.frame), scroll view \(app.scrollViews.firstMatch.frame)")
         let link = app.links[mark].firstMatch
         let top = scroll(app, until: link, edge: edge)
 

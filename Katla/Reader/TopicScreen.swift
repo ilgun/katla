@@ -17,16 +17,12 @@ struct TopicScreen: View {
 
     private var state: TopicState { reader.state(of: screen) }
 
-    private struct Scrolled: Equatable {
-        var offset: CGFloat = 0
-        var inset: CGFloat = 0
-    }
-
-    @State private var scrolled = Scrolled()
+    @State private var offset: CGFloat = 0
     @State private var frame = CGRect.zero
 
     private var viewport: PlaceKeeper.Viewport {
-        PlaceKeeper.Viewport(edge: frame.minY + scrolled.inset, offset: scrolled.offset, width: frame.width)
+        // The frame is already inside the safe area, so its top is the top of what can be read.
+        PlaceKeeper.Viewport(edge: frame.minY, offset: offset, width: frame.width)
     }
 
     /// Known from the list before the page has arrived.
@@ -92,10 +88,10 @@ struct TopicScreen: View {
                 keeper.scrolling(phase)
             }
             .scrollPosition($keeper.position)
-            .onScrollGeometryChange(for: Scrolled.self) { geometry in
-                Scrolled(offset: geometry.contentOffset.y + geometry.contentInsets.top, inset: geometry.contentInsets.top)
-            } action: { _, scrolled in
-                self.scrolled = scrolled
+            .onScrollGeometryChange(for: CGFloat.self) { geometry in
+                geometry.contentOffset.y + geometry.contentInsets.top
+            } action: { _, offset in
+                self.offset = offset
             }
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame = $0 }
             .onChange(of: viewport, initial: true) {
