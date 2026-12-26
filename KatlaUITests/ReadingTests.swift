@@ -1,0 +1,98 @@
+import XCTest
+
+/// Reading on the open phone, which `ci/run.sh folds` opens on request: the two buttons of a topic
+/// after folding, and a list that recedes without moving.
+final class ReadingTests: XCTestCase {
+    private let topic = "katlanan telefonla kitap okumak"
+
+    @MainActor
+    func testTheTopicsButtonsAndTheStillList() throws {
+        guard let folder = ProcessInfo.processInfo.environment["FOLD_DIR"] else {
+            throw XCTSkip("Run by ci/run.sh folds, which can fold the phone")
+        }
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-sample"]
+        app.launch()
+        let window = app.windows.firstMatch
+        XCTAssertLessThan(window.frame.width, 600, "The phone is not closed")
+        let row = row(topic, in: app)
+        XCTAssertTrue(row.waitForExistence(timeout: 30))
+        row.tap()
+        buttons(in: app, "closed at first")
+
+        for (round, pose) in ["open", "close", "open"].enumerated() {
+            let width = window.frame.width
+            ask(pose, "reading-\(round)", in: folder)
+            wait("the new width") { window.frame.width != width }
+            buttons(in: app, "after \(pose)")
+            attach("topic-\(round)-\(pose)")
+        }
+
+        let titles = ["sabah vapurunda çay içmek", "formula 1", "evde ekmek yapmanın püf noktaları"]
+        let before = titles.map { self.row($0, in: app).frame }
+        // Twice, so that the finger has moved well past 24 pt on any page.
+        let from = window.coordinate(withNormalizedOffset: CGVector(dx: 0.65, dy: 0.75))
+        for _ in 0..<2 {
+            from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: 0, dy: -200)),
+                       withVelocity: .slow, thenHoldForDuration: 0.3)
+        }
+        sleep(1)
+        attach("reading")
+        XCTAssertEqual(titles.map { self.row($0, in: app).frame }, before, "A row moved as the list receded")
+
+        app.buttons["Sayfaya git"].tap()
+        XCTAssertTrue(app.buttons["Kapat"].waitForExistence(timeout: 10))
+        attach("page-sheet-open")
+        app.buttons["Kapat"].tap()
+        ask("close", "reading-end", in: folder)
+        wait("the closed width") { window.frame.width < 600 }
+        app.buttons["Sayfaya git"].tap()
+        XCTAssertTrue(app.buttons["Kapat"].waitForExistence(timeout: 10))
+        attach("page-sheet-closed")
+    }
+
+    @MainActor
+    private func row(_ title: String, in app: XCUIApplication) -> XCUIElement {
+        app.staticTexts.matching(identifier: "topic:\(title)").firstMatch
+    }
+
+    @MainActor
+    private func buttons(in app: XCUIApplication, _ when: String) {
+        for name in ["Sonraki başlık", "Sayfaya git"] {
+            XCTAssertTrue(app.buttons[name].waitForExistence(timeout: 15), "\(name) is missing \(when)")
+        }
+    }
+
+    @MainActor
+    private func ask(_ pose: String, _ name: String, in folder: String) {
+        FileManager.default.createFile(atPath: "\(folder)/ask-\(name)", contents: Data(pose.utf8))
+        let done = "\(folder)/done-\(name)"
+        let began = Date()
+        while !FileManager.default.fileExists(atPath: done) {
+            XCTAssertLessThan(Date().timeIntervalSince(began), 400, "The script did not answer")
+            Thread.sleep(forTimeInterval: 0.5)
+        }
+        let answer = try? String(contentsOfFile: done, encoding: .utf8)
+        XCTAssertEqual(answer, "ok\n", "The phone did not \(pose)")
+    }
+
+    @MainActor
+    private func wait(_ what: String, until condition: () -> Bool) {
+        let began = Date()
+        while !condition() {
+            XCTAssertLessThan(Date().timeIntervalSince(began), 15, "Waited 15 s for \(what)")
+            Thread.sleep(forTimeInterval: 0.2)
+        }
+    }
+
+    @MainActor
+    private func attach(_ name: String) {
+        for (index, screen) in XCUIScreen.screens.enumerated() {
+            let attachment = XCTAttachment(screenshot: screen.screenshot())
+            attachment.name = "\(name)-\(index)"
+            attachment.lifetime = .keepAlways
+            add(attachment)
+        }
+    }
+}
