@@ -22,6 +22,9 @@ final class SampleSource: PageSource {
             return SourcePage(path: path, html: html)
         default: break
         }
+        if path.value.hasPrefix("/autocomplete/query") {
+            return SourcePage(path: path, html: Self.completions(for: path))
+        }
         let html = switch path.value {
         case "/basliklar/gundem": Self.feed
         case "/basliklar/bugun/1": Self.today
@@ -29,6 +32,17 @@ final class SampleSource: PageSource {
         default: Self.topicHTML(at: path)
         }
         return SourcePage(path: path, html: html)
+    }
+
+    /// The invented titles and names that hold the words asked for.
+    private static func completions(for path: SitePath) -> String {
+        let term = URLComponents(url: path.url, resolvingAgainstBaseURL: false)?.queryItems?.first?.value ?? ""
+        let answer = [
+            "Titles": topics.map(\.0).filter { $0.contains(term) },
+            "Nicks": ["kitap kurdu", "kitapsiz kalan", "ornek yazar"].filter { $0.contains(term) }
+        ]
+        let data = try! JSONSerialization.data(withJSONObject: answer)
+        return String(decoding: data, as: UTF8.self)
     }
 
     static let feed = list(topics.enumerated().map { index, topic in

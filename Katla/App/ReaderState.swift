@@ -38,13 +38,20 @@ final class ReaderState {
     /// Screens about the app. Open, they take the list's column; closed, they go over whatever is
     /// on screen.
     enum Panel: Hashable {
-        case settings, blocked
+        case search, settings, blocked
     }
 
     var panels: [Panel] = []
+    /// Whether they were opened over the topic on screen. A topic opened from one lies over it.
+    private(set) var panelsCoverTopic = false
+
+    /// What is in the search field; here, so that folding cannot empty it.
+    var searchText = ""
 
     func show(_ panel: Panel) {
         keepOpen()
+        panelsCoverTopic = selection != nil
+        if panel == .search { searchText = "" }
         panels = panel == .blocked ? [.settings, .blocked] : [panel]
     }
 
@@ -118,7 +125,16 @@ final class ReaderState {
     }
 
     var currentTitle: String? {
-        origin.first { $0.path == currentTopic }?.title
+        origin.first { $0.path == currentTopic }?.title ?? (asked?.path == currentTopic ? asked?.title : nil)
+    }
+
+    /// The title a topic was opened by, when it came from no list.
+    private var asked: (path: SitePath, title: String)?
+
+    /// A topic picked from the search.
+    func open(_ path: SitePath, titled title: String) {
+        asked = (path, title)
+        if selection == path { open(path) } else { selection = path }
     }
 
     /// The topic `offset` places further down the list, if there is one.
@@ -210,6 +226,8 @@ final class ReaderState {
     private func open(_ path: SitePath) {
         guard !isRestoring else { return }
         isOnlyRestored = false
+        // The topic now lies over whatever panel it was opened from.
+        panelsCoverTopic = false
         restoreList()
         if let list = lists[tab], list.contains(where: { $0.path == path }) { origin = list }
         currentTopic = path

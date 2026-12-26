@@ -91,7 +91,7 @@ struct RootView: View {
         let isOpen = sizeClass == .regular
 
         // Closed and on a topic, the panels go over it; otherwise they are the list column's.
-        let overTopic = !isOpen && reader.selection != nil
+        let overTopic = !isOpen && reader.selection != nil && reader.panelsCoverTopic
         let listPanels = Binding(
             get: { overTopic ? [] : reader.panels },
             set: { if !overTopic { reader.panels = $0 } })
@@ -119,6 +119,8 @@ struct RootView: View {
                 .toolbar(removing: .sidebarToggle)
                 .toolbar {
                     if !isOpen {
+                        searchItem
+                        ToolbarSpacer(.fixed, placement: .bottomBar)
                         tabItems
                         settingsItem
                     }
@@ -158,14 +160,30 @@ struct RootView: View {
 
     private var tabPicker: some View {
         @Bindable var reader = reader
-        return Picker("Liste", selection: $reader.tab) {
-            ForEach(Feed.allCases) { feed in
-                Text(feed.title).tag(feed)
+        return HStack(spacing: 8) {
+            Picker("Liste", selection: $reader.tab) {
+                ForEach(Feed.allCases) { feed in
+                    Text(feed.title).tag(feed)
+                }
             }
+            .pickerStyle(.segmented)
+            Button("Ara", systemImage: "magnifyingglass") { reader.show(.search) }
+                .labelStyle(.iconOnly)
+                .buttonStyle(.plain)
+                .foregroundStyle(Palette.text)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
         }
-        .pickerStyle(.segmented)
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
+        .padding(.leading, 12)
+        .padding(.trailing, 4)
+        .padding(.vertical, 4)
+    }
+
+    private var searchItem: some ToolbarContent {
+        ToolbarItem(placement: .bottomBar) {
+            Button("Ara", systemImage: "magnifyingglass") { reader.show(.search) }
+        }
+        .visibilityPriority(.high)
     }
 
     private var settingsItem: some ToolbarContent {
@@ -224,6 +242,7 @@ private struct PanelScreen: View {
     var body: some View {
         Group {
             switch panel {
+            case .search: SearchScreen()
             case .settings: SettingsScreen()
             case .blocked: BlockedAuthors()
             }

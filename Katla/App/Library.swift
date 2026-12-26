@@ -30,6 +30,10 @@ final class Library {
         try PageParser.topics(in: await source.page(at: feed.path).html)
     }
 
+    func search(_ term: String) async throws -> SearchResults {
+        try SearchResults.parse(await source.page(at: SearchResults.address(of: term)).html)
+    }
+
     func topicPage(at path: SitePath) async throws -> TopicPage {
         try PageParser.topicPage(in: await source.page(at: path))
     }
