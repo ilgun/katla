@@ -315,19 +315,25 @@ private struct EntryView: View {
                 } moved: {
                     keeper.move(entry.id, to: $0)
                 })
-            HStack(spacing: 12) {
-                Text(entry.author)
-                Text(entry.date)
-                if entry.favorites > 0 {
-                    HStack(spacing: 4) {
-                        Image(systemName: "heart")
-                        Text("\(entry.favorites)").monospacedDigit()
+            // No spacing before the button: its own 44 points hold the room, and an edited
+            // entry's two times need the width.
+            HStack(spacing: 0) {
+                HStack(spacing: 12) {
+                    Text(entry.author)
+                    Text(entry.date)
+                    if entry.favorites > 0 {
+                        HStack(spacing: 4) {
+                            Image(systemName: "heart")
+                            Text("\(entry.favorites)").monospacedDigit()
+                        }
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel("\(entry.favorites) favori")
                     }
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("\(entry.favorites) favori")
                 }
-                Spacer(minLength: 0)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 menu
+                    // The dots end where the text does.
+                    .padding(.trailing, -12)
             }
             .font(Typeface.meta)
             .foregroundStyle(Palette.textSecondary)
