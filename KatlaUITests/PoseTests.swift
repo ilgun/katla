@@ -61,15 +61,13 @@ final class PoseTests: XCTestCase {
     func testTheSameWordsStayPutThroughEveryPose() throws {
         try launch(["-sample"])
         openLongTopic()
-        let link = app.links["okuma salonu"].firstMatch
+        // A line near the start of the entry: every pose, the tallest too, can bring it to the top.
+        let link = app.links["rafların arası"].firstMatch
         scroll(until: link, at: 36)
         let below = link.frame.minY - readableTop
         for (name, step) in [("open", open), ("turn", turn), ("half", half), ("flat", flat),
                              ("upright", upright), ("half", half), ("flat", flat), ("close", close)] {
             step()
-            Thread.sleep(forTimeInterval: 4)
-            attach("place-\(name)")
-            print("back swipe POSE \(name): exists \(link.exists) link \(link.exists ? link.frame : .zero) window \(window.frame) bar \(app.navigationBars.firstMatch.exists ? app.navigationBars.firstMatch.frame : .zero)")
             wait("the line to come back after \(name)") { abs(link.frame.minY - readableTop - below) <= 4 }
             print("back swipe POSE \(name): \(link.frame.minY - readableTop) below the top, was \(below)")
         }
