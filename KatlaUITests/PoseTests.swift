@@ -233,11 +233,10 @@ final class PoseTests: XCTestCase {
 
     @MainActor
     private func menu(_ item: String) {
-        if !app.buttons["Daha Fazla"].firstMatch.waitForExistence(timeout: 10) {
-            print("back swipe POSE no menu: \(app.buttons.allElementsBoundByIndex.map { "\($0.label)@\(Int($0.frame.minX)),\(Int($0.frame.minY))" })")
-            attach("no-menu")
-        }
-        app.buttons["Daha Fazla"].firstMatch.tap()
+        // The system names its own overflow button, not always the same way.
+        let more = app.buttons.matching(NSPredicate(format: "label IN %@", ["Daha Fazla", "Fazlası"])).firstMatch
+        XCTAssertTrue(more.waitForExistence(timeout: 10), "No overflow menu")
+        more.tap()
         let button = app.buttons[item]
         XCTAssertTrue(button.waitForExistence(timeout: 10), "\(item) is missing")
         button.tap()

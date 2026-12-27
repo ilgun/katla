@@ -88,7 +88,8 @@ struct TopicScreen: View {
             }
         } else if let page = state.page {
             column {
-                heading
+                // On a table the bar over the entries names the topic.
+                if tableFold == nil { heading }
                 if page.path.isFiltered { filterLine }
                 if let copy = page.copy {
                     Text(copy)
