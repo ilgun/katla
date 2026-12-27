@@ -80,8 +80,8 @@ Root: `NavigationSplitView`, with the topic list as sidebar and the topic page a
 | Closed | One column; the topic is pushed over the list | `list`, `topic`, `debe` |
 | Open, landscape | List about 312 pt (use min, ideal and max), entries take the rest | `open-choosing`, `reading` |
 | Open, portrait | One column, horizontal bars, text no wider than about 514 pt | `portrait-list`, `portrait-topic` |
-| Held like a book | Equal columns; nothing tappable near the fold | `book` |
-| Standing on a table | Entries above the fold, controls below it | `table` |
+| Held like a book | Dropped by the owner on 27 December 2026: the open layout, wide or upright, is shown | |
+| Standing on a table | Dropped by the owner on 27 December 2026: the open layout, wide or upright, is shown | |
 | Accessibility text sizes | One column in every pose; the count moves under the title | `ax-list`, `ax-topic`, `ax-open` |
 
 Rules:
@@ -135,10 +135,7 @@ Give every toolbar item a title and a symbol. The vertical strip shows only the 
 
 **Filtered topics** show how many entries are shown, and the button Tüm entry'leri göster.
 
-**On a table**
-- Detect it with `GeometryProxy.reservedRegions(kind: .division)`: an active region that is wider than it is tall.
-- Entries stay above the fold. Two large buttons below it scroll by one screen, keeping one line of overlap.
-- Move only what is needed. The fold angle should not animate the layout.
+**On a table**: dropped by the owner on 27 December 2026; the open layout, wide or upright, is shown.
 
 **Blocking** hides the author's entries everywhere at once, including saved topics, and is stored on the device. It can be undone in Ayarlar, Engellenen yazarlar (`blocked`).
 
@@ -218,8 +215,7 @@ Each one is its own branch and pull request, and ends with a green build, screen
    - No row moves when the list fades.
 4. **Safety.** Entry menu, report, block, blocked authors. Needed for App Store review.
 5. **Search, author, saved, settings.**
-6. **Other poses.** Portrait, book, table, Split View multitasking.
-   - Nothing tappable sits on the fold in any partly folded pose.
+6. **Other poses.** Portrait, Split View multitasking.
 7. **Accessibility pass.**
    - Every text size up to AX5, in every pose: nothing truncated or overlapping.
    - VoiceOver reads an entry as text, author, date and favourites, with report and block as custom actions.

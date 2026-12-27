@@ -3,11 +3,11 @@
 name: Warm Mac
 on:
   push:
-    branches: [warm-mac]
+    branches: [warm-mac, warm-mac-2, warm-mac-3] # the others for more branches, see ci/mac.sh
 permissions:
   contents: write # to put results on the "mac-results" branch
 concurrency:
-  group: warm-mac
+  group: ${{ github.ref_name }}
   cancel-in-progress: true
 jobs:
   serve:
