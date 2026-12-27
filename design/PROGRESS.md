@@ -317,7 +317,7 @@ Branch `milestone-6`, pull request 16 into `main`.
 ### Book and table: built and taken out again
 
 Two modes for a half-folded phone, a book (equal columns) and a table (entries above the fold, buttons
-under it), were built here. On 27 December 2026 the owner dropped both ("I wont use it half-folded").
+under it), were built here. On 27 December 2026 the owner dropped both.
 Half folded, the app shows what it shows open. Do not build them again.
 
 ### Done
