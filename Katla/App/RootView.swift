@@ -383,6 +383,7 @@ private struct PanelScreen: View {
             case .saved: SavedScreen()
             case .settings: SettingsScreen()
             case .blocked: BlockedAuthors()
+            case .channels: ChannelsScreen()
             }
         }
         // A pushed screen does not get the column's padding.

@@ -38,10 +38,15 @@ final class ReaderState {
     /// Screens about the app. Open, they take the list's column; closed, they go over whatever is
     /// on screen.
     enum Panel: Hashable {
-        case search, saved, settings, blocked
+        case search, saved, settings, blocked, channels
     }
 
-    var panels: [Panel] = []
+    var panels: [Panel] = [] {
+        // Leaving the channels, whichever way, ends putting them in order.
+        didSet { if !panels.contains(.channels) { isSortingPins = false } }
+    }
+    /// Whether the channel screen is putting the pinned channels in order (Sırala).
+    var isSortingPins = false
     /// Whether they were opened over the topic on screen. A topic opened from one lies over it.
     private(set) var panelsCoverTopic = false
 
@@ -53,6 +58,11 @@ final class ReaderState {
         panelsCoverTopic = selection != nil
         if panel == .search { searchText = "" }
         panels = panel == .blocked ? [.settings, .blocked] : [panel]
+    }
+
+    /// A channel picked from the channel screen: its list takes the place of the one on screen.
+    func showChannel(_ channel: Channel) {
+        panels = []
     }
 
     /// Whom the reader has been asked about blocking. Here for the same reason as the sheet.

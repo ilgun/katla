@@ -5,6 +5,7 @@ struct KatlaApp: App {
     @State private var library = Library.forLaunch()
     @State private var saved = SavedStore.forLaunch()
     @State private var reader = ReaderState(blocks: .forLaunch())
+    @State private var pins = PinList.forLaunch()
 
     init() {
         Typeface.register()
@@ -23,6 +24,7 @@ struct KatlaApp: App {
                 .environment(saved)
                 .onAppear { library.saved = saved }
                 .environment(reader)
+                .environment(pins)
         }
     }
 }
