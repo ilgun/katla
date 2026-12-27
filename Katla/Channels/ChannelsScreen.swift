@@ -210,41 +210,57 @@ private struct PinOrder: View {
 
     var body: some View {
         List {
-            Section {
-                ForEach(pins.channels) { channel in
-                    ChannelText(channel: channel)
-                        .accessibilityElement(children: .combine)
-                        .accessibilityIdentifier("channel:\(channel.name)")
-                        .accessibilityActions {
-                            if channel.id != pins.channels.first?.id {
-                                Button("Yukarı taşı") { pins.moveUp(channel) }
-                            }
-                            if channel.id != pins.channels.last?.id {
-                                Button("Aşağı taşı") { pins.moveDown(channel) }
-                            }
+            ForEach(pins.channels) { channel in
+                ChannelText(channel: channel)
+                    .accessibilityElement(children: .combine)
+                    .accessibilityIdentifier("channel:\(channel.name)")
+                    .accessibilityActions {
+                        if channel.id != pins.channels.first?.id {
+                            Button("Yukarı taşı") { pins.moveUp(channel) }
                         }
-                        .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20))
-                        .listRowSeparator(.hidden)
-                        .listRowBackground(Palette.background)
-                }
-                .onMove { pins.move(fromOffsets: $0, toOffset: $1) }
-            } header: {
-                // The list's own header. As a row, or above the list, it was a place where a channel
-                // dragged a little too far up could not be let go: it jumped back.
-                PinnedLabel {
-                    LabelButton("Bitti") { reader.isSortingPins = false }
-                }
-                .textCase(nil)
-                .background(Palette.background)
-                .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 0))
+                        if channel.id != pins.channels.last?.id {
+                            Button("Aşağı taşı") { pins.moveDown(channel) }
+                        }
+                    }
+                    .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20))
+                    .listRowSeparator(.hidden)
+                    // Here and not in the row, where it would change the row's outline for VoiceOver.
+                    .listRowBackground(Palette.background.overlay { MovesItsOwnRows() })
             }
-            .listSectionSeparator(.hidden)
+            .onMove { pins.move(fromOffsets: $0, toOffset: $1) }
         }
         .listStyle(.plain)
         .environment(\.editMode, .constant(.active))
         .scrollContentBackground(.hidden)
         // The system puts its handles at the list's own edge; this brings them in line with the rest.
         .padding(.trailing, 20)
+        // Not a row, above which a channel cannot be let go, and not a header, which stands lower than
+        // Sırala does: nothing may move when the sorting starts.
+        .safeAreaInset(edge: .top, spacing: 0) {
+            PinnedLabel {
+                LabelButton("Bitti") { reader.isSortingPins = false }
+            }
+            .padding(.horizontal, 20)
+            .background(Palette.background)
+        }
+    }
+}
+
+/// Lets the list around it move its rows itself, up and down only. Otherwise a handle asks the
+/// system's drag and drop as well. That runs in a process of its own, and where it had to start
+/// first, it took the finger away from the list halfway: the channel jumped back. It also jumped
+/// back when it was let go far above the list. `dragInteractionEnabled` does not reach the handles.
+private struct MovesItsOwnRows: UIViewRepresentable {
+    func makeUIView(context: Context) -> Inside { Inside() }
+    func updateUIView(_ view: Inside, context: Context) {}
+
+    final class Inside: UIView {
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            var view = superview
+            while let outer = view, !(outer is UICollectionView) { view = outer.superview }
+            (view as? UICollectionView)?.dragDelegate = nil
+        }
     }
 }
 
