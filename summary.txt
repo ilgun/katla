@@ -1,0 +1,50 @@
+== build
+** TEST BUILD SUCCEEDED **
+== build took 370 s, exit 0
+== wipe
+A fresh simulator after 92 s, load 333.77
+◇ Test run started.
+WIPE round 1 begins 2026-12-27 23:25:22 +0000
+WIPE 1 WKWebsiteDataTypeCookies took 0.014039292 seconds
+WIPE 1 WKWebsiteDataTypeDiskCache took 0.141473 seconds
+WIPE 1 WKWebsiteDataTypeFetchCache took 0.010929041 seconds
+WIPE 1 WKWebsiteDataTypeFileSystem took 0.001202458 seconds
+WIPE 1 WKWebsiteDataTypeHashSalt took 0.000505042 seconds
+WIPE 1 WKWebsiteDataTypeIndexedDBDatabases took 0.002663916 seconds
+WIPE 1 WKWebsiteDataTypeLocalStorage took 0.00235325 seconds
+WIPE 1 WKWebsiteDataTypeMediaKeys took 0.00069575 seconds
+WIPE 1 WKWebsiteDataTypeMemoryCache took 1.045388333 seconds
+WIPE 1 WKWebsiteDataTypeSearchFieldRecentSearches took 0.095078625 seconds
+WIPE 1 WKWebsiteDataTypeServiceWorkerRegistrations took 0.003722667 seconds
+WIPE 1 WKWebsiteDataTypeSessionStorage took 0.000989167 seconds
+WIPE 1 WKWebsiteDataTypeWebSQLDatabases took 2.2e-05 seconds
+WIPE 1 EVERYTHING BUT SCREEN TIME took 0.129087584 seconds
+WIPE 1 SCREEN TIME took 0.002108 seconds
+WIPE 1 EVERYTHING took 0.018359458 seconds
+WIPE round 2 begins 2026-12-27 23:25:24 +0000
+WIPE 2 WKWebsiteDataTypeCookies took 0.000993667 seconds
+WIPE 2 WKWebsiteDataTypeDiskCache took 0.004962667 seconds
+WIPE 2 WKWebsiteDataTypeFetchCache took 0.004700417 seconds
+WIPE 2 WKWebsiteDataTypeFileSystem took 0.003281333 seconds
+WIPE 2 WKWebsiteDataTypeHashSalt took 8.8333e-05 seconds
+WIPE 2 WKWebsiteDataTypeIndexedDBDatabases took 0.001551625 seconds
+WIPE 2 WKWebsiteDataTypeLocalStorage took 0.001463 seconds
+WIPE 2 WKWebsiteDataTypeMediaKeys took 0.001257917 seconds
+WIPE 2 WKWebsiteDataTypeMemoryCache took 0.004991042 seconds
+WIPE 2 WKWebsiteDataTypeSearchFieldRecentSearches took 0.002720125 seconds
+WIPE 2 WKWebsiteDataTypeServiceWorkerRegistrations took 0.001473583 seconds
+WIPE 2 WKWebsiteDataTypeSessionStorage took 0.000417708 seconds
+WIPE 2 WKWebsiteDataTypeWebSQLDatabases took 0.000397833 seconds
+WIPE 2 EVERYTHING BUT SCREEN TIME took 0.019782167 seconds
+WIPE 2 SCREEN TIME took 0.00013825 seconds
+sort: Broken pipe
+WIPE 2 EVERYTHING took 43.460305708 seconds
+WIPE done 2026-12-27 23:26:08 +0000
+✔ Test whichKindHangs() passed after 45.249 seconds.
+✔ Suite WipeProbe passed after 45.254 seconds.
+✔ Test run with 1 test in 1 suite passed after 45.255 seconds.
+** TEST EXECUTE SUCCEEDED **
+Simulator started 520 s ago
+getpwuid_r did not find a match for uid 501
+== wipe took 536 s, exit 0
+== total 911 s on the Mac

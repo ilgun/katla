@@ -1,0 +1,143 @@
+Command line invocation:
+    /Applications/Xcode_27.1.app/Contents/Developer/usr/bin/xcodebuild test-without-building -destination id=0B387C92-13EB-49BD-A5B8-88760260CC03 -derivedDataPath /Users/runner/work/_temp/derived -parallel-testing-enabled NO -collect-test-diagnostics never -resultBundlePath /Users/runner/work/_temp/out.8dfUM8/unit.xcresult "-only-testing:KatlaTests/WipeProbe" -project Katla.xcodeproj -scheme Katla CODE_SIGNING_ALLOWED=NO
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  Kanna: https://github.com/tid-kijyun/Kanna @ 6.1.0
+
+Writing result bundle at path:
+	/Users/runner/work/_temp/out.8dfUM8/unit.xcresult
+
+2026-12-27 23:24:39.480 xcodebuild[14088:49609] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-27 23:24:39.496 xcodebuild[14088:49609] [MT] IDESchemeActionDeviceRecord: versionAndBuild = 27.2 (24B91016s), error = invalidDigitCount(91016).
+2026-12-27 23:25:18.090781+0000 Katla[16579:58577] [availability] Failed to get or decode unavailable reasons
+2026-12-27 23:25:18.091161+0000 Katla[16579:58577] [availability] Failed to get or decode unavailable reasons
+2026-12-27 23:25:18.091272+0000 Katla[16579:58577] [availability] Failed to get or decode unavailable reasons
+2026-12-27 23:25:19.101260+0000 Katla[16579:58577] [XPCErrors] non-launching port is incompatible with service identifier "com.apple.PointerUI.pointeruid.default-service"
+2026-12-27 23:25:19.134693+0000 Katla[16579:58577] [ResourceLoadStatistics] Failed to request storage access quirks from WebPrivacy.
+2026-12-27 23:25:19.134891+0000 Katla[16579:58577] [ResourceLoadStatistics] Failed to request known fingerprinting scripts from WebPrivacy: Error Domain=WebPrivacyErrorDomain Code=1001 "List data not found" UserInfo={NSLocalizedDescription=List data not found}
+2026-12-27 23:25:19.134969+0000 Katla[16579:58577] [ResourceLoadStatistics] Failed to request known fingerprinting scripts from WebPrivacy for consistent privacy quirks: Error Domain=WebPrivacyErrorDomain Code=1001 "List data not found" UserInfo={NSLocalizedDescription=List data not found}
+2026-12-27 23:25:19.135014+0000 Katla[16579:58577] [ResourceLoadStatistics] Failed to request storage access user agent string quirks from WebPrivacy.
+2026-12-27 23:25:19.232497+0000 Katla[16579:58577] [Process] WebContent process (0x1140e40c0) took 2.705256 seconds to launch
+2026-12-27 23:25:19.515564+0000 Katla[16579:58577] [Process] GPU process (0x114134200) took 2.642713 seconds to launch
+2026-12-27 23:25:22.123169+0000 Katla[16579:58577] [Process] Networking process (0x1141c8180) took 2.629649 seconds to launch
+2026-12-27 23:25:22.308740+0000 Katla[16579:58577] [cfprefsd] WebContent[16848] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.N1g61W/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/com.apple.Accessibility.plist due to No such file or directory
+2026-12-27 23:25:22.308885+0000 Katla[16579:58577] [cfprefsd] WebContent[16848] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.N1g61W/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/com.apple.Accessibility.plist due to No such file or directory
+2026-12-27 23:25:22.309101+0000 Katla[16579:58577] [cfprefsd] WebContent[16848] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.N1g61W/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/.GlobalPreferences.plist due to No such file or directory
+Test Suite 'Selected tests' started at 2026-12-27 23:25:22.458.
+Test Suite 'KatlaTests.xctest' started at 2026-12-27 23:25:22.464.
+Test Suite 'KatlaTests.xctest' passed at 2026-12-27 23:25:22.465.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+Test Suite 'Selected tests' passed at 2026-12-27 23:25:22.466.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.007) seconds
+2026-12-27 23:25:22.468083+0000 Katla[16579:58577] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/0B387C92-13EB-49BD-A5B8-88760260CC03/data/Library/Preferences/ByHost/com.apple.Accessibility..plist due to No such file or directory
+2026-12-27 23:25:22.487649+0000 Katla[16579:58577] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/0B387C92-13EB-49BD-A5B8-88760260CC03/data/Library/Preferences/ByHost/.GlobalPreferences..plist due to No such file or directory
+2026-12-27 23:25:22.487892+0000 Katla[16579:58577] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.N1g61W/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 23:25:22.488031+0000 Katla[16579:58577] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.N1g61W/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 23:25:22.687230+0000 Katla[16579:58577] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/0B387C92-13EB-49BD-A5B8-88760260CC03/data/Library/Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 23:25:22.687472+0000 Katla[16579:58577] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/0B387C92-13EB-49BD-A5B8-88760260CC03/data/Library/Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 23:25:22.687586+0000 Katla[16579:58577] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/0B387C92-13EB-49BD-A5B8-88760260CC03/data/Library/Preferences/ByHost/com.apple.WebKit.WebContent..plist due to No such file or directory
+2026-12-27 23:25:22.844162+0000 Katla[16579:58577] [Process] 0x1140e40c0 - [PID=16848] WebProcessProxy::didBecomeUnresponsive:
+2026-12-27 23:25:22.844321+0000 Katla[16579:58577] [Process] 0x10b07c018 - [pageProxyID=5, webPageID=6, PID=16848] WebPageProxy::processDidBecomeUnresponsive:
+◇ Test run started.
+↳ Testing Library Version: 2084
+↳ Target Platform: arm64-apple-ios17.0-simulator
+◇ Suite WipeProbe started.
+◇ Test whichKindHangs() started.
+WIPE round 1 begins 2026-12-27 23:25:22 +0000
+WIPE 1 WKWebsiteDataTypeCookies took 0.014039292 seconds
+WIPE 1 WKWebsiteDataTypeDiskCache took 0.141473 seconds
+WIPE 1 WKWebsiteDataTypeFetchCache took 0.010929041 seconds
+WIPE 1 WKWebsiteDataTypeFileSystem took 0.001202458 seconds
+WIPE 1 WKWebsiteDataTypeHashSalt took 0.000505042 seconds
+WIPE 1 WKWebsiteDataTypeIndexedDBDatabases took 0.002663916 seconds
+WIPE 1 WKWebsiteDataTypeLocalStorage took 0.00235325 seconds
+WIPE 1 WKWebsiteDataTypeMediaKeys took 0.00069575 seconds
+2026-12-27 23:25:23.354256+0000 Katla[16579:59275] [User Defaults] Could not resolve UID for user "mobile".
+2026-12-27 23:25:23.358506+0000 Katla[16579:58577] [ResourceLoadStatistics] Failed to request query parameters from WebPrivacy.
+2026-12-27 23:25:24.105424+0000 Katla[16579:58577] [Process] WebContent process (0x1140e4680) took 1.240874 seconds to launch
+WIPE 1 WKWebsiteDataTypeMemoryCache took 1.045388333 seconds
+2026-12-27 23:25:24.123587+0000 Katla[16579:58577] [cfprefsd] WebContent[16972] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.N1g61W/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/com.apple.Accessibility.plist due to No such file or directory
+2026-12-27 23:25:24.123723+0000 Katla[16579:58577] [cfprefsd] WebContent[16972] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.N1g61W/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/com.apple.Accessibility.plist due to No such file or directory
+2026-12-27 23:25:24.160856+0000 Katla[16579:58577] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.N1g61W/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/.GlobalPreferences.plist due to No such file or directory
+2026-12-27 23:25:24.160983+0000 Katla[16579:58577] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/0B387C92-13EB-49BD-A5B8-88760260CC03/data/Library/Preferences/ByHost/com.apple.Accessibility..plist due to No such file or directory
+2026-12-27 23:25:24.161060+0000 Katla[16579:58577] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/0B387C92-13EB-49BD-A5B8-88760260CC03/data/Library/Preferences/ByHost/.GlobalPreferences..plist due to No such file or directory
+2026-12-27 23:25:24.197217+0000 Katla[16579:58577] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.N1g61W/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 23:25:24.197334+0000 Katla[16579:58577] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.N1g61W/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 23:25:24.197448+0000 Katla[16579:58577] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/0B387C92-13EB-49BD-A5B8-88760260CC03/data/Library/Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 23:25:24.197971+0000 Katla[16579:58577] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/0B387C92-13EB-49BD-A5B8-88760260CC03/data/Library/Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 23:25:24.198030+0000 Katla[16579:58577] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/0B387C92-13EB-49BD-A5B8-88760260CC03/data/Library/Preferences/ByHost/com.apple.WebKit.WebContent..plist due to No such file or directory
+WIPE 1 WKWebsiteDataTypeSearchFieldRecentSearches took 0.095078625 seconds
+2026-12-27 23:25:24.202041+0000 Katla[16579:59579] [ProcessSuspension] WebContent[16972] 0x10d068100 - [sessionID=1] WebProcess::updateFreezerStatus: isFreezable=1, error=-1
+WIPE 1 WKWebsiteDataTypeServiceWorkerRegistrations took 0.003722667 seconds
+WIPE 1 WKWebsiteDataTypeSessionStorage took 0.000989167 seconds
+WIPE 1 WKWebsiteDataTypeWebSQLDatabases took 2.2e-05 seconds
+2026-12-27 23:25:24.224010+0000 Katla[16579:59579] [ProcessSuspension] WebContent[16972] 0x10d068100 - [sessionID=1] WebProcess::updateFreezerStatus: isFreezable=1, error=-1
+WIPE 1 EVERYTHING BUT SCREEN TIME took 0.129087584 seconds
+WIPE 1 SCREEN TIME took 0.002108 seconds
+2026-12-27 23:25:24.356680+0000 Katla[16579:59579] [ProcessSuspension] WebContent[16972] 0x10d068100 - [sessionID=1] WebProcess::updateFreezerStatus: isFreezable=1, error=-1
+WIPE 1 EVERYTHING took 0.018359458 seconds
+WIPE round 2 begins 2026-12-27 23:25:24 +0000
+WIPE 2 WKWebsiteDataTypeCookies took 0.000993667 seconds
+WIPE 2 WKWebsiteDataTypeDiskCache took 0.004962667 seconds
+WIPE 2 WKWebsiteDataTypeFetchCache took 0.004700417 seconds
+WIPE 2 WKWebsiteDataTypeFileSystem took 0.003281333 seconds
+WIPE 2 WKWebsiteDataTypeHashSalt took 8.8333e-05 seconds
+WIPE 2 WKWebsiteDataTypeIndexedDBDatabases took 0.001551625 seconds
+WIPE 2 WKWebsiteDataTypeLocalStorage took 0.001463 seconds
+WIPE 2 WKWebsiteDataTypeMediaKeys took 0.001257917 seconds
+2026-12-27 23:25:24.391438+0000 Katla[16579:59579] [ProcessSuspension] WebContent[16972] 0x10d068100 - [sessionID=1] WebProcess::updateFreezerStatus: isFreezable=1, error=-1
+WIPE 2 WKWebsiteDataTypeMemoryCache took 0.004991042 seconds
+WIPE 2 WKWebsiteDataTypeSearchFieldRecentSearches took 0.002720125 seconds
+WIPE 2 WKWebsiteDataTypeServiceWorkerRegistrations took 0.001473583 seconds
+WIPE 2 WKWebsiteDataTypeSessionStorage took 0.000417708 seconds
+WIPE 2 WKWebsiteDataTypeWebSQLDatabases took 0.000397833 seconds
+2026-12-27 23:25:24.553682+0000 Katla[16579:59579] [ProcessSuspension] WebContent[16972] 0x10d068100 - [sessionID=1] WebProcess::updateFreezerStatus: isFreezable=1, error=-1
+WIPE 2 EVERYTHING BUT SCREEN TIME took 0.019782167 seconds
+WIPE 2 SCREEN TIME took 0.00013825 seconds
+2026-12-27 23:25:24.572459+0000 Katla[16579:59579] [ProcessSuspension] WebContent[16972] 0x10d068100 - [sessionID=1] WebProcess::updateFreezerStatus: isFreezable=1, error=-1
+WIPE 2 EVERYTHING took 43.460305708 seconds
+WIPE done 2026-12-27 23:26:08 +0000
+✔ Test whichKindHangs() passed after 45.249 seconds.
+✔ Suite WipeProbe passed after 45.254 seconds.
+✔ Test run with 1 test in 1 suite passed after 45.255 seconds.
+2026-12-27 23:26:08.573277+0000 Katla[16579:59275] [webBrowserSettings] Failed to delete web history for io.github.ilgun.katla during 0001-01-01 00:00:00 +0000 to 2026-12-27 23:25:24 +0000: Error Domain=com.apple.ScreenTimeSettings.private Code=10 "Changing the bundle identifier used to report or delete web usage data is only supported for registered web browsers. Please contact Apple Developer Support for more details on how to register at https://developer.apple.com/support/" UserInfo={NSLocalizedDescription=Changing the bundle identifier used to report or delete web usage data is only supported for registered web browsers. Please contact Apple Developer Support for more details on how to register at https://developer.apple.com/support/}
+2026-12-27 23:26:08.573791+0000 Katla[16579:64580] [webBrowserSettings] Failed to delete web history for io.github.ilgun.katla during 0001-01-01 00:00:00 +0000 to 2026-12-27 23:25:24 +0000: Error Domain=com.apple.ScreenTimeSettings.private Code=10 "Changing the bundle identifier used to report or delete web usage data is only supported for registered web browsers. Please contact Apple Developer Support for more details on how to register at https://developer.apple.com/support/" UserInfo={NSLocalizedDescription=Changing the bundle identifier used to report or delete web usage data is only supported for registered web browsers. Please contact Apple Developer Support for more details on how to register at https://developer.apple.com/support/}
+2026-12-27 23:26:08.573933+0000 Katla[16579:59217] [webBrowserSettings] Failed to delete web history for io.github.ilgun.katla during 0001-01-01 00:00:00 +0000 to 2026-12-27 23:25:24 +0000: Error Domain=com.apple.ScreenTime2026-12-27 23:26:09.260809+0000 Katla[16579:58577] [Process] WebContent process (0x1140e4c40) took 44.181338 seconds to launch
+Settings.private Code=10 "Changing the bundle identifier used to report or delete web usage data is only supported for registered web browsers. Please contact Apple Developer Support for more details on how to register at https://developer.apple.com/support/" UserInfo={NSLocalizedDescription=Changing the bundle identifier used to report or delete web usage data is only supported for registered web browsers. Please contact Apple Developer Support for more details on how to register at https://developer.apple.com/support/}
+2026-12-27 23:26:08.946798+0000 Katla[16579:59275] Failed to delete history during <_NSConcreteDateInterval: 0x13cdbc8e0> (Start Date) 0001-01-01 00:00:00 +0000 + (Duration) 63934183524.351395 seconds = (End Date) 2026-12-27 23:25:24 +0000 with ScreenTimeSettings: Error Domain=com.apple.ScreenTimeSettings.private Code=10 "Changing the bundle identifier used to report 2026-12-27 23:26:09.638490+0000 Katla[16579:58577] [cfprefsd] WebContent[18895] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.N1g61W/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/com.apple.Accessibility.plist due to No such file or directory
+2026-12-27 23:26:08.947310+0000 Katla[16579:64580] Failed to delete history during <_NSConcreteDateInterval: 0x13c103ce0> (Start Date) 0001-01-01 00:00:00 +0000 + (Duration) 63934183524.353531 seconds = (End Date) 2026-12-27 23:25:24 +0000 with ScreenTimeSettings: Error Domain=com.apple.ScreenTimeSettings.private Code=10 "Changing the bundle identifier used to report or delete web usage data is only supported for registered web browsers. Please contact Apple Developer Support for more details on how to register at https://developer.apple.com/support/" UserInfo=or delete web usage data is only supported for registered web browsers. Please contact Apple Developer Support for more details on how to register at https://developer.apple.com/support/" UserInfo={NSLocalizedDescription=Changing the bundle identifier used to report or delete web usage data is only supported for registered web browsers. Please contact Apple Developer Support for more details on how to register at https://developer.apple.com/support/}
+2026-12-27 23:26:09.616353+0000 Katla[16579:59217] Failed to delete history during <_NSConcreteDateInterval: 0x13c103a00> (Start Date) 0001-01-01 00:00:00 +0000 + (Duration) 63934183524.569740 seconds = (End Date) 2026-12-27 23:25:24 +0000 with ScreenTimeSettings: Error Domain=com.apple.ScreenTimeSettings.private Code=10 "Changing the bundle identifier used to report or delete web usage data is only supported for registered web browsers. Please contact Apple Developer Support for more details on how to register at https://developer.apple.com/support/" UserInfo={NSLocalizedDescription=Changing the bundle identifier used to report or delete web usage data is only supported for registered web browsers. Please contact Apple Developer Support for more details on how to register at https://developer.apple.com/support/}
+2026-12-27 23:26:10.155485+0000 Katla[16579:58577] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.N1g61W/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/com.apple.Accessibility.plist due to No such file or directory
+{NSLocalizedDescription=Changing the bundle identifier used to report or delete web usage data is only supported for registered web browsers. Please contact Apple Developer Support for more details on how to register at https://developer.apple.com/support/}
+2026-12-27 23:26:10.212747+0000 Katla[16579:59275] [webBrowserSe2026-12-27 23:26:10.235831+0000 Katla[16579:58577] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.N1g61W/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/.GlobalPreferences.plist due to No such file or directory
+ttings] Failed to delete web history for io.github.ilgun.katla during 0001-01-01 00:00:00 +0000 to 2026-12-27 23:25:24 +0000: Error Domain=com.apple.ScreenTimeSettings.private Code=10 "Changing the bundle identifier used to report or delete web usage data is only supported for registered web browsers. Please contact Apple Developer Support for more details on how to register at https://developer.apple.com/support/" UserInfo={NSLocalizedDescription=Changing the bundle identifier used to report or delete web usage data is only supported for registered web browsers. Please2026-12-27 23:26:10.293707+0000 Katla[16579:58577] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/0B387C92-13EB-49BD-A5B8-88760260CC03/data/Library/Preferences/ByHost/com.apple.Accessibility..plist due to No such file or directory
+ contact Apple Developer Support for more details on how to register at https://developer.apple.com/support/}
+2026-12-27 23:26:10.300502+0000 Katla[16579:58577] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/0B387C92-13EB-49BD-A5B8-88760260CC03/data/Library/Preferences/ByHost/.GlobalPreferences..plist due to No such file or directory
+2026-12-27 23:26:10.300797+0000 Katla[16579:58577] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.N1g61W/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 23:26:10.301188+0000 Katla[16579:59275] Failed to delete history during <_NSConcreteDateInterval: 0x13c102de0> (Start Date) 0001-01-01 00:00:00 +0000 + (Duration) 63934183524.570740 seconds = (End Date) 2026-12-27 23:25:24 +0000 with ScreenTimeSettings: Error Domain=com.apple.ScreenTimeSettings.private Code=10 "Changing the bundle identifier used to report or delete web usage data is only supported for registered web browsers. Please contact Apple Developer Support for more details on how to register at https://developer.apple.com/support/" UserInfo={NSLocalizedDescription=Changing the bundle identifier used to report or delete web usage data is only supported for registered web browsers. Please contact Apple Developer Support for more details on how to register at https://developer.apple.com/support/}
+2026-12-27 23:26:10.304267+0000 Katla[16579:58577] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.N1g61W/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 23:26:10.340570+0000 Katla[16579:58577] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/0B387C92-13EB-49BD-A5B8-88760260CC03/data/Library/Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 23:26:10.340678+0000 Katla[16579:58577] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/0B387C92-13EB-49BD-A5B8-88760260CC03/data/Library/Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 23:26:10.340740+0000 Katla[16579:58577] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/0B387C92-13EB-49BD-A5B8-88760260CC03/data/Library/Preferences/ByHost/com.apple.WebKit.WebContent..plist due to No such file or directory
+2026-12-27 23:26:11.732 xcodebuild[14088:49609] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-27 23:26:11.758 xcodebuild[14088:49609] [MT] IDESchemeActionDeviceRecord: versionAndBuild = 27.2 (24B91016s), error = invalidDigitCount(91016).
+2026-12-27 23:26:11.759 xcodebuild[14088:49609] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-27 23:26:11.759 xcodebuild[14088:49609] [MT] IDESchemeActionDeviceRecord: versionAndBuild = 27.2 (24B91016s), error = invalidDigitCount(91016).
+2026-12-27 23:26:11.764 xcodebuild[14088:49609] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-27 23:26:11.764 xcodebuild[14088:49609] [MT] IDESchemeActionDeviceRecord: versionAndBuild = 27.2 (24B91016s), error = invalidDigitCount(91016).
+2026-12-27 23:26:12.219 xcodebuild[14088:49609] [MT] IDETestOperationsObserverDebug: 95.783 elapsed -- Testing started completed.
+2026-12-27 23:26:12.220 xcodebuild[14088:49609] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-27 23:26:12.220 xcodebuild[14088:49609] [MT] IDETestOperationsObserverDebug: 95.783 sec, +95.783 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/_temp/out.8dfUM8/unit.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
