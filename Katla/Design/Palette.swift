@@ -16,4 +16,6 @@ enum Palette {
     static let textReceded = Color(ColorResource.textReceded)
     static let accentFill = Color(ColorResource.accentFill)
     static let link = Color(ColorResource.link)
+    /// On accentFill. textPrimary there has only 3.43 to 1; the design's images have white.
+    static let onAccent = Color.white
 }

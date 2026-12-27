@@ -510,7 +510,7 @@ struct PagePicker: View {
                 .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
-                .foregroundStyle(number == current ? Palette.textPrimary : Palette.text)
+                .foregroundStyle(number == current ? Palette.onAccent : Palette.text)
                 .frame(maxWidth: .infinity, minHeight: 52)
                 .background(number == current ? Palette.accentFill : Palette.control, in: RoundedRectangle(cornerRadius: 14))
         }
