@@ -211,16 +211,23 @@ final class OlayFoldTests: XCTestCase {
             app.swipeUp()
         }
         row.tap()
+        // The place kept is the line at the top, so the link's line is brought there. Before any
+        // scrolling the heading is 8 pt below the top of what can be seen.
+        let heading = app.staticTexts.matching(NSPredicate(
+            format: "label == %@ AND identifier == %@", "kütüphanede uyuyakalmak", "")).firstMatch
+        XCTAssertTrue(heading.waitForExistence(timeout: 30))
+        let target = heading.frame.minY - 8 + 12
         let link = app.links["okuma salonu"].firstMatch
         XCTAssertTrue(link.waitForExistence(timeout: 30))
         for _ in 0..<25 {
-            let distance = link.frame.minY - 100
+            let distance = link.frame.minY - target
             if abs(distance) <= 11 { break }
             let step = min(max(distance, -250), 250)
             let from = window.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: step > 0 ? 0.75 : 0.35))
             from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: 0, dy: -step)),
                        withVelocity: .slow, thenHoldForDuration: 0.5)
         }
+        XCTAssertLessThan(abs(link.frame.minY - target), 12, "Could not bring the line to the top")
         let top = link.frame.minY
         let narrow = row.frame.width
 
@@ -248,6 +255,8 @@ final class OlayFoldTests: XCTestCase {
         segments.element(boundBy: 3).tap()
         XCTAssertTrue(app.staticTexts.matching(identifier: "topic:trende cam kenarı").firstMatch.waitForExistence(timeout: 10))
         attach("takip-open")
+        // The check wants the phone closed after the tests.
+        fold("close", app, "olay-close", in: folder)
     }
 }
 
