@@ -144,6 +144,10 @@ final class SampleSource: PageSource {
         Channel(name: "#" + name, description: description, path: SitePath(href: "/basliklar/kanal/" + address)!)
     }
 
+    /// The five of design/screens/list-menu-pinned.png, the first pinned first.
+    static let pinned = ["#spor", "#teknoloji", "#bilim", "#edebiyat", "#yemek-içmek"]
+        .compactMap { name in channels.first { $0.name == name } }
+
     private static let channelsHTML = #"<ul id="channel-follow-list" data-login-url="/giris">"# + channels.map {
         """
         <li>

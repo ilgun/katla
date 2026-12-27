@@ -32,9 +32,7 @@ final class PinList {
         #if DEBUG
         let arguments = ProcessInfo.processInfo.arguments
         if arguments.contains("-sample"), arguments.contains("-pinned") {
-            ["#spor", "#teknoloji", "#bilim", "#edebiyat", "#yemek-içmek"]
-                .compactMap { name in SampleSource.channels.first { $0.name == name } }
-                .forEach(list.pin)
+            SampleSource.pinned.forEach(list.pin)
         }
         #endif
         return list

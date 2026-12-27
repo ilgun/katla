@@ -112,6 +112,12 @@ struct PinTests {
         #expect(names(PinList(defaults: defaults)) == ["#spor"])
     }
 
+    @Test func theSampleHasFiveToStartWith() throws {
+        let list = PinList(defaults: try store("pins-sample"))
+        SampleSource.pinned.forEach(list.pin)
+        #expect(names(list) == ["#spor", "#teknoloji", "#bilim", "#edebiyat", "#yemek-içmek"])
+    }
+
     /// The names of the keys are what later versions have to go on reading.
     @Test func theStoredFormDoesNotChange() throws {
         let defaults = try store("pins-form")
