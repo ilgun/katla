@@ -115,11 +115,12 @@ struct RootView: View {
         // Either way the list is made anew, and goes where it was.
         .onChange(of: isOneColumn) { reader.keepListPlace() }
         .onChange(of: hasTwoColumns, initial: true) {
+            // The list goes where it was: it is made anew, or its rows wrap anew at another
+            // width, and the same distance from the top would be another row.
+            reader.keepListPlace()
             if hasTwoColumns {
                 reader.widen()
             } else {
-                // A list about to be made anew goes where it was.
-                reader.keepListPlace()
                 reader.narrow()
             }
         }

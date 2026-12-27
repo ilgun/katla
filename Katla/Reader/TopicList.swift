@@ -14,6 +14,7 @@ struct TopicList: View {
     /// The rows in sight. Not view state: nothing is drawn differently as they come and go.
     private final class OnScreen {
         var rows: Set<SitePath> = []
+        var isShown = false
     }
 
     var body: some View {
@@ -54,11 +55,13 @@ struct TopicList: View {
                     reader.listTops[list] = top.path
                 }
             }
-            .onChange(of: reader.listPlace, initial: true) {
-                guard let path = reader.listPlace else { return }
-                proxy.scrollTo(path, anchor: .top)
-                reader.placedList()
+            .onChange(of: reader.listPlace, initial: true) { place(proxy) }
+            // Under a topic the list does not move when told to, so it is told again when it shows.
+            .onAppear {
+                onScreen.isShown = true
+                place(proxy)
             }
+            .onDisappear { onScreen.isShown = false }
             .onChange(of: reader.reveal, initial: true) {
                 guard let path = reader.reveal else { return }
                 // No anchor: the list moves only as far as it must.
@@ -91,6 +94,12 @@ struct TopicList: View {
         .task(id: list) {
             if reader.lists[list] == nil { await load(list) }
         }
+    }
+
+    private func place(_ proxy: ScrollViewProxy) {
+        guard let path = reader.listPlace else { return }
+        proxy.scrollTo(path, anchor: .top)
+        if onScreen.isShown { reader.placedList() }
     }
 
     /// Under the last topic of a channel while its next page is on the way, or did not come.

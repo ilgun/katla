@@ -98,6 +98,7 @@ final class ChannelFoldTests: ListSwitchCase {
         ask("close")
         XCTAssertTrue(bar.waitForExistence(timeout: 10), "Closed again, the name is the title")
 
+        Thread.sleep(forTimeInterval: 1)
         drag(from: 0.7, by: -0.16)
         let first = firstRow(under: app.navigationBars.firstMatch.frame.maxY)
         XCTAssertNotEqual(first, "topic:satrançta vezir feda etmenin verdiği o tarifsiz ve kısa süren mutluluk")
@@ -128,6 +129,9 @@ final class ChannelFoldTests: ListSwitchCase {
         from.press(forDuration: 0, thenDragTo: from.withOffset(CGVector(dx: 270, dy: 0)),
                    withVelocity: .default, thenHoldForDuration: 0)
         XCTAssertTrue(bar.waitForExistence(timeout: 10), "Not back on the channel")
+        sleep(3)
+        print("DUMP end: bar \(app.navigationBars.firstMatch.frame)")
+        for r in app.staticTexts.matching(NSPredicate(format: "identifier BEGINSWITH %@", "topic:")).allElementsBoundByIndex.prefix(6) { print("DUMP   \(r.identifier) \(r.frame)") }
         wait("the first row to be \(first)") { firstRow(under: app.navigationBars.firstMatch.frame.maxY) == first }
     }
 

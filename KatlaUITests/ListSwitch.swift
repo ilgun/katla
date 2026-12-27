@@ -68,7 +68,8 @@ class ListSwitchCase: XCTestCase {
     func firstRow(under top: CGFloat) -> String {
         let rows = app.staticTexts.matching(NSPredicate(format: "identifier BEGINSWITH %@", "topic:"))
             .allElementsBoundByIndex
-            .filter { $0.isHittable && $0.frame.minY >= top - 4 }
+            // By frame alone: asking a row that has left the screen whether it can be hit fails the test.
+            .filter { $0.frame.minY >= top - 4 }
         return rows.min { $0.frame.minY < $1.frame.minY }?.identifier ?? "none"
     }
 }
