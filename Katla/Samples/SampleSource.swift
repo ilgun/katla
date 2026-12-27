@@ -5,7 +5,8 @@ import Foundation
 /// Titles, counts and most entries are the ones in design/fixtures.json.
 final class SampleSource: PageSource {
     /// A state to hold the app in for a picture or a test: "list-loading", "list-failed", "loading",
-    /// "failed" or "empty".
+    /// "failed" or "empty". A channel's topics are a list; the channels themselves have
+    /// "channels-loading" and "channels-failed".
     private let state: String?
 
     init(state: String? = nil) {
@@ -13,15 +14,21 @@ final class SampleSource: PageSource {
     }
 
     func page(at path: SitePath) async throws -> SourcePage {
-        let isList = Feed.allCases.contains { $0.path == path }
+        let isChannels = path == Channel.listPath
+        let isList = path.isChannel || Feed.allCases.contains { $0.path == path }
         switch state {
-        case "list-loading" where isList, "loading" where !isList: try await Task.sleep(for: .seconds(3600))
-        case "list-failed" where isList, "failed" where !isList: throw PageError.offline
-        case "empty" where !isList:
+        case "list-loading" where isList, "loading" where !isList && !isChannels,
+             "channels-loading" where isChannels:
+            try await Task.sleep(for: .seconds(3600))
+        case "list-failed" where isList, "failed" where !isList && !isChannels, "channels-failed" where isChannels:
+            throw PageError.offline
+        case "empty" where !isList && !isChannels:
             let html = #"<h1 id="title" data-title="\#(Self.topics[0].0)"></h1><ul id="entry-item-list"></ul>"#
             return SourcePage(path: path, html: html)
         default: break
         }
+        if isChannels { return SourcePage(path: path, html: Self.channelsHTML) }
+        if path.isChannel { return SourcePage(path: path, html: try Self.channelHTML(at: path)) }
         if path.value.hasPrefix("/autocomplete/query") {
             return SourcePage(path: path, html: Self.completions(for: path))
         }
@@ -95,6 +102,9 @@ final class SampleSource: PageSource {
         let title: String
         if let match = path.value.firstMatch(of: /--(\d+)/), let number = Int(match.1), topics.indices.contains(number - 1) {
             title = topics[number - 1].0
+        } else if let match = path.value.firstMatch(of: /--(\d+)/), let number = Int(match.1),
+                  channelTopics.indices.contains(number - 101) {
+            title = channelTopics[number - 101].0
         } else if let match = path.value.firstMatch(of: /\/entry\/(\d+)/), let number = Int(match.1),
                   debeTitles.indices.contains(number - 900) {
             title = debeTitles[number - 900]
@@ -118,6 +128,69 @@ final class SampleSource: PageSource {
         <ul id="entry-item-list">\(items.joined())</ul>
         """
     }
+
+    /// The channels of design/screens/channels.png, in no order of ours, at addresses made the way
+    /// the site makes them: no Turkish letters, and a space for the hyphen.
+    static let channels: [Channel] = [
+        ("spor", "spor", "maçlar, transferler, tribün muhabbetleri"),
+        ("siyaset", "siyaset", "gündemin ağır kısmı"),
+        ("bilim", "bilim", "merak edenlere"),
+        ("yemek-içmek", "yemek%20icmek", "tarifler, mekânlar, çay saati"),
+        ("edebiyat", "edebiyat", "okuyanlar ve okuyacak olanlar"),
+        ("teknoloji", "teknoloji", "aletler, yazılımlar, güncellemeler"),
+        ("ilişkiler", "iliskiler", "iki kişilik meseleler"),
+        ("seyahat", "seyahat", "yol notları ve bavul derdi")
+    ].map { name, address, description in
+        Channel(name: "#" + name, description: description, path: SitePath(href: "/basliklar/kanal/" + address)!)
+    }
+
+    private static let channelsHTML = #"<ul id="channel-follow-list" data-login-url="/giris">"# + channels.map {
+        """
+        <li>
+          <button type="button" class="channel-button" data-follow-url="" data-followed="false">takip et</button>
+          <h3><a class="index-link" href="\($0.path.value)" title="\($0.description)">\($0.name)</a></h3>
+          <p>\($0.description)</p>
+        </li>
+        """
+    }.joined() + "</ul>"
+
+    /// #teknoloji is design/screens/channel.png and #seyahat is channel-empty.png. #spor has two
+    /// pages, with rows the site gives no number, and one topic that is on both.
+    private static func channelHTML(at path: SitePath) throws -> String {
+        guard let channel = channels.first(where: { path.value.split(separator: "?")[0] == $0.path.value[...] })
+        else { throw PageError.notFound }
+        let second = path.pageNumber == 2
+        let numbers: [Int] = switch channel.name {
+        case "#teknoloji": [1, 101, 102, 103]
+        case "#spor": second ? [105, 109, 110] : [104, 105, 106, 107, 108]
+        case "#seyahat": []
+        default: [5, 6, 7]
+        }
+        let items = numbers.map { number in
+            let (title, count) = number > 100 ? channelTopics[number - 101] : topics[number - 1]
+            let counter = count.isEmpty ? "" : " <small>\(count)</small>"
+            return item("/ornek-baslik--\(number)?day=2026-12-25", title + counter)
+        }
+        let more = channel.name == "#spor" && !second
+            ? #"<a class="index-link" id="quick-index-continue-link" href="\#(channel.path.value)?p=2">devamı</a>"#
+            : ""
+        return #"<nav id="partial-index"><h2 title="\#(channel.name)">\#(channel.name)</h2>"#
+            + list(items) + more + "</nav>"
+    }
+
+    /// Topics only the channels have, numbered from 101. No number where the text is empty.
+    private static let channelTopics: [(String, String)] = [
+        ("klavyenin arasına giren kırıntı", "41"),
+        ("güncellemeyi yarına ertelemek", "23"),
+        ("şarj kablosunun hep kısa gelmesi", "17"),
+        ("derbi sabahı forma ütülemek", "212"),
+        ("halı sahada kaleye geçmek", ""),
+        ("maç bitmeden stattan çıkmak", "34"),
+        ("eski bir kadroyu ezbere saymak", ""),
+        ("yokuşu bisikletten inmeden çıkmak", "9"),
+        ("tribünde çekirdek çitlemek", "18"),
+        ("spor salonuna yazılıp gitmemek", ""),
+    ]
 
     private static let topics: [(String, String)] = [
         ("katlanan telefonla kitap okumak", "128"),

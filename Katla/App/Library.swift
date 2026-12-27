@@ -32,6 +32,15 @@ final class Library {
         try PageParser.topics(in: await source.page(at: feed.path).html)
     }
 
+    func channels() async throws -> [Channel] {
+        try PageParser.channels(in: await source.page(at: Channel.listPath).html)
+    }
+
+    /// The first page is at the channel's own address, each later one at the `next` before it.
+    func channelPage(at path: SitePath) async throws -> ChannelPage {
+        try PageParser.channelPage(in: await source.page(at: path).html)
+    }
+
     func search(_ term: String) async throws -> SearchResults {
         try SearchResults.parse(await source.page(at: SearchResults.address(of: term)).html)
     }

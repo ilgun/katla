@@ -28,6 +28,32 @@ enum PageParser {
         }
     }
 
+    /// The list at "/kanallar". Never empty: a page without the list, or with none that can be
+    /// opened, is one that was not understood.
+    static func channels(in html: String) throws -> [Channel] {
+        guard let document = try? HTML(html: html, encoding: .utf8) else { throw PageError.unexpectedPage }
+        var seen = Set<SitePath>()
+        // The follow buttons are for people with an account.
+        let channels = document.xpath("//ul[@id='channel-follow-list']/li").compactMap { item -> Channel? in
+            guard let link = item.at_xpath("./h3/a[@href]"),
+                  let path = link["href"].flatMap(SitePath.init(href:)), path.isChannel,
+                  let name = link.text?.collapsingWhitespace, !name.isEmpty,
+                  seen.insert(path).inserted
+            else { return nil }
+            return Channel(name: name, description: item.at_xpath("./p")?.text?.collapsingWhitespace ?? "", path: path)
+        }
+        guard !channels.isEmpty else { throw PageError.unexpectedPage }
+        return channels
+    }
+
+    /// One page of a channel's topics. An empty list is an empty channel; no list is an error.
+    static func channelPage(in html: String) throws -> ChannelPage {
+        let rows = try topics(in: html)
+        let link = (try? HTML(html: html, encoding: .utf8))?.at_xpath("//a[@id='quick-index-continue-link']")
+        let next = link?["href"].flatMap(SitePath.init(href:))
+        return ChannelPage(topics: rows, next: next?.isChannel == true ? next : nil)
+    }
+
     static func topicPage(in page: SourcePage) throws -> TopicPage {
         guard let document = try? HTML(html: page.html, encoding: .utf8),
               let heading = document.at_xpath("//h1[@id='title']")

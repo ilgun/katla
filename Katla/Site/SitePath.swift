@@ -65,6 +65,9 @@ struct SitePath: Hashable {
 
     var isTopic: Bool { path.wholeMatch(of: /\/[^\/]+--\d+/) != nil }
 
+    /// A channel's list of topics, in either of the site's two forms.
+    var isChannel: Bool { path.wholeMatch(of: /\/basliklar\/(m\/)?kanal\/[^\/]+/) != nil }
+
     var isFiltered: Bool { queryNames.contains("a") || queryNames.contains("day") }
 
     func page(_ number: Int) -> SitePath {
