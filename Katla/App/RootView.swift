@@ -181,14 +181,16 @@ struct RootView: View {
           // The system draws no line between the columns on this background. Over the whole stack,
           // so the settings, the search and the saved topics have it too.
           .overlay(alignment: .trailing) {
-              if isOpen {
+              // Held like a book the fold is the line between them.
+              if isOpen, book == nil {
                   Palette.separator
                       .frame(width: 1)
                       .ignoresSafeArea(edges: .vertical)
                       .allowsHitTesting(false)
               }
           }
-          .safeAreaPadding(.trailing, clear)
+          // Padding and not a safe area: a list's rows run on into a safe area, and can be pressed there.
+          .padding(.trailing, clear)
           .navigationSplitViewColumnWidth(min: half ?? 260, ideal: half ?? 312, max: half ?? 380)
         } detail: {
             NavigationStack(path: topicRoutes) {
@@ -207,7 +209,7 @@ struct RootView: View {
                     }
                 }
             }
-            .safeAreaPadding(.leading, clear)
+            .padding(.leading, clear)
         }
         .navigationSplitViewStyle(.balanced)
     }
