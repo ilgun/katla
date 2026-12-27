@@ -414,8 +414,9 @@ purpose.
 
 ### Never met the live site
 
-The marks for signed in and signed out, `/giris` leading to `/`, `/terk`, the site's check during
-signing in, and signing in through Google or Apple (a page that wants a new window opens in the same
+The marks for signed in (a link to the reader's own page inside `#top-navigation`) were taken from
+real pages looked at in a browser; Katla itself has never asked the site for them. Also unproven:
+`/giris` leading to `/`, `/terk`, the site's check during signing in, and signing in through Google or Apple (a page that wants a new window opens in the same
 one, which such a sign-in may not accept).
 
 ### Differences from the images

@@ -74,31 +74,50 @@ struct SignInTests {
 
     // MARK: - The marks
 
+    /// The site's bar of an invented page, signed in.
+    private nonisolated static let bar = """
+        <div id="top-navigation"><ul>
+          <li class="buddy"><a href="/basliklar/m/takip">takip</a></li>
+          <li class="not-mobile"><a href="/biri/ornek-okur" title="ornek okur">ben</a></li>
+        </ul></div>
+        """
+
     @Test(arguments: [
-        #"<ul><li class="buddy"><a href="/biri/ornek-okur" title="ornek okur">ben</a></li></ul>"#,
-        #"<ul><li class="mobile-only buddy"><a href="/biri/ornek-okur">  ornek  okur </a></li></ul>"#,
-        #"<ul><li class="buddy not-mobile"><a href="/biri/ornek-okur" title=" ">ornek okur</a></li></ul>"#,
+        bar,
+        // Without a title, the name is the end of the address, where a space is a "-".
+        #"<nav id="top-navigation"><a href="/biri/ornek-okur">ben</a></nav>"#,
+        #"<div id="top-navigation"><a href="/biri/%6Frnek-okur?x=1" title=" ">ben</a></div>"#,
     ])
-    func signedInByTheNameTheSiteShows(_ html: String) {
+    func signedInByTheNameInTheSitesBar(_ html: String) {
         #expect(SignedInMarks.read(html) == .signedIn("ornek okur"))
     }
 
     @Test func signedOutByTheLoginLink() {
         #expect(SignedInMarks.read(#"<a id="top-login-link" href="/giris">giriş</a>"#) == .signedOut)
         // Both: not signed in.
-        #expect(SignedInMarks.read(
-            #"<a id="top-login-link">giriş</a><li class="buddy"><a href="/biri/x">x</a></li>"#) == .signedOut)
+        #expect(SignedInMarks.read(#"<a id="top-login-link">giriş</a>"# + Self.bar) == .signedOut)
     }
 
     @Test(arguments: [
         "", "<ul class=\"topic-list\"><li><a href=\"/a--1\">a</a></li></ul>",
-        // An author's link is not the reader's own, and neither is a class that only contains the word.
-        #"<a href="/biri/ornek-yazar">ornek yazar</a>"#,
-        #"<li class="buddy-list"><a href="/biri/ornek-yazar">ornek yazar</a></li>"#,
-        #"<li class="buddy"><a href="/biri/x"></a></li>"#,
+        #"<div id="top-navigation"><ul><li class="buddy"><a href="/basliklar/m/takip">takip</a></li></ul></div>"#,
+        #"<div id="top-navigation"><a href="/biri/">ben</a></div>"#,
     ])
     func neitherMarkProvesNothing(_ html: String) {
         #expect(SignedInMarks.read(html) == .unknown)
+    }
+
+    @Test func authorsOfEntriesAreNotTheReader() {
+        let topic = """
+            <ul id="entry-item-list">
+              <li data-id="1" data-author="ornek yazar">
+                <div class="content">bir entry</div>
+                <footer><a class="entry-author" href="/biri/ornek-yazar" title="ornek yazar">ornek yazar</a></footer>
+              </li>
+              <li class="buddy not-mobile"><a href="/biri/baska-yazar" title="baska yazar">baska yazar</a></li>
+            </ul>
+            """
+        #expect(SignedInMarks.read(topic) == .unknown)
     }
 
     // MARK: - The state
@@ -350,7 +369,7 @@ struct SignInTests {
 
     @Test func theFrontPageSaysWhoIsSignedIn() async throws {
         let asked = Asked()
-        let session = session(asked, body: #"<li class="buddy"><a href="/biri/o" title="ornek okur">ben</a></li>"#)
+        let session = session(asked, body: Self.bar)
         let request = Task { try await session.page(at: SitePath(href: "/debe")!) }
         try await wait { session.needsReader }
         session.standInPassed()
