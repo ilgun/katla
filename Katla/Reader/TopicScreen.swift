@@ -102,7 +102,9 @@ struct TopicScreen: View {
                         .frame(minHeight: 32)
                 }
                 ForEach(state.entries) { entry in
-                    EntryView(entry: entry, reader: reader, marked: keeper.marked, keeper: keeper)
+                    EntryView(
+                        entry: entry, reader: reader, marked: keeper.marked, keeper: keeper,
+                        isOnTable: tableFold != nil)
                 }
                 if page.count > 1 { pager(for: page) }
             }
@@ -370,10 +372,8 @@ struct EntryView: View {
     /// None where no place is kept.
     var keeper: PlaceKeeper?
     var showsAuthor = true
-
-    @Environment(\.tableFold) private var tableFold
-
-    private var isOnTable: Bool { tableFold != nil }
+    /// Handed in: read here from the environment it would draw every entry again as the screen is.
+    var isOnTable = false
 
     var body: some View {
         #if DEBUG
