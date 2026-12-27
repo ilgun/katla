@@ -98,9 +98,9 @@ final class BackSwipeTests: XCTestCase {
         let read = row(readTitle, in: app)
         XCTAssertTrue(read.waitForExistence(timeout: 30))
         read.tap()
-        let entry = entry(readStart, in: app)
-        swipeBack(on: entry)
-        XCTAssertTrue(entry.waitForNonExistence(timeout: 10), "The swipe did not go back")
+        let text = entry(readStart, in: app)
+        swipeBack(on: text)
+        XCTAssertTrue(text.waitForNonExistence(timeout: 10), "The swipe did not go back")
         wait(until: read, isHittable: true)
 
         let other = row("formula 1", in: app)
