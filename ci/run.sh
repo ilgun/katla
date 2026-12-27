@@ -119,9 +119,17 @@ ui() { # [Class/test], or several with spaces between
   return "$result"
 }
 
+# hinge sometimes cannot read the displays of a busy simulator (run 52030141370). That says nothing
+# about the app, so ask again.
 shoot() {
+  local try
   sleep 3
-  hinge screenshot "$out/$1.png"
+  for try in 1 2 3; do
+    if hinge screenshot "$out/$1.png"; then return; fi
+    echo "No picture of $1 at try $try"
+    sleep 10
+  done
+  return 1
 }
 
 start() {
