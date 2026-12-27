@@ -8,6 +8,11 @@ struct KatlaApp: App {
 
     init() {
         Typeface.register()
+        #if DEBUG
+        // For the UI tests that open the system's overflow menu: its animation is not reported as
+        // finished on the check's Macs, and XCTest then waits 60 s before and after the next tap.
+        if ProcessInfo.processInfo.arguments.contains("-still") { UIView.setAnimationsEnabled(false) }
+        #endif
     }
 
     var body: some Scene {
