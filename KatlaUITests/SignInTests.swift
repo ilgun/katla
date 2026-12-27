@@ -45,8 +45,17 @@ final class SignInUITests: XCTestCase {
 
         signIn.tap()
         goOn.tap()
+        XCTAssertTrue(app.webViews.textFields.firstMatch.waitForExistence(timeout: 30))
+        let still = app.buttons["Vazgeç"].frame
         fill("ornek okur", password, in: app)
         attach("sign-in-page")
+        // Under the keyboard nothing has moved, and everything on the page can be scrolled to.
+        XCTAssertEqual(app.buttons["Vazgeç"].frame, still, "The screen made room for the keyboard")
+        reachEverything(in: app)
+        // The check mark over the keyboard brings Vazgeç back.
+        app.buttons["Bitti"].tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["Vazgeç"].isHittable)
         app.webViews.buttons["Giriş yap"].tap()
 
         let name = app.staticTexts["ornek okur"]
@@ -158,6 +167,9 @@ final class SignInFoldTests: XCTestCase {
             attach("sign-in-page-\(next)")
         }
         pose("open")
+        fields.secureTextFields.firstMatch.tap()
+        reachEverything(in: app)
+        attach("sign-in-page-keyboard")
         fields.buttons["Giriş yap"].tap()
         let name = app.staticTexts["ornek okur"]
         XCTAssertTrue(name.waitForExistence(timeout: 30), "Not signed in")
@@ -200,6 +212,39 @@ extension XCTestCase {
         let secure = app.webViews.secureTextFields.firstMatch
         secure.tap()
         secure.typeText(secret)
+    }
+
+    /// Both fields and the button of the invented page, each scrolled to between the address and
+    /// the keyboard, from the end of the page.
+    @MainActor
+    fileprivate func reachEverything(in app: XCUIApplication) {
+        let page = app.webViews.firstMatch
+        for element in [
+            page.staticTexts["uydurma sayfanın devamı"], page.textFields.firstMatch,
+            page.secureTextFields.firstMatch, page.buttons["Giriş yap"]
+        ] {
+            reach(element, in: app)
+        }
+    }
+
+    @MainActor
+    private func reach(_ element: XCUIElement, in app: XCUIApplication) {
+        let done = app.buttons["Bitti"]
+        XCTAssertTrue(done.waitForExistence(timeout: 10), "No keyboard")
+        let page = app.webViews.firstMatch
+        let top = page.frame.minY
+        let bottom = done.frame.minY - 5
+        for _ in 0..<10 {
+            let frame = element.frame
+            if frame.minY >= top, frame.maxY <= bottom { return }
+            let step = min(max(frame.midY - (top + bottom) / 2, -100), 100)
+            // In the page's margin, where no field is.
+            let from = page.coordinate(withNormalizedOffset: .zero)
+                .withOffset(CGVector(dx: 6, dy: (bottom - top) / 2))
+            from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: 0, dy: -step)),
+                       withVelocity: .slow, thenHoldForDuration: 0.3)
+        }
+        XCTFail("Not reachable between \(top) and \(bottom): \(element) at \(element.frame)")
     }
 
     /// Every display, since the unfolded phone draws the app on the second one.
