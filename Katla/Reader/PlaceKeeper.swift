@@ -27,8 +27,6 @@ final class PlaceKeeper {
     @ObservationIgnored private var isScrolling = false
     /// Scrolls still allowed to put the place back; none when there is nothing to do.
     @ObservationIgnored private var tries = 0
-    /// Set by a step, whose scroll no phase reports.
-    @ObservationIgnored private var hasStepped = false
     /// Putting back after a block, which moves nothing the reader did and so marks nothing.
     @ObservationIgnored private var isQuiet = false
     /// Where the last of those scrolls went.
@@ -76,35 +74,8 @@ final class PlaceKeeper {
         let moved = isScrolling && tries == 0 ? abs(offset - viewport.offset) : 0
         viewport.offset = offset
         guard viewport.width > 0 else { return moved }
-        if tries > 0 {
-            restoreSoon()
-        } else if hasStepped {
-            hasStepped = false
-            note(evenWhenStill: true)
-        } else {
-            note()
-        }
+        if tries > 0 { restoreSoon() } else { note() }
         return moved
-    }
-
-    /// A screen on or back, keeping one line of the one before. `visible` is the height that can be
-    /// read, `end` the last offset there is.
-    func step(_ direction: CGFloat, visible: CGFloat, end: CGFloat) {
-        tries = 0
-        pending?.cancel()
-        hasStepped = true
-        position.scrollTo(y: Self.offset(after: viewport.offset, direction, visible: visible, line: linePitch, end: end))
-    }
-
-    static func offset(after offset: CGFloat, _ direction: CGFloat, visible: CGFloat, line: CGFloat, end: CGFloat) -> CGFloat {
-        min(max(offset + direction * max(visible - line, line), 0), max(end, 0))
-    }
-
-    /// From one line to the next, as the entries are set.
-    private var linePitch: CGFloat {
-        lines.values.lazy.compactMap { own in
-            zip(own, own.dropFirst()).first { $0.paragraph == $1.paragraph }.map { $1.top - $0.top }
-        }.first ?? 28
     }
 
     func see(edge: CGFloat, width: CGFloat) {

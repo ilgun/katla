@@ -7,7 +7,6 @@ struct AuthorScreen: View {
     @Environment(Library.self) private var library
     @Environment(ReaderState.self) private var reader
     @Environment(\.isOpenLayout) private var isOpen
-    @Environment(\.tableFold) private var tableFold
 
     private var state: AuthorState { reader.author(of: screen) }
 
@@ -21,7 +20,7 @@ struct AuthorScreen: View {
                 } else if let entries = state.entries {
                     ForEach(entries) { item in
                         title(item)
-                        EntryView(entry: item.entry, reader: reader, showsAuthor: false, isOnTable: tableFold != nil)
+                        EntryView(entry: item.entry, reader: reader, showsAuthor: false)
                     }
                 } else if let failure = state.failure {
                     FailureView(title: "Yazar sayfası açılamadı", message: failure) { state.retry() }

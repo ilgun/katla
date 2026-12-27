@@ -138,7 +138,7 @@ switches, still fails it, and leaves a sample, the displays' state and pictures 
   submission.
 - 5: search, author pages (names are plain text until then), saved topics, offline copies,
   settings.
-- 6: portrait, book (equal columns), table, Split View multitasking.
+- 6: portrait, Split View multitasking.
 
 ### Choices made
 
@@ -310,37 +310,36 @@ it too. Also untried on the site: the name's form in an address, and a saved run
 - A real phone, the live site, VoiceOver.
 - Very long saved topics. A kept place on author pages (topics and saved topics keep theirs).
 
-## Milestone 6: portrait, book, table
+## Milestone 6: portrait
 
 Branch `milestone-6`, pull request 16 into `main`.
+
+### Book and table: built and taken out again
+
+Two modes for a half-folded phone, a book (equal columns) and a table (entries above the fold, buttons
+under it), were built here. On 27 December 2026 the owner dropped both.
+Half folded, the app shows what it shows open. Do not build them again.
 
 ### Done
 
 - Portrait: one column, in a navigation stack of its own over the same state (a split view cannot
   be collapsed by asking). The list is its root; topics, linked pages and panels lie over it.
-- Held like a book: equal columns, each kept off the fold. No line between them: the fold is the line.
-- On a table: entries above the fold; under it two buttons that move a screen less one line, and the
-  next three topics. The bar names the topic. Sheets lie under the fold. The list, panels and the
-  site's check stay above it.
-- The window's shape and the active fold decide the layout, never the device or its orientation.
+- The window's shape decides the layout, never the device or its orientation.
 - The line being read, the topic, page, list position, panels, sheets and a pushed author page
   survive every change of pose.
 - The thin line between the columns is there under settings, search and saved topics too.
 
 ### Checked on the simulator
 
-`PoseTests`, run by `ci/run.sh folds`: the same words at the same height through open, portrait,
-table, book, flat and closed; the table buttons; and no control on the fold in table and book, for
-the list, a topic, the page and report sheets, the block alert, an author, settings, blocked
-authors, saved and search.
+`PoseTests`, run by `ci/run.sh folds`: one column in portrait, one swipe back, also after next topic,
+and the same words at the same height through open, portrait, wide and closed, half folding and
+flattening on the way.
 
 ### Not checked
 
 - A real phone, the live site, VoiceOver.
 - Split View multitasking: the simulator's tooling cannot make it. Safe areas and the size class
   handle it by construction.
-- The site's own check in a partly folded pose.
-- Very large text under a table's fold.
 - A kept place on author pages: turning or folding can return them to their top. Not cheap with the
   keeper, which is made for topics.
 - Not built: one column at accessibility text sizes (`ax-open`). It belongs to milestone 7.
@@ -353,24 +352,10 @@ rounds, and the check has three parts. The poses run in the folds part.
 
 ### What the first full check showed
 
-Run 52041553198 on `fbbffbe` was red in `folds`, two tests. Both are explained.
+Run 52041553198 on `fbbffbe` was red in `folds`, two tests, one of them since removed.
 
 - `FoldTests`: the test's scroll helper kept dragging 9.8 pt, which the system ignores. It now stops
   within 11 pt and still asserts 12. It held in run 52051793257 on `6ca5d54` at both text sizes.
-- `testNothingTappableSitsOnTheFold`: no fold 30 s after "half". Very likely the simulator: hinge's
-  own script says a busy Mac can leave a process without CoreMotion updates although the hinge moved,
-  and the app reads the same source. Not reproduced: flat, upright, half showed the fold in every
-  round, 12 of them under 12 `yes` processes (hinge at 94 to 97 degrees). The same test passed in run
-  52051793257, through all ten screens in book. The test now asks what the system reports at that
-  moment: it moves the phone again, at most three times, only when the app was told nothing, and fails
-  at once when the app was told and shows nothing.
-- A search button that seemed lost while probing was the probe's own doing: the app had already gone
-  back to the list, and the extra swipe opened a row.
-
-### Table text
-
-Entries are 22 on 35 while the phone stands on a table (`entryTable` in the tokens). The same words
-stay put through table, flat and back, and a screen step moves one screen less one 35 pt line.
 
 ### Menus in UI tests
 

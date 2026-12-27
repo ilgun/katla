@@ -3,7 +3,7 @@
 name: Warm Mac
 on:
   push:
-    branches: [warm-mac, warm-mac-2] # the second one for a second branch, see ci/mac.sh
+    branches: [warm-mac, warm-mac-2, warm-mac-3] # the others for more branches, see ci/mac.sh
 permissions:
   contents: write # to put results on the "mac-results" branch
 concurrency:
