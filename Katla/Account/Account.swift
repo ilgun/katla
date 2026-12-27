@@ -8,6 +8,8 @@ protocol AccountSite: AnyObject {
     func whoIsSignedIn() async -> SignedInMarks
     /// Asks the site to end the session, and whatever comes of it removes the site's data here.
     func endSession() async
+    /// Done once what a sign-out of an earlier launch left behind has been removed.
+    func finishLeaving() async
     func makeSignInPage() -> SignInPage
 }
 
@@ -37,9 +39,17 @@ final class Account {
     /// Goes up when an answer still on its way no longer counts.
     @ObservationIgnored private var generation = 0
     @ObservationIgnored private var hasAskedAtOpening = false
+    /// The sign-in page has led elsewhere.
+    @ObservationIgnored private var hasPassedSignIn = false
+    /// The site has not yet said who came out of the sign-in page.
+    @ObservationIgnored private var isOwedAnswer = false
+    @ObservationIgnored private var signOuts = 0
     /// Done when the last sign-out is.
     @ObservationIgnored private(set) var leaving: Task<Void, Never>?
 
+    /// Set from the tap on Çıkış yap until the site's data is gone, so that a launch after an app
+    /// that ended in between removes it.
+    static let leavingKey = "account.leaving"
     private static let nameKey = "account.name"
     private static let endedKey = "account.ended"
 
@@ -85,26 +95,54 @@ final class Account {
     func openSignInPage() {
         guard page == nil, let site else { return }
         let page = site.makeSignInPage()
-        page.onLoaded = { [weak self] in self?.ask() }
+        page.onPage = { [weak self] in self?.pageArrived() }
+        hasPassedSignIn = false
         self.page = page
         Task {
             // A sign-out still on its way would remove the new session.
             await leaving?.value
+            await site.finishLeaving()
             if self.page === page { page.start() }
         }
     }
 
-    /// Vazgeç: nothing changes, also not by an answer that is still on its way.
+    /// Vazgeç. A reader who got past the sign-in page may be signed in, so the site is asked once
+    /// more; otherwise nothing changes, also not by an answer that is still on its way.
     func closeSignInPage() {
         forgetQuestions()
         page?.stop()
         page = nil
+        if hasPassedSignIn {
+            hasPassedSignIn = false
+            isOwedAnswer = true
+            ask()
+        }
+    }
+
+    /// The reader is back in the app: a question that failed is asked again.
+    func cameBack() {
+        if isOwedAnswer { ask() }
     }
 
     func signOut() {
         forgetQuestions()
+        isOwedAnswer = false
+        defaults.set(true, forKey: Self.leavingKey)
         state = .signedOut
-        leaving = Task { [site] in await site?.endSession() }
+        signOuts += 1
+        let mine = signOuts
+        leaving = Task { [site] in
+            guard let site else { return }
+            await site.endSession()
+            // Not while a later sign-out is still on its way.
+            if mine == signOuts { defaults.removeObject(forKey: Self.leavingKey) }
+        }
+    }
+
+    private func pageArrived() {
+        hasPassedSignIn = true
+        isOwedAnswer = true
+        ask()
     }
 
     /// Neither the answer on its way counts nor a question waiting to follow it.
@@ -133,6 +171,7 @@ final class Account {
     }
 
     private func take(_ marks: SignedInMarks) {
+        if marks != .unknown { isOwedAnswer = false }
         switch marks {
         case .signedIn(let name):
             state = .signedIn(name)

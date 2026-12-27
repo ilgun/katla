@@ -20,7 +20,8 @@ struct SignInSheet: View {
             }
             .safeAreaInset(edge: .bottom) {
                 VStack(spacing: 8) {
-                    button("Siteye geç", fill: Palette.accentFill) {
+                    // White, as drawn: the usual text colour is too faint on this green.
+                    button("Siteye geç", text: .white, fill: Palette.accentFill) {
                         dismiss()
                         account.openSignInPage()
                     }
@@ -39,11 +40,13 @@ struct SignInSheet: View {
         }
     }
 
-    private func button(_ title: LocalizedStringKey, fill: Color, action: @escaping () -> Void) -> some View {
+    private func button(
+        _ title: LocalizedStringKey, text: Color = Palette.textPrimary, fill: Color, action: @escaping () -> Void
+    ) -> some View {
         Button(action: action) {
             Text(title)
                 .font(Typeface.button)
-                .foregroundStyle(Palette.textPrimary)
+                .foregroundStyle(text)
                 .frame(maxWidth: .infinity, minHeight: 50)
                 .background(fill, in: Capsule())
         }

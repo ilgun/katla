@@ -17,6 +17,8 @@ final class SampleAccountSite: AccountSite {
         isSignedIn = false
     }
 
+    func finishLeaving() async {}
+
     func makeSignInPage() -> SignInPage {
         let page = SignInPage(address: Self.address)
         page.invented = (Self.form, Self.after, { [weak self] in self?.isSignedIn = true })

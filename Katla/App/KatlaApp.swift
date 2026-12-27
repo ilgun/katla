@@ -2,6 +2,7 @@ import SwiftUI
 
 @main
 struct KatlaApp: App {
+    @Environment(\.scenePhase) private var scenePhase
     @State private var library = Library.forLaunch()
     @State private var saved = SavedStore.forLaunch()
     @State private var reader = ReaderState(blocks: .forLaunch())
@@ -28,6 +29,9 @@ struct KatlaApp: App {
                     account.attach(library.session)
                 }
                 .environment(reader)
+                .onChange(of: scenePhase) {
+                    if scenePhase == .active { account.cameBack() }
+                }
         }
     }
 }

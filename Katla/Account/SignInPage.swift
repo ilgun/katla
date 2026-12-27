@@ -15,8 +15,8 @@ final class SignInPage: NSObject {
     private(set) var address: URL
     /// Nothing could be shown at all.
     private(set) var hasFailed = false
-    /// A page that is not the sign-in page has finished loading.
-    @ObservationIgnored var onLoaded: (() -> Void)?
+    /// A page that is not the sign-in page has arrived, and again when it has finished loading.
+    @ObservationIgnored var onPage: (() -> Void)?
     @ObservationIgnored private let signIn: URL
     @ObservationIgnored private var watch: NSKeyValueObservation?
     @ObservationIgnored private var hasShown = false
@@ -58,7 +58,7 @@ final class SignInPage: NSObject {
     }
 
     func stop() {
-        onLoaded = nil
+        onPage = nil
         webView.stopLoading()
     }
 
@@ -127,11 +127,17 @@ extension SignInPage: WKNavigationDelegate, WKUIDelegate {
         hasShown = true
         hasFailed = false
         showAddress()
+        // Not only when loaded: a page with advertisements can take long to finish.
+        reportPage()
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         showAddress()
-        if let url = webView.url, !Self.isSignIn(url, of: signIn) { onLoaded?() }
+        reportPage()
+    }
+
+    private func reportPage() {
+        if let url = webView.url, !Self.isSignIn(url, of: signIn) { onPage?() }
     }
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: any Error) {

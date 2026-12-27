@@ -10,13 +10,42 @@ extension WebSession: AccountSite {
     }
 
     func endSession() async {
-        _ = try? await quietWholePage(at: Self.leave)
+        await Self.wait(atMost: leaveLimit) { [weak self] in
+            _ = try? await self?.quietWholePage(at: Self.leave)
+        }
         await Self.removeSiteData(from: webView.configuration.websiteDataStore)
         forgetOpening()
     }
 
     func makeSignInPage() -> SignInPage {
         SignInPage(address: SignInPage.siteAddress)
+    }
+
+    /// Returns when `work` is done, or after `limit` with `work` cancelled. A task group would
+    /// wait for work that cannot be cancelled, such as opening the site.
+    private static func wait(atMost limit: Duration, for work: @escaping @MainActor () async -> Void) async {
+        let once = Once()
+        await withCheckedContinuation { continuation in
+            once.continuation = continuation
+            let task = Task {
+                await work()
+                once.resume()
+            }
+            Task {
+                try? await Task.sleep(for: limit)
+                task.cancel()
+                once.resume()
+            }
+        }
+    }
+
+    private final class Once {
+        var continuation: CheckedContinuation<Void, Never>?
+
+        func resume() {
+            continuation?.resume()
+            continuation = nil
+        }
     }
 
     /// The store is this app's own and holds only what the site's pages left, so all of it goes,

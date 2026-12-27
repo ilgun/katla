@@ -23,6 +23,10 @@ final class WebSession: NSObject, PageSource {
     @ObservationIgnored private var mainFrameStatus = 0
     @ObservationIgnored private var mainFrameIsChallenge = false
     @ObservationIgnored private var hasContentRules = false
+    /// Removes what a sign-out of an earlier launch could not, before the site is opened.
+    @ObservationIgnored private var leftover: Task<Void, Never>?
+    /// How long signing out waits for the site, opening it included.
+    @ObservationIgnored var leaveLimit = Duration.seconds(5)
 
     private enum State { case idle, opening, ready }
 
@@ -40,7 +44,11 @@ final class WebSession: NSObject, PageSource {
     }
     #endif
 
-    override init() {
+    override convenience init() {
+        self.init(defaults: LaunchDefaults.current)
+    }
+
+    init(defaults: UserDefaults) {
         let configuration = WKWebViewConfiguration()
         configuration.websiteDataStore = .default()
         configuration.defaultWebpagePreferences.preferredContentMode = .mobile
@@ -48,6 +56,16 @@ final class WebSession: NSObject, PageSource {
         webView = WKWebView(frame: .zero, configuration: configuration)
         super.init()
         webView.navigationDelegate = self
+        if defaults.bool(forKey: Account.leavingKey) {
+            leftover = Task { [store = configuration.websiteDataStore] in
+                await Self.removeSiteData(from: store)
+                defaults.removeObject(forKey: Account.leavingKey)
+            }
+        }
+    }
+
+    func finishLeaving() async {
+        await leftover?.value
     }
 
     func page(at path: SitePath) async throws -> SourcePage {
@@ -83,6 +101,9 @@ final class WebSession: NSObject, PageSource {
 
     private func quiet(_ path: SitePath, asWholePage: Bool) async throws -> SourcePage {
         try await open(asking: false)
+        // Nobody waits any more for a sign-out that took too long, and it must not reach a later
+        // session.
+        if asWholePage { try Task.checkCancellation() }
         let session = openings
         let (response, address) = try await fetch(path, asWholePage: asWholePage)
         guard !response.isChallenge else {
@@ -116,6 +137,8 @@ final class WebSession: NSObject, PageSource {
     }
 
     private func load() async {
+        await leftover?.value
+        guard state == .opening else { return }
         #if DEBUG
         if let standIn {
             standIn.show(webView)
