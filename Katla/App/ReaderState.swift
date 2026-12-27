@@ -168,6 +168,11 @@ final class ReaderState {
 
     func step(_ offset: Int) {
         guard let path = neighbor(offset) else { return }
+        go(to: path)
+    }
+
+    /// Another topic of this list, taken from the topic itself: the list shows it too.
+    func go(to path: SitePath) {
         selection = path
         reveal = path
         // A list made anew shows this one too.

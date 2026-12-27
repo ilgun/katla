@@ -62,6 +62,11 @@ struct TopicScreen: View {
                 }
             })
             .task(id: state.request) { await state.load(from: library) }
+            // The title going from over the entries, or coming back, moves them without a new width.
+            .onChange(of: tableFold == nil) {
+                keeper.watch(state)
+                keeper.entriesChanged()
+            }
             // Out here: the column of entries goes while all of them are hidden.
             .onChange(of: reader.blocks.names) {
                 keeper.watch(state)
@@ -88,8 +93,7 @@ struct TopicScreen: View {
             }
         } else if let page = state.page {
             column {
-                // On a table the bar over the entries names the topic.
-                if tableFold == nil { heading }
+                heading
                 if page.path.isFiltered { filterLine }
                 if let copy = page.copy {
                     Text(copy)
@@ -241,7 +245,13 @@ struct TopicScreen: View {
         }
     }
 
+    @ViewBuilder
     private var heading: some View {
+        // On a table the bar over the entries names the topic.
+        if tableFold == nil { titleText }
+    }
+
+    private var titleText: some View {
         Text(title)
             .font(isOpen ? Typeface.topicTitleOpen : Typeface.topicTitle)
             .foregroundStyle(Palette.textPrimary)

@@ -8,6 +8,7 @@ nonisolated struct WindowShape: Equatable {
     var fold: CGRect?
     /// Where the window's content ends, above the home indicator.
     var bottom: CGFloat = 0
+    var width: CGFloat = 0
 
     init(isLandscape: Bool = true, fold: CGRect? = nil) {
         self.isLandscape = isLandscape
@@ -18,10 +19,14 @@ nonisolated struct WindowShape: Equatable {
         let origin = geometry.frame(in: .global).origin
         isLandscape = geometry.size.width > geometry.size.height
         bottom = origin.y + geometry.size.height
+        width = geometry.size.width
         // Only a fold that is in use: flat, the region is there but inactive, and is not returned.
         fold = geometry.reservedRegions(kind: .division).first?.frame.offsetBy(dx: origin.x, dy: origin.y)
     }
 
+    /// Higher than wide and as wide as an open phone. A closed one is as tall, and for a moment
+    /// after it opens this may still be its shape.
+    var isUpright: Bool { !isLandscape && width > 500 }
     /// Standing on a table: the fold lies across.
     var tableFold: CGRect? { fold.flatMap { $0.width > $0.height ? $0 : nil } }
     /// Held like a book: the fold runs from top to bottom.
@@ -48,10 +53,12 @@ struct AboveFold<Below: View>: ViewModifier {
         VStack(spacing: 0) {
             content
             if let fold {
-                below
+                ScrollView {
+                    below.frame(maxWidth: .infinity)
+                }
+                    .scrollBounceBehavior(.basedOnSize)
                     // Nothing on the fold itself.
                     .padding(.top, fold.height)
-                    .frame(maxWidth: .infinity, alignment: .top)
                     .frame(height: height, alignment: .top)
                     .background(Palette.background)
             }

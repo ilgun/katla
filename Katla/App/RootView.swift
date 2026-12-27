@@ -24,7 +24,7 @@ struct RootView: View {
     private var isRegular: Bool { sizeClass == .regular }
     /// Higher than wide, or standing on a table: one column, as the design has it. A split view
     /// cannot be collapsed by asking, so it is a stack of its own.
-    private var isOneColumn: Bool { isRegular && (window.tableFold != nil || !window.isLandscape) }
+    private var isOneColumn: Bool { isRegular && (window.tableFold != nil || window.isUpright) }
     private var hasTwoColumns: Bool { isRegular && !isOneColumn }
 
     var body: some View {
@@ -32,6 +32,11 @@ struct RootView: View {
             if let session = library.session {
                 // Always in the window, so the page keeps running; only its place changes.
                 VerificationView(session: session)
+                    // Its buttons and the site's own stay off the fold: above it on a table, and on
+                    // the left of a book.
+                    .aboveFold()
+                    .padding(.trailing, hasTwoColumns ? window.bookFold.map { max(window.width - $0.minX, 0) } ?? 0 : 0)
+                    .background(Palette.background)
                     .zIndex(session.needsReader ? 1 : -1)
                     .accessibilityHidden(!session.needsReader)
             }
@@ -82,7 +87,13 @@ struct RootView: View {
         }
         #endif
         .tint(Palette.textPrimary)
-        .onGeometryChange(for: WindowShape.self) { WindowShape($0) } action: { window = $0 }
+        // Measured behind everything and past the keyboard, which would otherwise make a tall window
+        // wide while the reader types.
+        .background {
+            Color.clear
+                .onGeometryChange(for: WindowShape.self) { WindowShape($0) } action: { window = $0 }
+                .ignoresSafeArea(.keyboard)
+        }
         // The fold's angle moves nothing: only whether there is a fold, and where.
         .animation(nil, value: window)
         .environment(\.listCanFade, hasTwoColumns)
@@ -96,6 +107,8 @@ struct RootView: View {
                 splits += 1
             }
         }
+        // Either way the list is made anew, and goes where it was.
+        .onChange(of: isOneColumn) { reader.keepListPlace() }
         .onChange(of: hasTwoColumns, initial: true) {
             if hasTwoColumns {
                 reader.widen()
@@ -130,7 +143,7 @@ struct RootView: View {
             ReportSheet(entry: entry, author: author)
                 .presentationDetents(detents([.large]))
                 // Open, on the side of the entries it is about.
-                .presentationPlacement(sizeClass == .regular ? .trailing : .automatic)
+                .presentationPlacement(hasTwoColumns ? .trailing : .automatic)
         }
     }
 
@@ -207,7 +220,9 @@ struct RootView: View {
                 }
                 .navigationDestination(for: Route.self) { route in
                     switch route {
-                    case .screen(let screen): ReadingScreen(screen: screen)
+                    // A pushed screen does not get the column's padding.
+                    case .screen(let screen):
+                        ReadingScreen(screen: screen).padding(.leading, clear).background(Palette.background)
                     case .panel(let panel): PanelScreen(panel: panel)
                     }
                 }
@@ -369,6 +384,7 @@ private struct PanelScreen: View {
         }
         // A pushed screen does not get the column's padding.
         .padding(.trailing, clearance)
+        .background(Palette.background)
         // The list's column is not to be folded away from here either.
         .toolbar(removing: .sidebarToggle)
         .aboveFold()

@@ -24,7 +24,7 @@ struct TableControls: View {
                     .padding(.horizontal, 12)
                 ForEach(next) { topic in
                     Button {
-                        reader.selection = topic.path
+                        reader.go(to: topic.path)
                     } label: {
                         HStack {
                             Text(topic.title)
