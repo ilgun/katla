@@ -82,6 +82,25 @@ closed_first() {
   return 1
 }
 
+# The first launch on a simulator that has just started can take minutes, and XCTest gives up after
+# about two: runs 51932801470 and 52025325219 failed in their first test, and the rest passed. So
+# launch once by hand, wait until the app is free, and let the tests start from there.
+first_launch() {
+  local began=$SECONDS pid
+  xcrun simctl install "$HINGE_DEVICE" "$derived/Build/Products/Debug-iphonesimulator/Katla.app" || return 0
+  xcrun simctl launch --terminate-running-process "$HINGE_DEVICE" "$app" -sample || true
+  while ((SECONDS - began < ${FOLD_LIMIT:-300})); do
+    pid=$(app_pid)
+    if [[ -n $pid ]] && sample "$pid" 1 -file "$out/app-sample.txt" > /dev/null 2>&1 \
+      && (($(idle_share "$out/app-sample.txt") >= 80)); then
+      break
+    fi
+    sleep 5
+  done
+  echo "The first launch took $((SECONDS - began)) s, load $(load)"
+  xcrun simctl terminate "$HINGE_DEVICE" "$app" || true
+}
+
 ui() { # [Class/test], or several with spaces between
   local result=0 angle name log=ui only=()
   # A name of its own for each call, so that two in one job do not overwrite each other.
@@ -90,6 +109,7 @@ ui() { # [Class/test], or several with spaces between
   ((${#only[@]})) || only=(-only-testing:KatlaUITests)
   closed_first || return
   settle
+  first_launch
   tests "$log" "back swipe|Test Case|Executed" "${only[@]}" || result=$?
   # The pictures the tests took, such as the list after going back.
   xcrun xcresulttool export attachments --path "$out/$log.xcresult" --output-path "$out/tests${log#ui}" || true
