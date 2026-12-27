@@ -212,7 +212,7 @@ final class PoseTests: XCTestCase {
             for query in [app.scrollViews, app.collectionViews] {
                 for area in query.allElementsBoundByIndex where area.exists && area.frame.minY < fold.minY {
                     XCTAssertLessThanOrEqual(area.frame.maxY, fold.minY + 1,
-                                             "\(pose), \(screen): what scrolls reaches the fold")
+                                             "\(pose), \(screen): what scrolls reaches the fold: \(area.debugDescription.prefix(900))")
                 }
             }
         }
