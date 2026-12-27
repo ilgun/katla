@@ -424,6 +424,7 @@ build and the pictures in every pose.
 - The chosen Listeler looks like the system's chosen tab, stronger than in the images.
 - The back button and the title of Kanallar are the system's.
 - The words of an empty channel stand a little lower.
+- A channel being moved in Sırala has the lighter surface of the image, without its shadow.
 
 ## Blocks App Store submission
 
