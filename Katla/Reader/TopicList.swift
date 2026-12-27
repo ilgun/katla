@@ -117,11 +117,14 @@ struct TopicList: View {
                     .font(Typeface.meta)
                     .foregroundStyle(Palette.textSecondary)
                     .multilineTextAlignment(.center)
-                Button("Tekrar dene") { Task { await reader.retryMore(list, from: library) } }
-                    .font(Typeface.button)
-                    .foregroundStyle(Palette.link)
-                    .buttonStyle(.borderless)
-                    .frame(minHeight: 44)
+                Button { Task { await reader.retryMore(list, from: library) } } label: {
+                    Text("Tekrar dene")
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .font(Typeface.button)
+                .foregroundStyle(Palette.link)
+                .buttonStyle(.borderless)
             }
             .frame(maxWidth: .infinity)
             .padding(.top, 8)
