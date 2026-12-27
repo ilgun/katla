@@ -76,6 +76,11 @@ struct SitePath: Hashable {
         return SitePath(parts)
     }
 
+    /// A topic opened from olay: only its new entries.
+    var isTracked: Bool {
+        components.queryItems?.contains { $0.name == "a" && $0.value == "tracked" } == true
+    }
+
     var isFiltered: Bool { queryNames.contains("a") || queryNames.contains("day") }
 
     func page(_ number: Int) -> SitePath {

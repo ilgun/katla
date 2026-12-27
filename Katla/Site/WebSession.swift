@@ -114,6 +114,25 @@ final class WebSession: NSObject, PageSource {
         return SourcePage(path: address, html: try response.html())
     }
 
+    /// The request the site's own script makes, without a body. Returns the answer's text. An
+    /// answer from another address, such as the sign-in page, is not the site taking it.
+    func post(_ path: SitePath) async throws -> String {
+        for isRetry in [false, true] {
+            try await open()
+            let session = openings
+            let (response, address) = try await fetch(path, method: "POST")
+            if !response.isChallenge {
+                let body = try response.html()
+                guard address == path || SignedInMarks.read(body) == .signedOut else { throw PageError.unexpectedPage }
+                return body
+            }
+            // A request stopped by the check was not taken, so it can be made again.
+            if state == .ready, openings == session { state = .idle }
+            if isRetry { break }
+        }
+        throw PageError.verificationCancelled
+    }
+
     /// The next request goes through the front door again, with what the store holds then.
     func forgetOpening() {
         if state == .ready { state = .idle }
@@ -228,12 +247,15 @@ final class WebSession: NSObject, PageSource {
         wholePage ? [:] : ["X-Requested-With": "XMLHttpRequest"]
     }
 
-    private func fetch(_ path: SitePath, asWholePage: Bool = false) async throws -> (PageResponse, SitePath) {
+    private func fetch(
+        _ path: SitePath, asWholePage: Bool = false, method: String = "GET"
+    ) async throws -> (PageResponse, SitePath) {
         #if DEBUG
         if let standIn { return try await standIn.fetch(path) }
         #endif
         let script = """
         const response = await fetch(url, {
+          method: method,
           credentials: 'include',
           headers: headers,
           signal: AbortSignal.timeout(20000)
@@ -249,7 +271,10 @@ final class WebSession: NSObject, PageSource {
         do {
             result = try await webView.callAsyncJavaScript(
                 script,
-                arguments: ["url": path.url.absoluteString, "headers": Self.headers(wholePage: asWholePage)],
+                arguments: [
+                    "url": path.url.absoluteString, "method": method,
+                    "headers": Self.headers(wholePage: asWholePage),
+                ],
                 in: nil, contentWorld: .page
             )
         } catch {

@@ -14,6 +14,22 @@ extension WebSession: AccountSite {
         return OlayAnswer.read(page.html)
     }
 
+    func setFollowed(_ followed: Bool, topic: SitePath, link: FollowLink?) async -> FollowResult {
+        do {
+            var link = link
+            if link == nil {
+                let source = try await quietPage(at: topic)
+                if SignedInMarks.read(source.html) == .signedOut { return .signedOut }
+                link = try PageParser.topicPage(in: source).follow
+            }
+            guard let link else { return .refused }
+            let answer = try await post(followed ? link.follow : link.unfollow)
+            return SignedInMarks.read(answer) == .signedOut ? .signedOut : .done
+        } catch {
+            return .refused
+        }
+    }
+
     func endSession() async {
         await Self.wait(atMost: leaveLimit) { [weak self] in
             _ = try? await self?.quietWholePage(at: Self.leave)

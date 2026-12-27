@@ -2,6 +2,9 @@ import SwiftUI
 
 /// What the reader is told before the site's page.
 struct SignInSheet: View {
+    /// Set when the reader tapped to follow this topic: the sheet then says why that needs signing in.
+    var following: SitePath?
+
     @Environment(Account.self) private var account
     @Environment(\.dismiss) private var dismiss
 
@@ -10,8 +13,13 @@ struct SignInSheet: View {
             ScrollView {
                 // These sentences are promises to the reader.
                 VStack(alignment: .leading, spacing: 16) {
+                    if following != nil {
+                        Text("Takip ettiğin başlıklar sitedeki hesabında durur. Okumak için hesap gerekmez.")
+                    }
                     Text("Şifreni sitenin kendi sayfasına yazarsın. Katla onu görmez ve saklamaz.")
-                    Text("Katla yalnızca oturumu bu telefonda tutar, tarayıcı gibi.")
+                    if following == nil {
+                        Text("Katla yalnızca oturumu bu telefonda tutar, tarayıcı gibi.")
+                    }
                 }
                 .font(Typeface.topicRow)
                 .foregroundStyle(Palette.text)
@@ -23,14 +31,14 @@ struct SignInSheet: View {
                     // White, as drawn: the usual text colour is too faint on this green.
                     button("Siteye geç", text: .white, fill: Palette.accentFill) {
                         dismiss()
-                        account.openSignInPage()
+                        account.openSignInPage(following: following)
                     }
-                    button("Vazgeç", fill: Palette.control) { dismiss() }
+                    button(following == nil ? "Vazgeç" : "Şimdi değil", fill: Palette.control) { dismiss() }
                 }
                 .padding(20)
             }
             .background(Palette.surface)
-            .navigationTitle("Siteye giriş")
+            .navigationTitle(following == nil ? Text("Siteye giriş") : Text("Takip için giriş gerek"))
             .toolbarTitleDisplayMode(.inlineLarge)
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {

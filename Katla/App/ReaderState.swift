@@ -31,8 +31,14 @@ final class ReaderState {
         case share(URL)
         case report(Entry.ID, author: String)
         case signIn
+        /// Signing in is asked for to follow this topic.
+        case follow(SitePath)
 
         var id: Self { self }
+
+        var topicToFollow: SitePath? {
+            if case .follow(let topic) = self { topic } else { nil }
+        }
     }
 
     var sheet: Sheet?
@@ -381,6 +387,10 @@ final class TopicState {
     /// Kept while another page of the same topic loads, or fails to.
     private(set) var title: String?
     @ObservationIgnored private var shown: Request?
+    /// Whether the reader follows the topic, as last tapped; a page loaded anew says it itself.
+    var followed: Bool?
+    @ObservationIgnored var followTurn = 0
+    @ObservationIgnored var followSending: Task<Void, Never>?
 
     @ObservationIgnored private let blocks: BlockList?
 
@@ -420,6 +430,7 @@ final class TopicState {
         failure = nil
         page = nil
         shown = nil
+        followed = nil
         do {
             let loaded = try await library.topicPage(at: wanted.path)
             guard !Task.isCancelled, wanted == request else { return }

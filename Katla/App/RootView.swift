@@ -136,8 +136,8 @@ struct RootView: View {
                 .presentationDetents([.large])
                 // Open, on the side of the entries it is about.
                 .presentationPlacement(hasTwoColumns ? .trailing : .automatic)
-        case .signIn:
-            SignInSheet()
+        case .signIn, .follow:
+            SignInSheet(following: sheet.topicToFollow)
                 .presentationDetents([.height(360), .large])
                 .presentationPlacement(hasTwoColumns ? .trailing : .automatic)
         }

@@ -224,7 +224,7 @@ extension XCTestCase {
     }
 
     @MainActor
-    fileprivate func fill(_ name: String, _ secret: String, in app: XCUIApplication) {
+    func fill(_ name: String, _ secret: String, in app: XCUIApplication) {
         let field = app.webViews.textFields.firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 30))
         field.tap()

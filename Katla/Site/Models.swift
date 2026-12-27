@@ -24,6 +24,8 @@ struct TopicPage {
     let count: Int
     /// Set for a page read from a saved copy: what the screen says about it.
     var copy: String?
+    /// Where the page offers following.
+    var follow: FollowLink?
 }
 
 enum Feed: String, CaseIterable, Identifiable {

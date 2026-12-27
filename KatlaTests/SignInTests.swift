@@ -47,6 +47,15 @@ struct SignInTests {
             return list
         }
 
+        var follows: [Bool] = []
+        var followResult = FollowResult.done
+
+        func setFollowed(_ followed: Bool, topic: SitePath, link: FollowLink?) async -> FollowResult {
+            follows.append(followed)
+            if holds { await withCheckedContinuation { held.append($0) } }
+            return followResult
+        }
+
         func makeSignInPage() -> SignInPage {
             let page = SignInPage(address: SampleAccountSite.address)
             page.invented = ("<p>form</p>", "<p>sonra</p>", {})

@@ -23,6 +23,14 @@ final class SampleAccountSite: AccountSite {
         OlayAnswer.read(SampleSource.olay)
     }
 
+    /// "-follow refused" is a site that does not take it.
+    func setFollowed(_ followed: Bool, topic: SitePath, link: FollowLink?) async -> FollowResult {
+        let arguments = ProcessInfo.processInfo.arguments
+        // Long enough to see the label before it changes back.
+        try? await Task.sleep(for: .seconds(1))
+        return arguments.contains("-follow") && arguments.contains("refused") ? .refused : .done
+    }
+
     func makeSignInPage() -> SignInPage {
         let page = SignInPage(address: Self.address)
         page.invented = (Self.form, Self.after, { [weak self] in self?.isSignedIn = true })

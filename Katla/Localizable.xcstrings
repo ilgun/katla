@@ -7,6 +7,7 @@
     "%@ engellenmedi.": {},
     "%@ engellensin mi?": {},
     "%@ entry": {},
+    "%@ yeni entry": {},
     "%@, %lld / %lld sayfa (eksik)": {},
     "%@, %lld sayfa": {},
     "%lld": {},
@@ -22,11 +23,14 @@
     "Başka bir neden": {},
     "Başka bir yazım dene.": {},
     "Başlık açılamadı": {},
+    "Başlık takip ediliyor": {},
     "Başlık veya yazar": {},
     "Başlığı paylaş": {},
+    "Başlığı takip et": {},
     "Bir başlık seç": {},
     "Bir başlığı açıp menüden kaydet. İnternet olmadan da okursun.": {},
     "Bitti": {},
+    "Bu başlıkta yeni entry yok. Eskilerini okuyabilirsin.": {},
     "Bu başlığa bugün yazılmamış. Eskilerini okuyabilirsin.": {},
     "Bu kanala bugün yazılmamış.": {},
     "Bu sayfada entry yok.": {},
@@ -37,7 +41,10 @@
     "Burada henüz başlık yok.": {},
     "Oturumun kapandı": {},
     "Site oturumunu sonlandırmış. Okumaya devam edebilirsin; olay için yeniden giriş yap.": {},
+    "Takip değiştirilemedi.": {},
+    "Takip ettiğin başlıklar sitedeki hesabında durur. Okumak için hesap gerekmez.": {},
     "Takip ettiğin başlıklar yeni entry alınca burada görünür.": {},
+    "Takip için giriş gerek": {},
     "Yeni bir şey yok": {},
     "diğer kanallar": {},
     "Engeli kaldır": {},
@@ -131,7 +138,8 @@
     "Şiddet veya tehdit": {},
     "Şifreni sitenin kendi sayfasına yazarsın. Katla onu görmez ve saklamaz.": {},
     "Şikâyet et": {},
-    "Şikâyet gönderilmedi": {}
+    "Şikâyet gönderilmedi": {},
+    "Şimdi değil": {}
   },
   "version": "1.0"
 }

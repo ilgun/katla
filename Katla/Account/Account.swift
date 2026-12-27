@@ -12,6 +12,8 @@ protocol AccountSite: AnyObject {
     func finishLeaving() async
     /// The list of followed topics, never showing the reader anything.
     func olay() async -> OlayAnswer
+    /// Follows a topic or stops. Without a link the topic's page is asked for one.
+    func setFollowed(_ followed: Bool, topic: SitePath, link: FollowLink?) async -> FollowResult
     func makeSignInPage() -> SignInPage
 }
 
@@ -24,6 +26,10 @@ final class Account {
         case signedIn(String)
         /// The site has said that the session of this name is over.
         case ended(String)
+
+        var isSignedIn: Bool {
+            if case .signedIn = self { true } else { false }
+        }
     }
 
     private(set) var state: State {
@@ -35,6 +41,13 @@ final class Account {
 
     /// The dot: olay has something the reader has not seen in the list.
     private(set) var hasNew = false
+
+    /// The topic whose following did not change, until the line about it has been shown.
+    var followFailure: SitePath?
+    /// Followed on coming back from the sign-in page, whose pages were loaded before.
+    private(set) var followedSinceSignIn: Set<SitePath> = []
+    /// To be followed once the reader is signed in.
+    @ObservationIgnored private(set) var topicToFollow: SitePath?
 
     /// The lists there are: olay only with an account, also one whose session has ended.
     var feeds: [Feed] {
@@ -136,6 +149,27 @@ final class Account {
         hasNew = false
     }
 
+    /// Whether the site took it.
+    func setFollowed(_ followed: Bool, topic: SitePath, link: FollowLink?) async -> Bool {
+        guard let site else { return false }
+        let result = await site.setFollowed(followed, topic: topic, link: link)
+        if result == .signedOut { sessionEnded() }
+        if result == .done, !followed { followedSinceSignIn.remove(topic) }
+        return result == .done
+    }
+
+    private func followAfterSignIn() {
+        guard let topic = topicToFollow else { return }
+        topicToFollow = nil
+        Task {
+            if await setFollowed(true, topic: topic, link: nil) {
+                followedSinceSignIn.insert(topic)
+            } else {
+                followFailure = topic
+            }
+        }
+    }
+
     /// A page of the site says that nobody is signed in.
     func sessionEnded() {
         take(.signedOut)
@@ -145,8 +179,10 @@ final class Account {
         defaults.dictionary(forKey: Self.seenKey) as? [String: Int] ?? [:]
     }
 
-    func openSignInPage() {
+    /// `following` is the topic the reader tapped to follow, which is followed once signed in.
+    func openSignInPage(following: SitePath? = nil) {
         guard page == nil, let site else { return }
+        topicToFollow = following
         let page = site.makeSignInPage()
         page.onPage = { [weak self] in self?.pageArrived() }
         hasPassedSignIn = false
@@ -169,6 +205,8 @@ final class Account {
             hasPassedSignIn = false
             isOwedAnswer = true
             ask()
+        } else {
+            topicToFollow = nil
         }
     }
 
@@ -180,6 +218,8 @@ final class Account {
     func signOut() {
         forgetQuestions()
         isOwedAnswer = false
+        topicToFollow = nil
+        followedSinceSignIn = []
         defaults.set(true, forKey: Self.leavingKey)
         defaults.removeObject(forKey: Self.seenKey)
         state = .signedOut
@@ -231,6 +271,7 @@ final class Account {
             state = .signedIn(name)
             page?.stop()
             page = nil
+            followAfterSignIn()
             Task { await checkOlay() }
         case .signedOut:
             // Only a page that says so ends a session.
