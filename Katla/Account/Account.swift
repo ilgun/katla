@@ -96,15 +96,21 @@ final class Account {
 
     /// Vazgeç: nothing changes, also not by an answer that is still on its way.
     func closeSignInPage() {
-        generation += 1
+        forgetQuestions()
         page?.stop()
         page = nil
     }
 
     func signOut() {
-        generation += 1
+        forgetQuestions()
         state = .signedOut
         leaving = Task { [site] in await site?.endSession() }
+    }
+
+    /// Neither the answer on its way counts nor a question waiting to follow it.
+    private func forgetQuestions() {
+        generation += 1
+        asksAgain = false
     }
 
     /// One question at a time; one asked for meanwhile follows the answer.

@@ -35,11 +35,13 @@ final class SignInPage: NSObject {
         super.init()
         webView.navigationDelegate = self
         webView.uiDelegate = self
-        // An address can change without a load. While one loads, the old page is still on screen,
-        // so its address stays until the new one has arrived.
+        // An address can change without a load, but never to another site. A load for another
+        // site changes the web view's address while the old page is still on screen, so that one
+        // is shown only when the new page has arrived.
         watch = webView.observe(\.url) { [weak self] _, _ in
             MainActor.assumeIsolated {
-                if let self, !self.webView.isLoading { self.showAddress() }
+                guard let self, let url = self.webView.url, Self.isSameSite(url, self.address) else { return }
+                self.address = url
             }
         }
     }
@@ -74,6 +76,10 @@ final class SignInPage: NSObject {
 
     static func isWeb(_ url: URL) -> Bool {
         ["http", "https"].contains(url.scheme?.lowercased())
+    }
+
+    static func isSameSite(_ url: URL, _ other: URL) -> Bool {
+        url.scheme == other.scheme && url.host() == other.host() && url.port == other.port
     }
 
     /// Whether `url` is the sign-in page itself, whatever its query.

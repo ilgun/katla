@@ -174,11 +174,14 @@ struct SignInTests {
         site.holds = true
         account.page?.onLoaded?()
         try await wait { site.asked == 1 }
+        // And with another question waiting to follow it.
+        account.page?.onLoaded?()
         account.closeSignInPage()
         site.release()
         try await wait { !account.isAsking }
         #expect(account.state == .signedOut)
         #expect(account.page == nil)
+        #expect(site.asked == 1)
     }
 
     // MARK: - Signing out
@@ -304,6 +307,16 @@ struct SignInTests {
         #expect(try isSignIn("https://eksisozluk.com/giris/?ReturnUrl=%2F"))
         #expect(try !isSignIn("https://eksisozluk.com/"))
         #expect(try !isSignIn("https://baska.invalid/giris"))
+    }
+
+    @Test func anAddressChangesWithoutALoadOnlyWithinItsSite() throws {
+        func same(_ address: String) throws -> Bool {
+            SignInPage.isSameSite(try #require(URL(string: address)), SignInPage.siteAddress)
+        }
+        #expect(try same("https://eksisozluk.com/giris#x"))
+        #expect(try !same("https://baska.invalid/giris"))
+        #expect(try !same("http://eksisozluk.com/giris"))
+        #expect(try !same("https://eksisozluk.com:8443/giris"))
     }
 
     @Test func theWebViewIsLeftAlone() {

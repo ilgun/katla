@@ -32,7 +32,8 @@ struct RootView: View {
             if let session = library.session {
                 // Always in the window, so the page keeps running; only its place changes.
                 VerificationView(session: session)
-                    .zIndex(session.needsReader ? 1 : -1)
+                    // Also over the sign-in page: the question after it may be waiting for this check.
+                    .zIndex(session.needsReader ? 3 : -1)
                     .accessibilityHidden(!session.needsReader)
             }
             // Sidebars are translucent; without this the hidden page would show through them.
@@ -55,6 +56,7 @@ struct RootView: View {
                 // Over everything, and here for every pose, so that folding leaves it alone.
                 SignInScreen(page: page) { account.closeSignInPage() }
                     .zIndex(2)
+                    .accessibilityHidden(library.session?.needsReader ?? false)
             }
         }
         .sheet(item: Bindable(reader).sheet) { sheet in
