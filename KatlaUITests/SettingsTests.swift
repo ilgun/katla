@@ -10,7 +10,7 @@ final class SettingsUITests: XCTestCase {
         app.launchArguments = ["-sample"]
         app.launch()
         let window = app.windows.firstMatch
-        XCTAssertLessThan(window.frame.width, 600, "The phone is not closed")
+        waitUntilClosed(app)
         let topic = app.staticTexts.matching(identifier: "topic:kütüphanede uyuyakalmak").firstMatch
         XCTAssertTrue(app.staticTexts.matching(identifier: "topic:formula 1").firstMatch.waitForExistence(timeout: 30))
         for _ in 0..<12 where !(topic.exists && topic.isHittable) {
