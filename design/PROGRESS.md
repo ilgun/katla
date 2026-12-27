@@ -351,6 +351,23 @@ The owner decided on 27 December 2026 on fewer repeats, so HANDOFF's "20 out of 
 times" are no longer what the check does: the twenty-swipe test is gone, the fold test does three
 rounds, and the check has three parts. The poses run in the folds part.
 
+### The full check is not green yet
+
+Run 52041553198 on `fbbffbe`: `tests` and `phone` green, `folds` red, two tests.
+
+- `FoldTests`: the test's scroll helper kept dragging 9.8 pt, which the system ignores. Fixed in both
+  helpers (stops within 11 pt, still asserts 12). Not yet seen in a full check.
+- `PoseTests.testNothingTappableSitsOnTheFold`: no fold 30 s after "half", going into book. **Cause
+  not found.** On the warm Mac, flat, upright, half was repeated with no miss: 6 rounds with a list,
+  11 after turns with and without a topic, 1 after a search, each with hinge at 94 to 100 degrees and
+  the app showing the fold. Rounds under added load were not run. The app is unchanged.
+- Seen once while probing and not looked into: after a search round, one swipe back on a table did
+  not bring the search button back (`testProbeC`, second round, warm Mac run `3b9171f`).
+
+Next: `git apply ci/half-probe.patch` (a label with the window's shape and the fold, `hinge posture`
+from a test, and probes B, C, D; not for merging), run `PoseTests/testProbeC` and `testProbeD` one at a
+time (a try stops at 15 minutes), then the full check. The book picture must be in its artifact.
+
 ## Blocks App Store submission
 
 From App Review Guideline 1.2 (apps with user content) as understood here; check the current text.

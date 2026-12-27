@@ -1,0 +1,121 @@
+diff --git a/Katla/App/RootView.swift b/Katla/App/RootView.swift
+index d76cb88..b4a1147 100644
+--- a/Katla/App/RootView.swift
++++ b/Katla/App/RootView.swift
+@@ -16,6 +16,7 @@ struct RootView: View {
+     @Environment(ReaderState.self) private var reader
+     @Environment(\.horizontalSizeClass) private var sizeClass
+     @State private var window = WindowShape()
++    @State private var probeLive = "?"
+     /// Counts the split views made; a new number makes a new one.
+     @State private var splits = 0
+     /// Whether the split view on screen was made collapsed.
+@@ -86,6 +87,19 @@ struct RootView: View {
+             }
+         }
+         #endif
++        .overlay(alignment: .topLeading) {
++            Text("w \(Int(window.width)) wide \(window.isLandscape ? 1 : 0) fold \(window.fold.map { "\($0)" } ?? "none") two \(hasTwoColumns ? 1 : 0)")
++                .font(.system(size: 8)).accessibilityIdentifier("shape").allowsHitTesting(false)
++        }
++        .background {
++            GeometryReader { g in
++                let now = g.reservedRegions(kind: .division).first.map { "\($0.frame)" } ?? "none"
++                Color.clear.onChange(of: now, initial: true) { probeLive = now }
++            }
++        }
++        .overlay(alignment: .top) {
++            Text("live \(probeLive)").font(.system(size: 8)).accessibilityIdentifier("live").allowsHitTesting(false)
++        }
+         .tint(Palette.textPrimary)
+         // Measured behind everything and past the keyboard, which would otherwise make a tall window
+         // wide while the reader types.
+diff --git a/KatlaUITests/PoseTests.swift b/KatlaUITests/PoseTests.swift
+index c1fc3bb..eb0566b 100644
+--- a/KatlaUITests/PoseTests.swift
++++ b/KatlaUITests/PoseTests.swift
+@@ -166,6 +166,70 @@ final class PoseTests: XCTestCase {
+         putBack()
+     }
+ 
++    private func probe(_ steps: (_ round: (String, Bool) -> Void) -> Void) throws {
++        try launch(["-sample"])
++        open()
++        var misses = 0, total = 0
++        func say(_ what: String) {
++            ask("posture")
++            let posture = (try? String(contentsOfFile: "\(folder)/posture", encoding: .utf8)) ?? "?"
++            print("back swipe PROBE \(what): \(app.staticTexts["shape"].label) | \(app.staticTexts["live"].label) | \(posture.prefix(160))")
++        }
++        func round(_ what: String, _ pause: Bool) {
++            flat()
++            if pause { upright() } else { ask("upright") }
++            ask("half")
++            let end = Date(timeIntervalSinceNow: 30)
++            while fold == nil, Date() < end { Thread.sleep(forTimeInterval: 0.5) }
++            total += 1
++            if fold == nil { misses += 1; say("MISS \(what)") } else { say("ok \(what)") }
++        }
++        steps(round)
++        print("back swipe PROBE total \(total) misses \(misses)")
++    }
++
++    func testProbeB() throws {
++        try probe { round in
++            for n in 0..<4 { turn(); round("list after turn \(n)", false) }
++            flat()
++        app.staticTexts.matching(identifier: "topic:katlanan telefonla kitap okumak").firstMatch.tap()
++            for n in 0..<3 { round("topic \(n)", true) }
++            for n in 0..<4 { turn(); round("topic after turn \(n)", false) }
++        }
++    }
++
++    func testProbeC() throws {
++        try probe { round in
++            flat()
++        app.staticTexts.matching(identifier: "topic:katlanan telefonla kitap okumak").firstMatch.tap()
++            for n in 0..<4 {
++                turn()
++                half()
++                swipeBack()
++                let search = app.buttons["Ara"].firstMatch
++                XCTAssertTrue(search.waitForExistence(timeout: 10))
++                search.tap()
++                let field = app.textFields.firstMatch
++                XCTAssertTrue(field.waitForExistence(timeout: 10))
++                field.tap()
++                field.typeText("kitap\n")
++                swipeBack()
++                round("after search \(n)", n % 2 == 0)
++            }
++        }
++    }
++
++    func testProbeD() throws {
++        try probe { round in
++            ask("load")
++            for n in 0..<3 { turn(); round("loaded list \(n)", n % 2 == 0) }
++            flat()
++        app.staticTexts.matching(identifier: "topic:katlanan telefonla kitap okumak").firstMatch.tap()
++            for n in 0..<4 { turn(); round("loaded topic \(n)", n % 2 == 0) }
++            ask("unload")
++        }
++    }
++
+     @MainActor
+     func testNothingTappableSitsOnTheFold() throws {
+         try launch(["-sample", "-saved"])
+diff --git a/ci/run.sh b/ci/run.sh
+index 497e6bf..8a9f3b2 100755
+--- a/ci/run.sh
++++ b/ci/run.sh
+@@ -209,6 +209,9 @@ fold() { # open | close
+ # sees as a window of another shape. "upright" is the way the phone opens, wider than high.
+ pose() { # open | close | turn | upright | half | flat
+   case "$1" in
++    posture) hinge posture | tr "\n" " " > "$TEST_RUNNER_FOLD_DIR/posture" ;;
++    load) for i in 1 2 3 4 5 6 7 8 9 10 11 12; do (yes > /dev/null &); done ;;
++    unload) killall yes 2> /dev/null || true ;;
+     open | close) fold "$1" ;;
+     turn) hinge orient landscape-left ;;
+     upright) hinge orient portrait ;;
