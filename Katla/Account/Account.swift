@@ -10,6 +10,8 @@ protocol AccountSite: AnyObject {
     func endSession() async
     /// Done once what a sign-out of an earlier launch left behind has been removed.
     func finishLeaving() async
+    /// The list of followed topics, never showing the reader anything.
+    func olay() async -> OlayAnswer
     func makeSignInPage() -> SignInPage
 }
 
@@ -25,7 +27,18 @@ final class Account {
     }
 
     private(set) var state: State {
-        didSet { store() }
+        didSet {
+            store()
+            if case .signedIn = state {} else { hasNew = false }
+        }
+    }
+
+    /// The dot: olay has something the reader has not seen in the list.
+    private(set) var hasNew = false
+
+    /// The lists there are: olay only with an account, also one whose session has ended.
+    var feeds: [Feed] {
+        state == .signedOut ? Feed.allCases.filter { $0 != .olay } : Feed.allCases
     }
 
     /// The site's sign-in page while the reader is on it. Held here, so that folding cannot make a
@@ -44,6 +57,7 @@ final class Account {
     /// The site has not yet said who came out of the sign-in page.
     @ObservationIgnored private var isOwedAnswer = false
     @ObservationIgnored private var signOuts = 0
+    @ObservationIgnored private var isChecking = false
     /// Done when the last sign-out is.
     @ObservationIgnored private(set) var leaving: Task<Void, Never>?
 
@@ -52,6 +66,7 @@ final class Account {
     static let leavingKey = "account.leaving"
     private static let nameKey = "account.name"
     private static let endedKey = "account.ended"
+    private static let seenKey = "olay.seen"
 
     init(site: (any AccountSite)? = nil, defaults: UserDefaults = LaunchDefaults.current) {
         self.site = site
@@ -80,6 +95,8 @@ final class Account {
 
     /// The live site, once the app has its session.
     func attach(_ session: WebSession?) {
+        // An invented site has nothing to open.
+        if session == nil, site != nil { siteOpened() }
         guard site == nil, let session else { return }
         site = session
         session.onOpen = { [weak self] in self?.siteOpened() }
@@ -90,6 +107,42 @@ final class Account {
         guard !hasAskedAtOpening else { return }
         hasAskedAtOpening = true
         if state != .signedOut { ask() }
+        Task { await checkOlay() }
+    }
+
+    /// Whether olay has something new: asked when the app has opened the site, after signing in and
+    /// when a list is refreshed. Never by a timer.
+    func checkOlay() async {
+        guard case .signedIn = state, let site, !isChecking else { return }
+        isChecking = true
+        defer { isChecking = false }
+        let asked = generation
+        let answer = await site.olay()
+        guard asked == generation else { return }
+        switch answer {
+        case .rows(let rows):
+            if case .signedIn = state { hasNew = OlayPage.isNew(rows, after: seen) }
+        case .signedOut:
+            sessionEnded()
+        case .unknown:
+            break
+        }
+    }
+
+    /// The reader has the list in front of them.
+    func saw(_ rows: [TopicSummary]) {
+        guard state != .signedOut else { return }
+        defaults.set(OlayPage.counts(of: rows), forKey: Self.seenKey)
+        hasNew = false
+    }
+
+    /// A page of the site says that nobody is signed in.
+    func sessionEnded() {
+        take(.signedOut)
+    }
+
+    private var seen: [String: Int] {
+        defaults.dictionary(forKey: Self.seenKey) as? [String: Int] ?? [:]
     }
 
     func openSignInPage() {
@@ -128,6 +181,7 @@ final class Account {
         forgetQuestions()
         isOwedAnswer = false
         defaults.set(true, forKey: Self.leavingKey)
+        defaults.removeObject(forKey: Self.seenKey)
         state = .signedOut
         signOuts += 1
         let mine = signOuts
@@ -177,6 +231,7 @@ final class Account {
             state = .signedIn(name)
             page?.stop()
             page = nil
+            Task { await checkOlay() }
         case .signedOut:
             // Only a page that says so ends a session.
             if case .signedIn(let name) = state { state = .ended(name) }

@@ -29,6 +29,8 @@ struct TopicPage {
 enum Feed: String, CaseIterable, Identifiable {
     // In the order every switch shows them.
     case today, popular, debe
+    /// Only with an account.
+    case olay
 
     var id: Self { self }
 
@@ -37,6 +39,7 @@ enum Feed: String, CaseIterable, Identifiable {
         case .popular: "gündem"
         case .today: "bugün"
         case .debe: "debe"
+        case .olay: "olay"
         }
     }
 
@@ -45,6 +48,7 @@ enum Feed: String, CaseIterable, Identifiable {
         case .popular: "flame"
         case .today: "clock"
         case .debe: "star"
+        case .olay: "bell"
         }
     }
 
@@ -53,11 +57,12 @@ enum Feed: String, CaseIterable, Identifiable {
         case .popular: SitePath(href: "/basliklar/gundem")!
         case .today: SitePath(href: "/basliklar/bugun/1")!
         case .debe: SitePath(href: "/debe")!
+        case .olay: OlayPage.path
         }
     }
 }
 
-/// What the list shows: one of the site's three lists or a channel.
+/// What the list shows: one of the site's lists or a channel.
 enum Listing: Hashable {
     case feed(Feed)
     case channel(Channel)

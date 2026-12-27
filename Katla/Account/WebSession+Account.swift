@@ -9,6 +9,11 @@ extension WebSession: AccountSite {
         return SignedInMarks.read(page.html)
     }
 
+    func olay() async -> OlayAnswer {
+        guard let page = try? await quietWholePage(at: OlayPage.path) else { return .unknown }
+        return OlayAnswer.read(page.html)
+    }
+
     func endSession() async {
         await Self.wait(atMost: leaveLimit) { [weak self] in
             _ = try? await self?.quietWholePage(at: Self.leave)

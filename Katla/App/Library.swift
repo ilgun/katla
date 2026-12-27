@@ -1,6 +1,9 @@
 import Foundation
 import Observation
 
+/// The site has ended the reader's session.
+struct SessionEnded: Error {}
+
 /// Where the app gets its pages: the live site, or invented sample pages in debug builds.
 @Observable
 final class Library {
@@ -35,9 +38,17 @@ final class Library {
     /// The first page of a list; the site's own three have only the one.
     func firstPage(of list: Listing) async throws -> ChannelPage {
         switch list {
+        case .feed(.olay): ChannelPage(topics: try await olay(), next: nil)
         case .feed(let feed): ChannelPage(topics: try await topics(in: feed), next: nil)
         case .channel(let channel): try await channelPage(at: channel.path)
         }
+    }
+
+    /// Throws `SessionEnded` where the page says that nobody is signed in.
+    private func olay() async throws -> [TopicSummary] {
+        let html = try await source.page(at: OlayPage.path).html
+        if SignedInMarks.read(html) == .signedOut { throw SessionEnded() }
+        return try OlayPage.rows(in: html)
     }
 
     func channels() async throws -> [Channel] {

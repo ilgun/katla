@@ -169,6 +169,12 @@ final class ReaderState {
         setList(ChannelPage(topics: topics, next: nil), in: list)
     }
 
+    /// So that the list is asked for anew when it is next on screen.
+    func forget(_ list: Listing) {
+        lists[list] = nil
+        listTops[list] = nil
+    }
+
     /// Adds the next page, if there is one, one request at a time.
     func loadMore(_ list: Listing, from library: Library) async {
         guard let next = lists[list]?.next, moreFailures[list] == nil, loadingMore.insert(list).inserted

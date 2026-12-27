@@ -78,6 +78,11 @@ struct RootView: View {
         } message: {
             Text("Bu telefondaki oturum kapanır ve olay listesi kalkar. Sabitlediğin kanallar, kaydettiklerin, engellediklerin ve ayarların kalır.")
         }
+        // What is kept of olay belongs to the session it came with.
+        .onChange(of: account.state) {
+            reader.forget(.feed(.olay))
+            if account.state == .signedOut, reader.list == .feed(.olay) { reader.list = .feed(.popular) }
+        }
         .tint(Palette.textPrimary)
         // Measured behind everything and past the keyboard, which would otherwise make a tall window
         // wide while the reader types.
@@ -194,7 +199,8 @@ struct RootView: View {
                       .allowsHitTesting(false)
               }
           }
-          .navigationSplitViewColumnWidth(min: 260, ideal: 312, max: 380)
+          // Wider with four lists, so that no word is cut.
+          .navigationSplitViewColumnWidth(min: 260, ideal: account.feeds.count > 3 ? 348 : 312, max: 380)
         } detail: {
             NavigationStack(path: topicRoutes) {
                 Group {
@@ -257,7 +263,7 @@ struct RootView: View {
         }
     }
 
-    /// Open, above the list: the three lists, Listeler and search.
+    /// Open, above the list: the lists, Listeler and search.
     private var tabPicker: some View {
         HStack(spacing: 6) {
             feedPicker
@@ -282,11 +288,31 @@ struct RootView: View {
             get: { reader.list.feed },
             set: { if let feed = $0 { reader.list = .feed(feed) } })
         return Picker("Liste", selection: feed) {
-            ForEach(Feed.allCases) { feed in
-                Text(feed.title).tag(Feed?.some(feed))
+            ForEach(account.feeds) { feed in
+                Text(feed.title)
+                    .accessibilityLabel(name(of: feed))
+                    .tag(Feed?.some(feed))
             }
         }
         .pickerStyle(.segmented)
+        // Beside the last word, which is olay: the system's segments hold a word or a picture.
+        .overlay(alignment: .trailing) {
+            if account.hasNew {
+                Circle()
+                    .fill(Palette.link)
+                    .frame(width: 8, height: 8)
+                    .padding(.trailing, 7)
+                    .offset(y: -6)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+        }
+        // A control made anew, so that the segments are laid out for their number.
+        .id(account.feeds.count)
+    }
+
+    private func name(of feed: Feed) -> String {
+        feed == .olay && account.hasNew ? String(localized: "olay, yeni entry var") : feed.title
     }
 
     /// The bar has no room for a channel's name, so it has a line of its own that stays.
@@ -317,11 +343,15 @@ struct RootView: View {
     /// Closed, the tabs are ordinary toolbar items; the system stacks them in its strip.
     private var tabItems: some ToolbarContent {
         ToolbarItemGroup(placement: .bottomBar) {
-            ForEach(Feed.allCases) { feed in
+            ForEach(account.feeds) { feed in
                 // A toggle, so that the system draws the chosen tab as chosen.
                 let isChosen = reader.list == .feed(feed)
                 Toggle(isOn: Binding(get: { isChosen }, set: { _ in reader.list = .feed(feed) })) {
-                    Label(feed.title, systemImage: feed.symbol)
+                    if feed == .olay, account.hasNew {
+                        Label { Text(name(of: feed)) } icon: { Image(uiImage: Self.bellWithDot) }
+                    } else {
+                        Label(feed.title, systemImage: feed.symbol)
+                    }
                 }
                 .tint(Palette.textSecondary)
                 .accessibilityAddTraits(isChosen ? .isSelected : [])
@@ -332,6 +362,19 @@ struct RootView: View {
         }
         .visibilityPriority(.high)
     }
+
+    /// The strip shows only a symbol, so the dot is drawn into it. In its own colours: a tinted
+    /// picture would be one colour.
+    private static let bellWithDot: UIImage = {
+        let symbol = UIImage(systemName: "bell", withConfiguration: UIImage.SymbolConfiguration(pointSize: 17, weight: .medium))?
+            .withTintColor(UIColor(Palette.textSecondary), renderingMode: .alwaysOriginal) ?? UIImage()
+        let size = CGSize(width: symbol.size.width + 8, height: symbol.size.height + 4)
+        return UIGraphicsImageRenderer(size: size).image { context in
+            symbol.draw(at: CGPoint(x: 4, y: 4))
+            UIColor(Palette.link).setFill()
+            context.cgContext.fillEllipse(in: CGRect(x: size.width - 8, y: 0, width: 8, height: 8))
+        }.withRenderingMode(.alwaysOriginal)
+    }()
 
     private var nothingChosen: some View {
         ContentUnavailableView {

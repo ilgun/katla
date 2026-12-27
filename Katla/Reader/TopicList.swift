@@ -4,6 +4,7 @@ import SwiftUI
 struct TopicList: View {
     @Environment(Library.self) private var library
     @Environment(ReaderState.self) private var reader
+    @Environment(Account.self) private var account
     @State private var failures: [Listing: String] = [:]
     @State private var refreshFailed = false
     @Environment(\.colorSchemeContrast) private var contrast
@@ -74,25 +75,36 @@ struct TopicList: View {
         .background(Palette.background)
         .refreshable {
             await load(list)
+            // olay's own refresh has just shown what there is.
+            if list != .feed(.olay) { await account.checkOlay() }
             // The list as it is now: `topics` is the one from before the refresh.
             refreshFailed = failures[list] != nil && !(reader.lists[list]?.topics ?? []).isEmpty
         }
         .alert("Liste yenilenemedi", isPresented: $refreshFailed) {} message: { Text(failures[list] ?? "") }
         .overlay(alignment: .top) {
-            if page == nil, failures[list] == nil {
+            if page == nil, failures[list] == nil, !isEnded(list) {
                 Skeleton(groups: [[0.68, 0.5, 0.37, 0.62, 0.85, 0.44, 0.56, 0.64, 0.39, 0.52]], spacing: 32)
                     .padding(20)
             }
         }
         .overlay {
-            if topics.isEmpty, let failure = failures[list] {
+            if isEnded(list) {
+                ended
+            } else if page != nil, topics.isEmpty, list == .feed(.olay) {
+                nothingNew
+            } else if topics.isEmpty, let failure = failures[list] {
                 FailureView(title: "Liste açılamadı", message: failure) { Task { await load(list) } }
             } else if page != nil, topics.isEmpty, list.channel != nil {
                 emptyChannel
             }
         }
         .task(id: list) {
-            if reader.lists[list] == nil { await load(list) }
+            // With the dot on, what is kept of olay is not what the dot speaks of.
+            if reader.lists[list] == nil || (list == .feed(.olay) && account.hasNew) {
+                await load(list)
+            } else if list == .feed(.olay) {
+                account.saw(topics)
+            }
         }
     }
 
@@ -143,13 +155,51 @@ struct TopicList: View {
         .allowsHitTesting(false)
     }
 
+    private func isEnded(_ list: Listing) -> Bool {
+        if case .ended = account.state { list == .feed(.olay) } else { false }
+    }
+
+    private var nothingNew: some View {
+        ContentUnavailableView {
+            Text("Yeni bir şey yok")
+                .font(Typeface.button)
+                .foregroundStyle(Palette.textPrimary)
+        } description: {
+            Text("Takip ettiğin başlıklar yeni entry alınca burada görünür.")
+                .font(Typeface.meta)
+                .foregroundStyle(Palette.textSecondary)
+        }
+        // The list stays under it, to be pulled.
+        .allowsHitTesting(false)
+    }
+
+    private var ended: some View {
+        ContentUnavailableView {
+            Text("Oturumun kapandı")
+                .font(Typeface.button)
+                .foregroundStyle(Palette.textPrimary)
+        } description: {
+            Text("Site oturumunu sonlandırmış. Okumaya devam edebilirsin; olay için yeniden giriş yap.")
+                .font(Typeface.meta)
+                .foregroundStyle(Palette.textSecondary)
+        } actions: {
+            // A reader whose session has ended has read the promises already.
+            CapsuleButton("Giriş yap") { account.openSignInPage() }
+        }
+        .background(Palette.background)
+    }
+
     private func load(_ list: Listing) async {
+        if isEnded(list) { return }
         failures[list] = nil
         do {
             let page = try await library.firstPage(of: list)
             reader.setList(page, in: list)
-            if page.topics.isEmpty, list.feed != nil { failures[list] = String(localized: "Burada henüz başlık yok.") }
+            if list == .feed(.olay) { account.saw(page.topics) }
+            if page.topics.isEmpty, list.feed != nil, list != .feed(.olay) { failures[list] = String(localized: "Burada henüz başlık yok.") }
             if library.opensFirstTopic, reader.currentTopic == nil { reader.selection = page.topics.first?.path }
+        } catch is SessionEnded {
+            account.sessionEnded()
         } catch {
             // A cancelled load is not a failure: the reader moved on to another list.
             if !Task.isCancelled { failures[list] = error.localizedDescription }

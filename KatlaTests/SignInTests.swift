@@ -39,6 +39,14 @@ struct SignInTests {
 
         func finishLeaving() async {}
 
+        var list = OlayAnswer.unknown
+        var listed = 0
+
+        func olay() async -> OlayAnswer {
+            listed += 1
+            return list
+        }
+
         func makeSignInPage() -> SignInPage {
             let page = SignInPage(address: SampleAccountSite.address)
             page.invented = ("<p>form</p>", "<p>sonra</p>", {})

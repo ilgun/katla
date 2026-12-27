@@ -44,7 +44,7 @@ struct ListTests {
 
     @Test func theAppOpensOnGundemAndShowsTheListsInOrder() {
         #expect(ReaderState().list == .feed(.popular))
-        #expect(Feed.allCases.map(\.title) == ["bugün", "gündem", "debe"])
+        #expect(Feed.allCases.map(\.title) == ["bugün", "gündem", "debe", "olay"])
     }
 
     @Test func aChannelIsTheSameByItsAddressAndNotItsName() {

@@ -12,6 +12,8 @@ struct KatlaApp: App {
 
     init() {
         Typeface.register()
+        // As wide as their words, so that four of them fit above the list.
+        UISegmentedControl.appearance().apportionsSegmentWidthsByContent = true
         #if DEBUG
         // For the UI tests that open the system's overflow menu: its animation is not reported as
         // finished on the check's Macs, and XCTest then waits 60 s before and after the next tap.
