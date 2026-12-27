@@ -43,6 +43,8 @@ enum Typeface {
     static var topicTitle: Font { font(24, .title2).weight(.semibold) }
     static var topicTitleOpen: Font { font(25, .title2).weight(.semibold) }
     static var entry: Font { font(18, .body) }
+    /// The entries of a phone standing on a table, which is read from further away.
+    static var entryTable: Font { font(22, .body) }
     static var topicRow: Font { font(17, .body) }
     static var count: Font { font(15, .subheadline).monospacedDigit() }
     static var meta: Font { font(14, .footnote) }

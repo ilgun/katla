@@ -32,8 +32,9 @@ struct Place: Equatable {
     let anchor: Anchor
     /// The characters of the line as it was, which are marked afterwards.
     let words: ClosedRange<Int>
-    /// The height of the line in the window.
+    /// The height of the line in the window, and of the top of what could be read, when noted.
     let top: CGFloat
+    var edge: CGFloat
 
     /// The first line that is wholly below `edge`, the top of what can be seen.
     init?(first lines: [TextLine], below edge: CGFloat) {
@@ -42,6 +43,7 @@ struct Place: Equatable {
         anchor = line.start
         words = line.characters
         top = line.top
+        self.edge = edge
     }
 }
 

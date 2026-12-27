@@ -75,7 +75,8 @@ final class FoldTests: XCTestCase {
         let target = edge + 12
         for _ in 0..<25 {
             let distance = link.frame.minY - target
-            if abs(distance) <= 8 { break }
+            // The system ignores a drag of about 10 pt or less, so closer than that cannot be reached.
+            if abs(distance) <= 11 { break }
             let step = min(max(distance, -250), 250)
             let from = window.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: step > 0 ? 0.75 : 0.35))
             from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: 0, dy: -step)),

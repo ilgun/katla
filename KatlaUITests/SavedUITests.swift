@@ -8,7 +8,7 @@ final class SavedUITests: XCTestCase {
     private func launch(_ extra: [String]) -> XCUIApplication {
         continueAfterFailure = false
         let app = XCUIApplication()
-        app.launchArguments = ["-sample"] + extra
+        app.launchArguments = ["-sample", "-still"] + extra
         app.launch()
         return app
     }

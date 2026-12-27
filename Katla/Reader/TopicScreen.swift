@@ -7,6 +7,8 @@ struct TopicScreen: View {
     @Environment(ReaderState.self) private var reader
     @Environment(SavedStore.self) private var saved
     @Environment(\.isOpenLayout) private var isOpen
+    @Environment(\.tableFold) private var tableFold
+    @State private var reach = Reach()
     @Environment(\.listCanFade) private var listCanFade
     /// The system's own, which leaves the app; the one set below reads links here.
     @Environment(\.openURL) private var openURL
@@ -14,6 +16,14 @@ struct TopicScreen: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var sidePadding: CGFloat { isOpen ? 28 : 20 }
+
+    /// How far the page can be scrolled from where it is. It changes at the ends, not on the way.
+    private struct Reach: Equatable {
+        var isAtTop = true
+        var isAtEnd = false
+        var visible: CGFloat = 0
+        var end: CGFloat = 0
+    }
 
     private var showsSaveStatus: Bool {
         let address = state.address.web.unfiltered.value
@@ -34,7 +44,8 @@ struct TopicScreen: View {
             // For the back button and VoiceOver; the page shows the title itself.
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar(removing: .title)
+            // On a table the bar over the entries names the topic.
+            .toolbar(removing: tableFold == nil ? .title : nil)
             .toolbar { toolbar }
             .overlay(alignment: .bottom) {
                 SaveStatus(address: state.address.web.unfiltered.value)
@@ -44,7 +55,18 @@ struct TopicScreen: View {
                     .padding(.bottom, 8)
                     .opacity(showsSaveStatus ? 1 : 0)
             }
+            .modifier(AboveFold {
+                TableControls(canGoBack: !reach.isAtTop, canGoOn: !reach.isAtEnd) { direction in
+                    reader.keepOpen()
+                    keeper.step(direction, visible: reach.visible, end: reach.end)
+                }
+            })
             .task(id: state.request) { await state.load(from: library) }
+            // The title going from over the entries, or coming back, moves them without a new width.
+            .onChange(of: tableFold == nil) {
+                keeper.watch(state)
+                keeper.entriesChanged()
+            }
             // Out here: the column of entries goes while all of them are hidden.
             .onChange(of: reader.blocks.names) {
                 keeper.watch(state)
@@ -80,7 +102,9 @@ struct TopicScreen: View {
                         .frame(minHeight: 32)
                 }
                 ForEach(state.entries) { entry in
-                    EntryView(entry: entry, reader: reader, marked: keeper.marked, keeper: keeper)
+                    EntryView(
+                        entry: entry, reader: reader, marked: keeper.marked, keeper: keeper,
+                        isOnTable: tableFold != nil)
                 }
                 if page.count > 1 { pager(for: page) }
             }
@@ -105,6 +129,14 @@ struct TopicScreen: View {
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
                 keeper.watch(state)
                 keeper.see(edge: frame.minY, width: frame.width)
+            }
+            .onScrollGeometryChange(for: Reach.self) { geometry in
+                let offset = geometry.contentOffset.y + geometry.contentInsets.top
+                let end = max(geometry.contentSize.height - geometry.containerSize.height, 0)
+                return Reach(isAtTop: offset <= 0.5, isAtEnd: offset >= end - 0.5,
+                             visible: geometry.containerSize.height, end: end)
+            } action: { _, reach in
+                self.reach = reach
             }
             .task(id: keeper.marked) {
                 guard keeper.marked != nil else { return }
@@ -215,7 +247,13 @@ struct TopicScreen: View {
         }
     }
 
+    @ViewBuilder
     private var heading: some View {
+        // On a table the bar over the entries names the topic.
+        if tableFold == nil { titleText }
+    }
+
+    private var titleText: some View {
         Text(title)
             .font(isOpen ? Typeface.topicTitleOpen : Typeface.topicTitle)
             .foregroundStyle(Palette.textPrimary)
@@ -261,6 +299,13 @@ struct TopicScreen: View {
 
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
+        if tableFold != nil, let page = state.page, page.count > 1 {
+            ToolbarItem(placement: .topBarTrailing) {
+                Text("\(page.number) / \(page.count)")
+                    .font(Typeface.count)
+                    .foregroundStyle(Palette.textSecondary)
+            }
+        }
         ToolbarItemGroup(placement: .bottomBar) {
             if screen.isFromList {
                 Button("Sonraki başlık", systemImage: "chevron.down") { reader.step(1) }
@@ -327,6 +372,8 @@ struct EntryView: View {
     /// None where no place is kept.
     var keeper: PlaceKeeper?
     var showsAuthor = true
+    /// Handed in: read here from the environment it would draw every entry again as the screen is.
+    var isOnTable = false
 
     var body: some View {
         #if DEBUG
@@ -334,11 +381,12 @@ struct EntryView: View {
         #endif
         VStack(alignment: .leading, spacing: 0) {
             Text(entry.body)
-                .font(Typeface.entry)
+                .font(isOnTable ? Typeface.entryTable : Typeface.entry)
                 .foregroundStyle(Palette.text)
                 .tint(Palette.link)
-                // Tokens ask for 28-point lines at size 18; the typeface gives about 23.5 by itself.
-                .lineSpacing(4.5)
+                // Tokens ask for 28-point lines at size 18 and 35 at 22; the typeface gives about 23.5
+                // and 28.7 by itself.
+                .lineSpacing(isOnTable ? 6.3 : 4.5)
                 .textSelection(.enabled)
                 .backgroundPreferenceValue(Text.LayoutKey.self) { layouts in
                     if let marked, marked.anchor.entry == entry.id {
@@ -347,7 +395,8 @@ struct EntryView: View {
                 }
                 // As wide as the column, so a short text is seen to change with it like a long one.
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .modifier(LineReporter(entry: entry.id, style: TextSettings.shared.style) {
+                // Larger on a table, so other lines at the same width.
+                .modifier(LineReporter(entry: entry.id, style: TextSettings.shared.style + (isOnTable ? " table" : "")) {
                     keeper?.report($0, of: entry.id)
                 } moved: {
                     keeper?.move(entry.id, to: $0)
@@ -492,6 +541,5 @@ struct PagePicker: View {
                 }
             }
         }
-        .presentationDetents([.medium, .large])
     }
 }

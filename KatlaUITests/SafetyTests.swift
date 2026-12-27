@@ -79,7 +79,7 @@ final class SafetyTests: XCTestCase {
 
     @MainActor
     func testTheBlockedAuthorsAreListed() {
-        let app = launch(["-blocked"])
+        let app = launch(["-blocked", "-still"])
         app.buttons["Daha Fazla"].firstMatch.tap()
         app.buttons["Ayarlar"].tap()
         app.buttons["Engellenen yazarlar"].tap()
