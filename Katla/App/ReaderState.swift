@@ -29,6 +29,7 @@ final class ReaderState {
         case pages(Screen)
         case share(URL)
         case report(Entry.ID, author: String)
+        case signIn
 
         var id: Self { self }
     }
@@ -57,6 +58,8 @@ final class ReaderState {
 
     /// Whom the reader has been asked about blocking. Here for the same reason as the sheet.
     var blockAsked: String?
+    /// Whether the reader has been asked about signing out.
+    var signOutAsked = false
 
     let blocks: BlockList
 

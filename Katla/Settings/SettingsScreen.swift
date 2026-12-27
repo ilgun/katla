@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Size, typeface and the way to the blocked authors.
+/// The account, size, typeface and the way to the blocked authors.
 struct SettingsScreen: View {
     @Environment(\.isOpenLayout) private var isOpen
     @Environment(ReaderState.self) private var reader
@@ -17,6 +17,8 @@ struct SettingsScreen: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
+                label("Hesap")
+                AccountSection()
                 // Open, the topic beside this is the preview.
                 if !isOpen {
                     Text("açınca iki sayfa, kapatınca cep kitabı.")
@@ -25,6 +27,7 @@ struct SettingsScreen: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(16)
                         .background(Palette.surface, in: RoundedRectangle(cornerRadius: 16))
+                        .padding(.top, 20)
                 }
                 label("Yazı boyutu")
                 Toggle("Sistem boyutunu kullan", isOn: $settings.followsSystem)

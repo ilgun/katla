@@ -101,6 +101,28 @@ first_launch() {
   xcrun simctl terminate "$HINGE_DEVICE" "$app" || true
 }
 
+# The promise to the reader: the password typed into the invented sign-in page is kept nowhere, not
+# in the app's data and not in its log. Only after the test that types it has passed.
+promise() { # log of the tests
+  local data log="$out/app-log.txt"
+  grep -q "testSigningInAndOut\]' passed" "$out/$1.log" || return 0
+  data=$(xcrun simctl get_app_container "$HINGE_DEVICE" "$app" data) || return 1
+  if grep -ralF 'uydurma-sifre-7391' "$data"; then
+    echo "error: the password is in the app's data, in the files above"
+    return 1
+  fi
+  xcrun simctl spawn "$HINGE_DEVICE" log show --last 20m --info --debug --style compact \
+    --predicate 'process == "Katla"' > "$log" || return 1
+  # A log with nothing in it would prove nothing.
+  grep -q "Katla" "$log" || { echo "error: the app's log is empty"; return 1; }
+  if grep -qF 'uydurma-sifre-7391' "$log"; then
+    echo "error: the password is in the app's log"
+    return 1
+  fi
+  echo "The password is not in the app's data or in its $(wc -l < "$log" | tr -d ' ') lines of log."
+  rm -f "$log"
+}
+
 ui() { # [Class/test], or several with spaces between
   local result=0 angle name log=ui only=()
   # A name of its own for each call, so that two in one job do not overwrite each other.
@@ -111,6 +133,7 @@ ui() { # [Class/test], or several with spaces between
   settle
   first_launch
   tests "$log" "back swipe|Test Case|Executed" "${only[@]}" || result=$?
+  promise "$log" || result=1
   # The pictures the tests took, such as the list after going back.
   xcrun xcresulttool export attachments --path "$out/$log.xcresult" --output-path "$out/tests${log#ui}" || true
   angle=$(hinge get)

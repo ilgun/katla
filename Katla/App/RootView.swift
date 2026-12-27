@@ -1,5 +1,4 @@
 import SwiftUI
-import WebKit
 
 extension EnvironmentValues {
     /// Whether there is room for both columns. Decided once, by the window: a column inside a
@@ -14,6 +13,7 @@ extension EnvironmentValues {
 struct RootView: View {
     @Environment(Library.self) private var library
     @Environment(ReaderState.self) private var reader
+    @Environment(Account.self) private var account
     @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var window = WindowShape()
     /// Counts the split views made; a new number makes a new one.
@@ -50,7 +50,12 @@ struct RootView: View {
                         .onAppear { isBornCollapsed = !isRegular }
                 }
             }
-            .accessibilityHidden(library.session?.needsReader ?? false)
+            .accessibilityHidden(library.session?.needsReader ?? false || account.page != nil)
+            if let page = account.page {
+                // Over everything, and here for every pose, so that folding leaves it alone.
+                SignInScreen(page: page) { account.closeSignInPage() }
+                    .zIndex(2)
+            }
         }
         .sheet(item: Bindable(reader).sheet) { sheet in
             self.content(of: sheet)
@@ -64,6 +69,12 @@ struct RootView: View {
             Button("Vazgeç", role: .cancel) {}
         } message: { _ in
             Text("Entry'lerini artık görmezsin. Ayarlar, Engellenen yazarlar'dan geri alabilirsin.")
+        }
+        .alert("Çıkış yapılsın mı?", isPresented: Bindable(reader).signOutAsked) {
+            Button("Çıkış yap") { account.signOut() }
+            Button("Vazgeç", role: .cancel) {}
+        } message: {
+            Text("Bu telefondaki oturum kapanır ve takip listesi kalkar. Sabitlediğin kanallar, kaydettiklerin, engellediklerin ve ayarların kalır.")
         }
         .tint(Palette.textPrimary)
         // Measured behind everything and past the keyboard, which would otherwise make a tall window
@@ -114,6 +125,10 @@ struct RootView: View {
             ReportSheet(entry: entry, author: author)
                 .presentationDetents([.large])
                 // Open, on the side of the entries it is about.
+                .presentationPlacement(hasTwoColumns ? .trailing : .automatic)
+        case .signIn:
+            SignInSheet()
+                .presentationDetents([.height(420), .large])
                 .presentationPlacement(hasTwoColumns ? .trailing : .automatic)
         }
     }
@@ -345,45 +360,14 @@ private struct PanelScreen: View {
 /// The site's own check, shown only when it needs a tap.
 private struct VerificationView: View {
     let session: WebSession
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        Group {
-            // At the largest sizes the words would squeeze the site's page out of sight.
-            if typeSize.isAccessibilitySize {
-                ScrollView { check(pageHeight: 420) }
-            } else {
-                check(pageHeight: nil)
-            }
-        }
-        .background(Palette.background)
-    }
-
-    private func check(pageHeight: CGFloat?) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text("Site kısa bir kontrol istiyor")
-                .font(Typeface.topicTitle)
-                .foregroundStyle(Palette.textPrimary)
-                .accessibilityAddTraits(.isHeader)
+        SiteScreen(title: "Site kısa bir kontrol istiyor", webView: session.webView) {
+            session.cancelVerification()
+        } caption: {
             Text("Bazen isteğin bir insandan geldiğini doğrulamak istiyorlar. Tamamlayınca kaldığın yerden devam edersin.")
                 .font(Typeface.topicRow)
                 .foregroundStyle(Palette.text)
-                .padding(.top, 12)
-            BrowserHost(webView: session.webView)
-                .frame(height: pageHeight)
-                .clipShape(RoundedRectangle(cornerRadius: 20))
-                .padding(.vertical, 20)
-            CapsuleButton("Vazgeç") { session.cancelVerification() }
         }
-        .padding(28)
-        .frame(maxWidth: 806, maxHeight: .infinity, alignment: .topLeading)
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
-}
-
-private struct BrowserHost: UIViewRepresentable {
-    let webView: WKWebView
-
-    func makeUIView(context: Context) -> WKWebView { webView }
-    func updateUIView(_ view: WKWebView, context: Context) {}
 }

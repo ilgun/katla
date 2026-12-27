@@ -5,6 +5,7 @@ struct KatlaApp: App {
     @State private var library = Library.forLaunch()
     @State private var saved = SavedStore.forLaunch()
     @State private var reader = ReaderState(blocks: .forLaunch())
+    @State private var account = Account.forLaunch()
 
     init() {
         Typeface.register()
@@ -21,7 +22,11 @@ struct KatlaApp: App {
                 .modifier(AppliesTextSettings())
                 .environment(library)
                 .environment(saved)
-                .onAppear { library.saved = saved }
+                .environment(account)
+                .onAppear {
+                    library.saved = saved
+                    account.attach(library.session)
+                }
                 .environment(reader)
         }
     }

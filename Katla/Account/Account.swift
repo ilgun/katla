@@ -1,0 +1,156 @@
+import Foundation
+import Observation
+
+/// What Katla asks the site about the reader's session. The live site, or an invented one in
+/// debug builds.
+protocol AccountSite: AnyObject {
+    /// Never shows the reader anything. A failed connection or a check proves nothing.
+    func whoIsSignedIn() async -> SignedInMarks
+    /// Asks the site to end the session, and whatever comes of it removes the site's data here.
+    func endSession() async
+    func makeSignInPage() -> SignInPage
+}
+
+/// Whether the reader is signed in, kept outside the views. Of the account, only the name the
+/// site shows and whether its session is over are stored.
+@Observable
+final class Account {
+    enum State: Equatable {
+        case signedOut
+        case signedIn(String)
+        /// The site has said that the session of this name is over.
+        case ended(String)
+    }
+
+    private(set) var state: State {
+        didSet { store() }
+    }
+
+    /// The site's sign-in page while the reader is on it. Held here, so that folding cannot make a
+    /// new one.
+    private(set) var page: SignInPage?
+
+    @ObservationIgnored private var site: (any AccountSite)?
+    @ObservationIgnored private let defaults: UserDefaults
+    @ObservationIgnored private(set) var isAsking = false
+    @ObservationIgnored private var asksAgain = false
+    /// Goes up when an answer still on its way no longer counts.
+    @ObservationIgnored private var generation = 0
+    @ObservationIgnored private var hasAskedAtOpening = false
+    /// Done when the last sign-out is.
+    @ObservationIgnored private(set) var leaving: Task<Void, Never>?
+
+    private static let nameKey = "account.name"
+    private static let endedKey = "account.ended"
+
+    init(site: (any AccountSite)? = nil, defaults: UserDefaults = LaunchDefaults.current) {
+        self.site = site
+        self.defaults = defaults
+        if let name = defaults.string(forKey: Self.nameKey) {
+            state = defaults.bool(forKey: Self.endedKey) ? .ended(name) : .signedIn(name)
+        } else {
+            state = .signedOut
+        }
+    }
+
+    static func forLaunch() -> Account {
+        #if DEBUG
+        let arguments = ProcessInfo.processInfo.arguments
+        let account = Account(site: arguments.contains("-sample") ? SampleAccountSite() : nil)
+        switch arguments.firstIndex(of: "-account").flatMap({ arguments.dropFirst($0 + 1).first }) {
+        case "signed-in": account.state = .signedIn(SampleAccountSite.name)
+        case "ended": account.state = .ended(SampleAccountSite.name)
+        default: break
+        }
+        return account
+        #else
+        return Account()
+        #endif
+    }
+
+    /// The live site, once the app has its session.
+    func attach(_ session: WebSession?) {
+        guard site == nil, let session else { return }
+        site = session
+        session.onOpen = { [weak self] in self?.siteOpened() }
+    }
+
+    /// Once a launch, and only when a name is stored: whether its session still holds.
+    func siteOpened() {
+        guard !hasAskedAtOpening else { return }
+        hasAskedAtOpening = true
+        if state != .signedOut { ask() }
+    }
+
+    func openSignInPage() {
+        guard page == nil, let site else { return }
+        let page = site.makeSignInPage()
+        page.onLoaded = { [weak self] in self?.ask() }
+        self.page = page
+        Task {
+            // A sign-out still on its way would remove the new session.
+            await leaving?.value
+            if self.page === page { page.start() }
+        }
+    }
+
+    /// Vazgeç: nothing changes, also not by an answer that is still on its way.
+    func closeSignInPage() {
+        generation += 1
+        page?.stop()
+        page = nil
+    }
+
+    func signOut() {
+        generation += 1
+        state = .signedOut
+        leaving = Task { [site] in await site?.endSession() }
+    }
+
+    /// One question at a time; one asked for meanwhile follows the answer.
+    private func ask() {
+        guard let site else { return }
+        guard !isAsking else {
+            asksAgain = true
+            return
+        }
+        isAsking = true
+        Task {
+            repeat {
+                asksAgain = false
+                let asked = generation
+                let marks = await site.whoIsSignedIn()
+                if asked == generation { take(marks) }
+            } while asksAgain
+            isAsking = false
+        }
+    }
+
+    private func take(_ marks: SignedInMarks) {
+        switch marks {
+        case .signedIn(let name):
+            state = .signedIn(name)
+            page?.stop()
+            page = nil
+        case .signedOut:
+            // Only a page that says so ends a session.
+            if case .signedIn(let name) = state { state = .ended(name) }
+        case .unknown:
+            break
+        }
+    }
+
+    private func store() {
+        switch state {
+        case .signedOut:
+            defaults.removeObject(forKey: Self.nameKey)
+            defaults.removeObject(forKey: Self.endedKey)
+        case .signedIn(let name):
+            defaults.set(name, forKey: Self.nameKey)
+            defaults.set(false, forKey: Self.endedKey)
+        case .ended(let name):
+            defaults.set(name, forKey: Self.nameKey)
+            defaults.set(true, forKey: Self.endedKey)
+        }
+    }
+}
