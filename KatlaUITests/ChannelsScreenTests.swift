@@ -98,8 +98,15 @@ final class ChannelsScreenTests: XCTestCase {
         var app = launch(["-pinned"])
         let sort = app.buttons["Sırala"]
         XCTAssertTrue(sort.waitForExistence(timeout: 30))
+        let before = [row("#spor", in: app).frame, sort.frame]
         sort.tap()
         XCTAssertTrue(app.buttons["Bitti"].waitForExistence(timeout: 10))
+        let sorting = [row("#spor", in: app).frame, app.buttons["Bitti"].frame]
+        print("back swipe CHANNELS before Sırala \(before), after \(sorting)")
+        for (old, new) in zip(before, sorting) {
+            XCTAssertEqual(new.minY, old.minY, accuracy: 1, "Sırala moved the rows or its own word")
+        }
+        XCTAssertEqual(sorting[1].maxX, before[1].maxX, accuracy: 1, "Bitti does not end where Sırala did")
         XCTAssertFalse(row("#siyaset", in: app).exists, "Only the pinned ones are put in order")
         XCTAssertFalse(pin("#spor", in: app).exists)
         attach(app, "channels-order")
@@ -109,11 +116,17 @@ final class ChannelsScreenTests: XCTestCase {
         let window = app.windows.firstMatch.coordinate(withNormalizedOffset: .zero)
         // The handle is where the pin was, at the right end of the row.
         let handle = window.withOffset(CGVector(dx: last.maxX - 16, dy: last.midY))
-        // Past the first row, over the words above it: it was once not taken there and jumped back.
-        handle.press(forDuration: 0.5,
-                     thenDragTo: window.withOffset(CGVector(dx: last.maxX - 16, dy: first.minY - 20)),
-                     withVelocity: .slow, thenHoldForDuration: 1)
-        Thread.sleep(forTimeInterval: 1)
+        // Let go over the title, far above the list. The system's drag and drop does not take that and
+        // lets the channel jump back; the list itself does take it.
+        let title = window.withOffset(CGVector(dx: last.maxX - 16, dy: first.minY - 90))
+        for attempt in 1...3 {
+            handle.press(forDuration: 0.5, thenDragTo: title, withVelocity: .slow, thenHoldForDuration: 1)
+            Thread.sleep(forTimeInterval: 1)
+            if row("#yemek-içmek", in: app).frame.minY < row("#spor", in: app).frame.minY { break }
+            // UI tests switch accessibility on, and its loader replaces the handles of rows that are new
+            // on the screen, also the one the finger holds. Without accessibility it does not run.
+            print("back swipe CHANNELS drag \(attempt) was given up")
+        }
         attach(app, "channels-order-dragged")
         let order = ["#yemek-içmek", "#spor", "#teknoloji", "#bilim", "#edebiyat"]
         assertOrder(order, in: app)
