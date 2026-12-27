@@ -16,7 +16,7 @@ final class PoseTests: XCTestCase {
         self.folder = folder
         continueAfterFailure = false
         app = XCUIApplication()
-        app.launchArguments = arguments
+        app.launchArguments = arguments + ["-fold-live"]
         // A test that failed may have left the phone turned, and closed it would be a wide window.
         ask("upright")
         app.launch()
@@ -54,8 +54,36 @@ final class PoseTests: XCTestCase {
     @MainActor private func open() { pose("open") { window.frame.width > 600 } }
     @MainActor private func turn() { pose("turn") { isTall } }
     @MainActor private func upright() { pose("upright") { isWide } }
-    @MainActor private func half() { pose("half") { fold != nil } }
-    @MainActor private func flat() { pose("flat") { fold == nil } }
+    @MainActor private func half() { bend("half", folded: true) }
+    @MainActor private func flat() { bend("flat", folded: false) }
+
+    /// Half folds or flattens the phone and waits for Katla to show it. hinge says of itself, in
+    /// `set_angle` (v0.4.1): "On a busy machine CoreMotion can leave a process without updates
+    /// although the hinge moved, however long it waits. A second process sees the angle, so it gets
+    /// one try more." Katla reads the same source and can be the process left out. So when the
+    /// system tells the app nothing, the phone is moved back and asked again; when the system tells
+    /// it and Katla shows nothing, that is a fault in Katla.
+    private func bend(_ name: String, folded: Bool) {
+        for attempt in 1...3 {
+            ask(name)
+            let end = Date(timeIntervalSinceNow: 15)
+            while (fold != nil) != folded, Date() < end { Thread.sleep(forTimeInterval: 0.5) }
+            if (fold != nil) == folded {
+                Thread.sleep(forTimeInterval: 1)
+                return
+            }
+            let told = app.descendants(matching: .any)["fold-live"].firstMatch.label
+            ask("angle")
+            let angle = (try? String(contentsOfFile: "\(folder)/angle", encoding: .utf8)) ?? "?"
+            print("back swipe POSE \(name), try \(attempt): not shown; hinge reads \(angle.trimmingCharacters(in: .newlines)), fold-live \(told), fold \(fold.map { "\($0)" } ?? "none")")
+            if (told != "none") == folded {
+                XCTFail("Katla ignores a fold the system reports: fold-live \(told) after \(name)")
+                return
+            }
+            if attempt < 3 { ask(folded ? "flat" : "half") }
+        }
+        XCTFail("The system told the app nothing of \(name) in 3 tries")
+    }
     @MainActor private func close() { pose("close") { window.frame.width < 600 } }
 
     /// Flat, the way the phone opens, and closed, as the other tests expect to find it.
@@ -110,6 +138,12 @@ final class PoseTests: XCTestCase {
         XCTAssertTrue(onward.waitForExistence(timeout: 10))
         XCTAssertFalse(back.isEnabled, "At the top already")
         attach("table")
+        // A link in the larger text still opens.
+        app.links["rafların arası"].firstMatch.tap()
+        wait("the link to open") { !link.isHittable }
+        Thread.sleep(forTimeInterval: 1)
+        swipeBack()
+        XCTAssertTrue(link.waitForExistence(timeout: 10) && link.isHittable, "Not back on the topic")
         let line = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "kütüphanede")).firstMatch
         let before = link.frame.minY
         let visible = fold!.minY - app.navigationBars.firstMatch.frame.maxY
@@ -117,7 +151,8 @@ final class PoseTests: XCTestCase {
         Thread.sleep(forTimeInterval: 1)
         let moved = before - link.frame.minY
         print("back swipe POSE a screen on: moved \(moved) of \(visible) visible \(line.exists)")
-        XCTAssertEqual(moved, visible - 28, accuracy: 12, "A screen less one line")
+        // A line of the table's entries is 35 points.
+        XCTAssertEqual(moved, visible - 35, accuracy: 2, "A screen less one line")
         back.tap()
         Thread.sleep(forTimeInterval: 1)
         XCTAssertEqual(link.frame.minY, before, accuracy: 2, "Back where it was")
@@ -130,6 +165,14 @@ final class PoseTests: XCTestCase {
         }
         XCTAssertFalse(onward.isEnabled, "No end")
         XCTAssertTrue(back.isEnabled)
+        // And an entry's menu.
+        let menu = app.buttons.matching(identifier: "Entry menüsü").allElementsBoundByIndex.first(where: \.isHittable)
+        XCTAssertNotNil(menu)
+        menu?.tap()
+        XCTAssertTrue(app.buttons["Şikâyet et"].waitForExistence(timeout: 10), "The entry menu did not open")
+        app.buttons["Şikâyet et"].tap()
+        XCTAssertTrue(app.buttons["Kapat"].waitForExistence(timeout: 10))
+        app.buttons["Kapat"].tap()
         putBack()
     }
 

@@ -212,8 +212,9 @@ pose() { # open | close | turn | upright | half | flat
     open | close) fold "$1" ;;
     turn) hinge orient landscape-left ;;
     upright) hinge orient portrait ;;
-    half) hinge half ;;
-    flat) hinge open ;;
+    half) hinge half && echo "hinge reads $(hinge get)" ;;
+    flat) hinge open && echo "hinge reads $(hinge get)" ;;
+    angle) hinge get > "$TEST_RUNNER_FOLD_DIR/angle" ;;
     *) return 1 ;;
   esac
 }

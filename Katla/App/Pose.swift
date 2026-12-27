@@ -21,7 +21,7 @@ nonisolated struct WindowShape: Equatable {
         bottom = origin.y + geometry.size.height
         width = geometry.size.width
         // Only a fold that is in use: flat, the region is there but inactive, and is not returned.
-        fold = geometry.reservedRegions(kind: .division).first?.frame.offsetBy(dx: origin.x, dy: origin.y)
+        fold = geometry.reservedRegions(kind: .division).first(where: \.isActive)?.frame.offsetBy(dx: origin.x, dy: origin.y)
     }
 
     /// Higher than wide and as wide as an open phone. A closed one is as tall, and for a moment

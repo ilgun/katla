@@ -72,6 +72,9 @@ struct RootView: View {
         }
         #if DEBUG
         // For the pose tests only: an element over the fold, to hold the controls' frames against.
+        .overlay(alignment: .topLeading) {
+            if ProcessInfo.processInfo.arguments.contains("-fold-live") { LiveFold() }
+        }
         .overlay {
             if let fold = window.fold {
                 GeometryReader { geometry in
@@ -392,6 +395,28 @@ private struct PanelScreen: View {
 }
 
 /// The site's own check, shown only when it needs a tap.
+#if DEBUG
+/// For the pose tests only: what the system reports about the fold now, asked every second and not
+/// taken from `window`, so a test can tell an app that ignores a fold from one that was not told.
+private struct LiveFold: View {
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 1)) { context in
+            GeometryReader { geometry in
+                // Reading the date makes each tick ask again.
+                let _ = context.date
+                let fold = geometry.reservedRegions(kind: .division).first(where: \.isActive)
+                Color.clear
+                    .frame(width: 1, height: 1)
+                    .accessibilityElement()
+                    .accessibilityIdentifier("fold-live")
+                    .accessibilityLabel(fold.map { "\($0.frame)" } ?? "none")
+            }
+        }
+        .allowsHitTesting(false)
+    }
+}
+#endif
+
 private struct VerificationView: View {
     let session: WebSession
     @Environment(\.dynamicTypeSize) private var typeSize

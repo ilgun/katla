@@ -371,17 +371,22 @@ struct EntryView: View {
     var keeper: PlaceKeeper?
     var showsAuthor = true
 
+    @Environment(\.tableFold) private var tableFold
+
+    private var isOnTable: Bool { tableFold != nil }
+
     var body: some View {
         #if DEBUG
         let _ = Work.entryBodies[entry.id, default: 0] += 1
         #endif
         VStack(alignment: .leading, spacing: 0) {
             Text(entry.body)
-                .font(Typeface.entry)
+                .font(isOnTable ? Typeface.entryTable : Typeface.entry)
                 .foregroundStyle(Palette.text)
                 .tint(Palette.link)
-                // Tokens ask for 28-point lines at size 18; the typeface gives about 23.5 by itself.
-                .lineSpacing(4.5)
+                // Tokens ask for 28-point lines at size 18 and 35 at 22; the typeface gives about 23.5
+                // and 28.7 by itself.
+                .lineSpacing(isOnTable ? 6.3 : 4.5)
                 .textSelection(.enabled)
                 .backgroundPreferenceValue(Text.LayoutKey.self) { layouts in
                     if let marked, marked.anchor.entry == entry.id {
@@ -390,7 +395,8 @@ struct EntryView: View {
                 }
                 // As wide as the column, so a short text is seen to change with it like a long one.
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .modifier(LineReporter(entry: entry.id, style: TextSettings.shared.style) {
+                // Larger on a table, so other lines at the same width.
+                .modifier(LineReporter(entry: entry.id, style: TextSettings.shared.style + (isOnTable ? " table" : "")) {
                     keeper?.report($0, of: entry.id)
                 } moved: {
                     keeper?.move(entry.id, to: $0)
