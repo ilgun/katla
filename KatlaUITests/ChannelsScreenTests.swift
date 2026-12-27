@@ -109,8 +109,9 @@ final class ChannelsScreenTests: XCTestCase {
         let window = app.windows.firstMatch.coordinate(withNormalizedOffset: .zero)
         // The handle is where the pin was, at the right end of the row.
         let handle = window.withOffset(CGVector(dx: last.maxX - 16, dy: last.midY))
+        // Past the first row, over the words above it: it was once not taken there and jumped back.
         handle.press(forDuration: 0.5,
-                     thenDragTo: window.withOffset(CGVector(dx: last.maxX - 16, dy: first.minY + 4)),
+                     thenDragTo: window.withOffset(CGVector(dx: last.maxX - 16, dy: first.minY - 20)),
                      withVelocity: .slow, thenHoldForDuration: 1)
         Thread.sleep(forTimeInterval: 1)
         attach(app, "channels-order-dragged")
