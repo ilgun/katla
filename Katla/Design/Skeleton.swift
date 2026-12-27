@@ -5,13 +5,15 @@ struct Skeleton: View {
     /// The width of each bar, as a share of the space there is, in groups like paragraphs.
     let groups: [[Double]]
     let spacing: CGFloat
+    /// Between the groups.
+    var gap: CGFloat = 68
 
     var body: some View {
         VStack(alignment: .leading, spacing: spacing) {
             Text("Yükleniyor")
                 .font(Typeface.meta)
                 .foregroundStyle(Palette.textSecondary)
-            VStack(alignment: .leading, spacing: 68) {
+            VStack(alignment: .leading, spacing: gap) {
                 ForEach(Array(groups.enumerated()), id: \.offset) { _, lines in
                     VStack(alignment: .leading, spacing: spacing) {
                         ForEach(Array(lines.enumerated()), id: \.offset) { _, share in

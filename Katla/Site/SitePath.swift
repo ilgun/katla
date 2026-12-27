@@ -65,6 +65,17 @@ struct SitePath: Hashable {
 
     var isTopic: Bool { path.wholeMatch(of: /\/[^\/]+--\d+/) != nil }
 
+    /// A channel's list of topics, in either of the site's two forms.
+    var isChannel: Bool { path.wholeMatch(of: /\/basliklar\/(m\/)?kanal\/[^\/]+/) != nil }
+
+    /// What the two forms of a channel's address have in common: the one without "m/". For
+    /// telling channels apart; the address that is opened stays the one the site gave.
+    var channelKey: SitePath {
+        var parts = components
+        parts.percentEncodedPath = path.replacing(/^\/basliklar\/m\/kanal\//, with: "/basliklar/kanal/")
+        return SitePath(parts)
+    }
+
     var isFiltered: Bool { queryNames.contains("a") || queryNames.contains("day") }
 
     func page(_ number: Int) -> SitePath {

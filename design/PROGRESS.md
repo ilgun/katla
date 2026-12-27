@@ -370,6 +370,62 @@ moves more sideways than up or down away from its rows, with a pan recogniser th
 else and shares the touch with scrolling and the system's gestures. XCTest waits until the app is
 idle before each gesture, so a swipe that lands while the list is still sliding in is not tested.
 
+## Milestone 8: channels
+
+Branch `milestone-8`, pull request 17 into `main`. It also takes out the two modes for a
+half-folded phone (see milestone 6 above).
+
+### Done
+
+- The order everywhere: bugün, gündem, debe, then Listeler. The app still opens on gündem.
+- Listeler, a system menu in the strip, the bottom bar and above the list: the pinned channels,
+  Tüm kanallar, Sabitle or Sabitlemeyi kaldır in a channel, Kaydedilenler, Ayarlar. It replaces
+  the list's overflow menu.
+- A channel's list: its name as the title closed and upright, as a line that stays when open.
+  Marks, next topic, pull to refresh and the scrolling place as in every list. A topic is marked
+  in every list it is in.
+- More pages of a channel: asked for when one of the last ten rows comes, or when one of the last
+  five topics is being read. One request at a time; a failure waits for Tekrar dene.
+- The screen Kanallar: every channel, the pinned ones first, pins, Sırala, and the loading and
+  failed states. A pinned row does not move the ones below it. Pins stay on the phone.
+- Folding: the list now goes to the same row at the other width, also when it lies under a topic.
+  Before, it kept the distance from the top, which is another row where rows wrap differently.
+
+### Checked on the simulator
+
+On the joined state, on 27 December 2026: all unit tests, all UI tests on the closed phone, and
+the fold tests (`ChannelFoldTests`, `ChannelsScreenTests/testOpenAndFolded`, `FoldTests`,
+`PoseTests`, `ReadingTests`). Once, and not in the standing check: the back swipe from a topic
+opened from a channel 20 times, and ten folds in a channel with the long entry open. A release
+build and the pictures in every pose.
+
+### Not checked
+
+- A real phone and the live site: what a second page or an empty channel looks like there.
+- VoiceOver and very large text: the owner needs neither.
+- Pulling to refresh in an empty channel.
+
+### Choices made
+
+- A menu has no chosen state in a system bar. In a channel Listeler is drawn as a disc with the
+  list cut out, like the system's chosen tab, and its name says the channel ("Listeler, #spor").
+- Above the list the chosen Listeler has a circle of the picker's own grey, not a token.
+- No second line for Listeler and search: the three words fit at every ordinary text size.
+- A topic tapped again in another list that has the same address does not open anew; next topic
+  walks the list it was tapped in.
+- Kanallar opened again starts at the top, and tries again after a failed load.
+- In Sırala the list moves its rows itself, without the system's drag and drop behind the same
+  handles. That is a process of its own, and where it had to start first, 0.7 to 1.3 s on the
+  check's Macs, it took the finger away halfway and the channel jumped back.
+
+### Differences from the images
+
+- The menu's check mark is on the left, the menu covers the strip, and its look is the system's.
+- The chosen Listeler looks like the system's chosen tab, stronger than in the images.
+- The back button and the title of Kanallar are the system's.
+- The words of an empty channel stand a little lower.
+- A channel being moved in Sırala has the lighter surface of the image, without its shadow.
+
 ## Blocks App Store submission
 
 From App Review Guideline 1.2 (apps with user content) as understood here; check the current text.

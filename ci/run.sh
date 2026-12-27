@@ -5,6 +5,7 @@
 #   ci/run.sh unit             unit tests
 #   ci/run.sh ui [Class/test]  UI tests on the closed phone, all of them or one
 #   ci/run.sh folds [Class/test] the tests that fold the phone while reading; "A B" runs two classes
+#   ...="Class@20"              with ROUNDS=20: the tests that repeat do so that often
 #   ci/run.sh shots            pictures in every pose
 #   ci/run.sh release          a Release build for a device, not signed, packed as Katla.ipa
 #
@@ -105,7 +106,10 @@ ui() { # [Class/test], or several with spaces between
   local result=0 angle name log=ui only=()
   # A name of its own for each call, so that two in one job do not overwrite each other.
   [[ -z ${1:-} ]] || log=ui-${1//[^A-Za-z]/-}
-  for name in ${1:-}; do only+=("-only-testing:KatlaUITests/$name"); done
+  for name in ${1:-}; do
+    if [[ $name == *@* ]]; then export TEST_RUNNER_ROUNDS=${name##*@}; name=${name%@*}; fi
+    only+=("-only-testing:KatlaUITests/$name")
+  done
   ((${#only[@]})) || only=(-only-testing:KatlaUITests)
   closed_first || return
   settle
@@ -255,6 +259,8 @@ folds() { # [Class/test]
 states() { # closed | open
   local state
   for state in list-loading list-failed; do start -sample -state "$state"; shoot "$1-$state"; done
+  start -sample -channel teknoloji; shoot "$1-channel"
+  start -sample -channel seyahat; shoot "$1-channel-empty"
   for state in loading failed empty; do start -sample -open-first -state "$state"; shoot "$1-$state"; done
   start -check; shoot "$1-check"
   start -check -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXL; shoot "$1-check-large"
