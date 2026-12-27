@@ -73,6 +73,13 @@ final class PoseTests: XCTestCase {
                 return
             }
             let told = app.descendants(matching: .any)["fold-live"].firstMatch.label
+            // The system may have told the app just now, and on a busy Mac one look takes a second or
+            // more: Katla gets 5 s from here before it is said to ignore the fold.
+            if (told != "none") == folded {
+                let last = Date(timeIntervalSinceNow: 5)
+                while (fold != nil) != folded, Date() < last { Thread.sleep(forTimeInterval: 0.5) }
+                if (fold != nil) == folded { return }
+            }
             ask("angle")
             let angle = (try? String(contentsOfFile: "\(folder)/angle", encoding: .utf8)) ?? "?"
             print("back swipe POSE \(name), try \(attempt): not shown; hinge reads \(angle.trimmingCharacters(in: .newlines)), fold-live \(told), fold \(fold.map { "\($0)" } ?? "none")")
@@ -138,12 +145,14 @@ final class PoseTests: XCTestCase {
         XCTAssertTrue(onward.waitForExistence(timeout: 10))
         XCTAssertFalse(back.isEnabled, "At the top already")
         attach("table")
-        // A link in the larger text still opens.
-        app.links["rafların arası"].firstMatch.tap()
-        wait("the link to open") { !link.isHittable }
+        // A link in the larger text still opens. One near the top: larger lines put others under the fold.
+        let near = app.links["rafların arası"].firstMatch
+        XCTAssertTrue(near.isHittable)
+        near.tap()
+        wait("the link to open") { !near.isHittable }
         Thread.sleep(forTimeInterval: 1)
         swipeBack()
-        XCTAssertTrue(link.waitForExistence(timeout: 10) && link.isHittable, "Not back on the topic")
+        wait("the topic to come back") { near.exists && near.isHittable }
         let line = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "kütüphanede")).firstMatch
         let before = link.frame.minY
         let visible = fold!.minY - app.navigationBars.firstMatch.frame.maxY

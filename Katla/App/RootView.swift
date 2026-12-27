@@ -394,7 +394,6 @@ private struct PanelScreen: View {
     }
 }
 
-/// The site's own check, shown only when it needs a tap.
 #if DEBUG
 /// For the pose tests only: what the system reports about the fold now, asked every second and not
 /// taken from `window`, so a test can tell an app that ignores a fold from one that was not told.
@@ -417,6 +416,7 @@ private struct LiveFold: View {
 }
 #endif
 
+/// The site's own check, shown only when it needs a tap.
 private struct VerificationView: View {
     let session: WebSession
     @Environment(\.dynamicTypeSize) private var typeSize
