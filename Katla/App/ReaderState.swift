@@ -19,8 +19,9 @@ final class ReaderState {
         didSet {
             guard list != oldValue else { return }
             restoreList()
-            // Its list is made anew, at the top.
+            // Its list is made anew, at the top. A place still waiting was the other one's.
             listTops[list] = nil
+            listPlace = nil
         }
     }
 

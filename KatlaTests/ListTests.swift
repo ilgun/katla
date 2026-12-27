@@ -152,6 +152,15 @@ struct ListTests {
         #expect(reader.lists[channel]?.topics.count == 5)
     }
 
+    @Test func aPlaceStillWaitingIsNotCarriedToAnotherList() {
+        let reader = reader()
+        reader.listTops[channel] = topics(3...3)[0].path
+        reader.keepListPlace()
+        #expect(reader.listPlace == topics(3...3)[0].path)
+        reader.list = .feed(.popular)
+        #expect(reader.listPlace == nil)
+    }
+
     @Test func aChannelFromTheChannelScreenStartsAtTheTop() {
         let reader = reader()
         reader.widen()

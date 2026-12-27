@@ -286,39 +286,22 @@ struct RootView: View {
         }
     }
 
-    /// Open, above the list: the three lists, Listeler and search. When the words do not fit in one
-    /// line, the two buttons go under them.
+    /// Open, above the list: the three lists, Listeler and search.
     private var tabPicker: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 6) {
-                // The picker's own ideal width has air to spare and never fits, so the words say
-                // how much it needs, and it takes what room there is.
-                feedWords
-                    .hidden()
-                    .frame(maxWidth: .infinity)
-                    .overlay { feedPicker }
-                buttons
-            }
-            VStack(alignment: .trailing, spacing: 4) {
-                feedPicker
-                buttons
+        HStack(spacing: 6) {
+            feedPicker
+            HStack(spacing: 0) {
+                ListsMenu(isInBar: false)
+                Button("Ara", systemImage: "magnifyingglass") { reader.show(.search) }
+                    .labelStyle(.iconOnly)
+                    .buttonStyle(.plain)
+                    .foregroundStyle(Palette.text)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
             }
         }
         .padding(.horizontal, 8)
         .padding(.vertical, 4)
-    }
-
-    /// Room for the three segments, which are all as wide as the longest word.
-    private var feedWords: some View {
-        HStack(spacing: 0) {
-            ForEach(Feed.allCases) { _ in
-                Text(Feed.popular.title).padding(.horizontal, 4)
-            }
-        }
-        // The segmented control's words do not grow with the text size.
-        .font(.system(size: 13, weight: .semibold))
-        .fixedSize()
-        .accessibilityHidden(true)
     }
 
     private var feedPicker: some View {
@@ -333,20 +316,6 @@ struct RootView: View {
             }
         }
         .pickerStyle(.segmented)
-    }
-
-    private var buttons: some View {
-        HStack(spacing: 0) {
-            ListsMenu(isInBar: false)
-            Button("Ara", systemImage: "magnifyingglass") { reader.show(.search) }
-                .labelStyle(.iconOnly)
-                .buttonStyle(.plain)
-                .foregroundStyle(Palette.text)
-                .frame(width: 44, height: 44)
-                .contentShape(Rectangle())
-        }
-        // As in a system bar: larger symbols would not fit their 44 points.
-        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     }
 
     /// The bar has no room for a channel's name, so it has a line of its own that stays.
