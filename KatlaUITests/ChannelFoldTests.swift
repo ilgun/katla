@@ -84,7 +84,7 @@ final class ChannelFoldTests: ListSwitchCase {
 
         // Upright, one column: a channel's name is the title again, over the bar at the bottom.
         app.terminate()
-        app.launchArguments = ["-sample", "-channel", "teknoloji"]
+        app.launchArguments = ["-sample", "-pinned", "-channel", "teknoloji"]
         app.launch()
         XCTAssertTrue(row("klavyenin arasına giren kırıntı").waitForExistence(timeout: 60))
         ask("turn")

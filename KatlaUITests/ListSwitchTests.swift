@@ -103,7 +103,7 @@ final class ListSwitchTests: ListSwitchCase {
         // Past the pinned row's way up, during which a tap opens nothing.
         Thread.sleep(forTimeInterval: 1)
         tap(app.descendants(matching: .any).matching(identifier: "channel:#spor").firstMatch)
-        XCTAssertTrue(row("halı sahada kaleye geçmek").waitForExistence(timeout: 30) || row("maç bitmeden stattan çıkmak").exists)
+        XCTAssertTrue(row("halı sahada kaleye geçmek").waitForExistence(timeout: 30))
         XCTAssertTrue(app.staticTexts["#spor"].exists, "No name as the title")
         assertChosen("gündem", channel: "#spor", "opened from the channel screen")
         tap(lists)
