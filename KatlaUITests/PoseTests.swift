@@ -181,12 +181,13 @@ final class PoseTests: XCTestCase {
         check(pose, "settings")
         app.buttons["Engellenen yazarlar"].tap()
         check(pose, "blocked")
-        swipeBack(times: 2)
+        swipeBack(times: 2, inList: true)
         menu("Kaydedilenler")
         XCTAssertTrue(app.buttons["saved:komşudan gelen piyano sesi"].waitForExistence(timeout: 10))
         check(pose, "saved")
-        swipeBack()
-        swipeBack()
+        swipeBack(inList: true)
+        // In one column the topic is still over the list.
+        if !isWide { swipeBack() }
         let search = app.buttons["Ara"].firstMatch
         XCTAssertTrue(search.waitForExistence(timeout: 10), "Not back on the list")
         search.tap()
@@ -197,7 +198,7 @@ final class PoseTests: XCTestCase {
         field.typeText("kitap\n")
         XCTAssertTrue(app.buttons["author:kitap kurdu"].waitForExistence(timeout: 10))
         check(pose, "search")
-        swipeBack()
+        swipeBack(inList: true)
         XCTAssertTrue(row.waitForExistence(timeout: 10), "Not back on the list")
     }
 
@@ -267,9 +268,10 @@ final class PoseTests: XCTestCase {
     }
 
     @MainActor
-    private func swipeBack(times: Int = 1) {
+    /// Open and wide, the panels are in the list's column and pushed pages in the other.
+    private func swipeBack(times: Int = 1, inList: Bool = false) {
         for _ in 0..<times {
-            let from = window.coordinate(withNormalizedOffset: CGVector(dx: isWide ? 0.6 : 0.2, dy: 0.3))
+            let from = window.coordinate(withNormalizedOffset: CGVector(dx: !isWide ? 0.2 : inList ? 0.1 : 0.6, dy: 0.3))
             // Not resting first: the system never goes back from a finger that does.
             from.press(forDuration: 0, thenDragTo: from.withOffset(CGVector(dx: 270, dy: 0)),
                        withVelocity: .default, thenHoldForDuration: 0)
