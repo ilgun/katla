@@ -402,8 +402,9 @@ message are not built; the state can already say that a session has ended.
   the tap until the data is gone, and the next launch finishes what was cut short.
 - The site's check lies over the sign-in page, and its stand-in in debug builds now stays hidden for
   requests that must not ask.
-- Under the keyboard the sign-in page keeps its height and Vazgeç is covered until the keyboard is put
-  away; a page that made room for it was about 100 points high on the closed phone.
+- Under the keyboard nothing on the sign-in page moves: the page keeps its height, the field being
+  typed in is scrolled into view and Vazgeç is back when the keyboard goes. A screen that made room
+  for the keyboard left a strip of the page on the closed phone.
 
 ### Checked on the simulator
 

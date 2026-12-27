@@ -9,6 +9,22 @@ private let password = "uydurma-sifre-7391"
 /// The name of this class sorts after the other UI tests', so that no later launch wipes what it
 /// left before `ci/run.sh` has searched it.
 final class SignInUITests: XCTestCase {
+    /// A reader whose session has ended has read the promises already: no sheet.
+    @MainActor
+    func testAnEndedSessionGoesStraightToThePage() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-sample", "-still", "-account", "ended"]
+        app.launch()
+        waitUntilClosed(app)
+        openSettings(app)
+        let signIn = app.buttons["Giriş yap"].firstMatch
+        XCTAssertTrue(signIn.waitForExistence(timeout: 10))
+        signIn.tap()
+        XCTAssertTrue(app.staticTexts["sign-in-address"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["Siteye geç"].exists)
+    }
+
     @MainActor
     func testSigningInAndOut() {
         continueAfterFailure = false
