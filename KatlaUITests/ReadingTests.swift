@@ -81,6 +81,39 @@ final class ReadingTests: XCTestCase {
         ask("close", "list-close", in: folder)
     }
 
+    /// Open, a finger that moves sideways over the list leaves the topic beside it as it is.
+    @MainActor
+    func testASidewaysSwipeBesideTheTopicOpensNothing() throws {
+        guard let folder = ProcessInfo.processInfo.environment["FOLD_DIR"] else {
+            throw XCTSkip("Run by ci/run.sh folds, which can fold the phone")
+        }
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-sample", "-open-first"]
+        app.launch()
+        let window = app.windows.firstMatch
+        waitUntilClosed(app)
+        ask("open", "sideways-open", in: folder)
+        wait("the open width") { window.frame.width > 600 }
+        let read = row(topic, in: app)
+        let other = row("formula 1", in: app)
+        XCTAssertTrue(other.waitForExistence(timeout: 30))
+        XCTAssertTrue(read.isSelected)
+        // Each ends on the row: a finger that has left it selects nothing, with or without a fix.
+        for dx: CGFloat in [150, -100] {
+            let start = other.coordinate(withNormalizedOffset: CGVector(dx: dx > 0 ? 0.1 : 0.9, dy: 0.5))
+            start.press(forDuration: 0, thenDragTo: start.withOffset(CGVector(dx: dx, dy: 0)),
+                        withVelocity: .default, thenHoldForDuration: 0)
+            sleep(2)
+            attach("sideways-\(Int(dx))")
+            XCTAssertFalse(other.isSelected, "A swipe of \(dx) pt opened the row")
+            XCTAssertTrue(read.isSelected, "The topic on the right changed")
+        }
+        other.tap()
+        wait("the tapped topic to be marked") { other.isSelected }
+        ask("close", "sideways-close", in: folder)
+    }
+
     /// The report sheet beside the entries, and a block while the phone is open.
     @MainActor
     func testReportAndBlockWhileOpen() throws {
@@ -124,7 +157,7 @@ final class ReadingTests: XCTestCase {
         }
         continueAfterFailure = false
         let app = XCUIApplication()
-        app.launchArguments = ["-sample", "-open-first"]
+        app.launchArguments = ["-sample", "-open-first", "-still"]
         app.launch()
         let window = app.windows.firstMatch
         waitUntilClosed(app)
@@ -197,7 +230,7 @@ final class ReadingTests: XCTestCase {
         }
         continueAfterFailure = false
         let app = XCUIApplication()
-        app.launchArguments = ["-sample", "-open-first", "-saved"]
+        app.launchArguments = ["-sample", "-open-first", "-saved", "-still"]
         app.launch()
         let window = app.windows.firstMatch
         waitUntilClosed(app)

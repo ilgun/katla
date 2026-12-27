@@ -374,13 +374,16 @@ stay put through table, flat and back, and a screen step moves one screen less o
 
 ### Menus in UI tests
 
-Four tests that open "Daha Fazla" pass `-still` (debug builds: UIKit animations off): the system's menu
+Six tests that open "Daha Fazla" pass `-still` (debug builds: UIKit animations off): the system's menu
 animation was often never reported as finished, and XCTest waited 60 s twice. Every other test animates.
 
-### Found, not changed
+### One swipe too many
 
-On the closed phone, a swipe right that starts on a list row opens that row (3 of 3 tries), for
-example a second back swipe made once the list is already there.
+On the closed phone, a swipe right that started on a list row opened that row (3 of 3 tries), for
+example a second back swipe made once the list was already there. The list now takes a touch that
+moves more sideways than up or down away from its rows, with a pan recogniser that does nothing
+else and shares the touch with scrolling and the system's gestures. XCTest waits until the app is
+idle before each gesture, so a swipe that lands while the list is still sliding in is not tested.
 
 ## Blocks App Store submission
 

@@ -31,6 +31,8 @@ struct TopicList: View {
                 .tag(topic.path)
             }
             .listStyle(.plain)
+            // A finger that moved sideways is not a tap, though the rows would take it for one.
+            .gesture(SidewaysTouch())
             .environment(\.defaultMinListRowHeight, 44)
             .scrollContentBackground(.hidden)
             .animation(reduceMotion ? nil : .easeInOut(duration: 0.4), value: isFaded)
@@ -90,6 +92,36 @@ struct TopicList: View {
             // A cancelled load is not a failure: the reader moved on to another tab.
             if !Task.isCancelled { failures[feed] = error.localizedDescription }
         }
+    }
+}
+
+/// Takes a touch that moves sideways away from the rows, so that a swipe back too many opens
+/// nothing. It does nothing else: it shares the touch with every other recogniser, so scrolling,
+/// pulling to refresh and the system's gestures carry on as they were.
+private struct SidewaysTouch: UIGestureRecognizerRepresentable {
+    final class Coordinator: NSObject, UIGestureRecognizerDelegate {
+        func gestureRecognizerShouldBegin(_ recognizer: UIGestureRecognizer) -> Bool {
+            guard let pan = recognizer as? UIPanGestureRecognizer else { return false }
+            let movement = pan.velocity(in: pan.view)
+            return abs(movement.x) > abs(movement.y)
+        }
+
+        func gestureRecognizer(
+            _ recognizer: UIGestureRecognizer,
+            shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer
+        ) -> Bool {
+            true
+        }
+    }
+
+    func makeCoordinator(converter: CoordinateSpaceConverter) -> Coordinator { Coordinator() }
+
+    func makeUIGestureRecognizer(context: Context) -> UIPanGestureRecognizer {
+        let pan = UIPanGestureRecognizer()
+        // That the touch is taken from the row once this begins is the whole of the fix.
+        pan.cancelsTouchesInView = true
+        pan.delegate = context.coordinator
+        return pan
     }
 }
 
