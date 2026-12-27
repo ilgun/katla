@@ -372,10 +372,13 @@ Run 52041553198 on `fbbffbe` was red in `folds`, two tests. Both are explained.
 Entries are 22 on 35 while the phone stands on a table (`entryTable` in the tokens). The same words
 stay put through table, flat and back, and a screen step moves one screen less one 35 pt line.
 
-### Found, not changed
+### One swipe too many
 
-On the closed phone, a swipe right that starts on a list row opens that row (3 of 3 tries), for
-example a second back swipe made once the list is already there.
+On the closed phone, a swipe right that started on a list row opened that row (3 of 3 tries), for
+example a second back swipe made once the list was already there. The list now takes a touch that
+moves more sideways than up or down away from its rows, with a pan recogniser that does nothing
+else and shares the touch with scrolling and the system's gestures. XCTest waits until the app is
+idle before each gesture, so a swipe that lands while the list is still sliding in is not tested.
 
 ## Blocks App Store submission
 
