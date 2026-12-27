@@ -49,7 +49,7 @@ jobs:
         run: ci/run.sh ui
       - name: The open phone while reading
         if: ${{ !cancelled() && matrix.part == 'phone' }}
-        run: ci/run.sh folds ReadingTests
+        run: ci/run.sh folds "ReadingTests TargetSizeTests/testOpen"
       - name: Folding while reading, and every pose
         if: matrix.part == 'folds'
         run: ci/run.sh folds "FoldTests PoseTests ChannelFoldTests"

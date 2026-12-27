@@ -187,10 +187,13 @@ struct TopicScreen: View {
                     .foregroundStyle(Palette.textSecondary)
             }
             Spacer(minLength: 12)
-            Button("Tüm entry'leri göster") { showAll() }
-                .foregroundStyle(Palette.link)
-                .buttonStyle(.borderless)
-                .frame(minHeight: 44)
+            Button { showAll() } label: {
+                Text("Tüm entry'leri göster")
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .foregroundStyle(Palette.link)
+            .buttonStyle(.borderless)
         }
         .font(Typeface.meta)
     }
@@ -412,10 +415,13 @@ struct EntryView: View {
                         } label: {
                             Text(entry.author)
                                 .foregroundStyle(Palette.link)
+                                // Wider than a short name, to be tapped; taken back below.
+                                .padding(.horizontal, 18)
                                 .frame(minHeight: 44)
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
+                        .padding(.horizontal, -18)
                     }
                     Text(entry.date)
                     if entry.favorites > 0 {

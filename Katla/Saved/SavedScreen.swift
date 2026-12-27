@@ -81,9 +81,14 @@ struct SaveStatus: View {
                 ProgressView()
                 Text(progress.total > 0 ? "Kaydediliyor: \(progress.done) / \(progress.total) sayfa" : "Kaydediliyor")
                     .frame(maxWidth: .infinity, alignment: .leading)
-                Button("İptal") { saved.cancel() }
-                    .foregroundStyle(Palette.link)
-                    .frame(minHeight: 44)
+                Button { saved.cancel() } label: {
+                    Text("İptal")
+                        .padding(.horizontal, 8)
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .foregroundStyle(Palette.link)
+                .padding(.horizontal, -8)
             }
             .font(Typeface.meta)
             .foregroundStyle(Palette.textSecondary)
