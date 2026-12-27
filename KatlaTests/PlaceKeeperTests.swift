@@ -62,6 +62,31 @@ struct PlaceKeeperTests {
         #expect(state.place == before)
     }
 
+    /// On a table the entries are set larger: other lines at the same width, and the top line may
+    /// be in the middle of a paragraph.
+    @Test func otherLinesAtTheSameWidthBringBackTheLineWithTheSameWords() async throws {
+        let (keeper, state, entry) = try await reading()
+        func set(_ style: String, _ tops: [CGFloat], characters length: Int) -> [TextLine] {
+            tops.enumerated().map { index, top in
+                TextLine(entry: entry, paragraph: 0, characters: index * length...(index + 1) * length - 1,
+                         top: top, width: 360, style: style)
+            }
+        }
+        keeper.report(set("phone", [160, 210], characters: 40), of: entry)
+        keeper.scrolling(.interacting)
+        keeper.see(.init(edge: 250, offset: 200, width: 400))
+        keeper.scrolling(.idle)
+        let before = try #require(state.place)
+        #expect(before.anchor.character == 40)
+
+        keeper.report(set("phone table", [160, 195, 230], characters: 30), of: entry)
+        try await settle()
+        // The line with character 40 is the second, at 195 in the text and 245 on screen; it goes
+        // back to 260, where the old line was.
+        #expect(keeper.position.y == 185)
+        #expect(state.place == before)
+    }
+
     @Test func twoQuickFoldsKeepTheSamePlace() async throws {
         let (keeper, state, entry) = try await reading()
         let before = try #require(state.place)

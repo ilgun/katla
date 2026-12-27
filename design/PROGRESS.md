@@ -282,8 +282,8 @@ green in all five parts.
 
 Branch `milestone-5`, draft pull request into `main`.
 
-**Status: built and checked on the simulator.** Not tried on a phone. The full check on the pull
-request is the run that counts.
+**Status: merged into `main`.** Its final run was 52011174056: all five parts green on the second
+attempt; the line stayed within 0.17 pt at the default size and 0.07 pt at AX3. Not tried on a phone.
 
 ### Done
 
@@ -310,6 +310,73 @@ it too. Also untried on the site: the name's form in an address, and a saved run
 - A real phone, the live site, VoiceOver.
 - Very long saved topics. A kept place on author pages (topics and saved topics keep theirs).
 
+## Milestone 6: portrait, book, table
+
+Branch `milestone-6`, pull request 16 into `main`.
+
+### Done
+
+- Portrait: one column, in a navigation stack of its own over the same state (a split view cannot
+  be collapsed by asking). The list is its root; topics, linked pages and panels lie over it.
+- Held like a book: equal columns, each kept off the fold. No line between them: the fold is the line.
+- On a table: entries above the fold; under it two buttons that move a screen less one line, and the
+  next three topics. The bar names the topic. Sheets lie under the fold. The list, panels and the
+  site's check stay above it.
+- The window's shape and the active fold decide the layout, never the device or its orientation.
+- The line being read, the topic, page, list position, panels, sheets and a pushed author page
+  survive every change of pose.
+- The thin line between the columns is there under settings, search and saved topics too.
+
+### Checked on the simulator
+
+`PoseTests`, run by `ci/run.sh folds`: the same words at the same height through open, portrait,
+table, book, flat and closed; the table buttons; and no control on the fold in table and book, for
+the list, a topic, the page and report sheets, the block alert, an author, settings, blocked
+authors, saved and search.
+
+### Not checked
+
+- A real phone, the live site, VoiceOver.
+- Split View multitasking: the simulator's tooling cannot make it. Safe areas and the size class
+  handle it by construction.
+- The site's own check in a partly folded pose.
+- Very large text under a table's fold.
+- A kept place on author pages: turning or folding can return them to their top. Not cheap with the
+  keeper, which is made for topics.
+- Not built: one column at accessibility text sizes (`ax-open`). It belongs to milestone 7.
+
+### Fewer repeats
+
+The owner decided on 27 December 2026 on fewer repeats, so HANDOFF's "20 out of 20" and "ten
+times" are no longer what the check does: the twenty-swipe test is gone, the fold test does three
+rounds, and the check has three parts. The poses run in the folds part.
+
+### What the first full check showed
+
+Run 52041553198 on `fbbffbe` was red in `folds`, two tests. Both are explained.
+
+- `FoldTests`: the test's scroll helper kept dragging 9.8 pt, which the system ignores. It now stops
+  within 11 pt and still asserts 12. It held in run 52051793257 on `6ca5d54` at both text sizes.
+- `testNothingTappableSitsOnTheFold`: no fold 30 s after "half". Very likely the simulator: hinge's
+  own script says a busy Mac can leave a process without CoreMotion updates although the hinge moved,
+  and the app reads the same source. Not reproduced: flat, upright, half showed the fold in every
+  round, 12 of them under 12 `yes` processes (hinge at 94 to 97 degrees). The same test passed in run
+  52051793257, through all ten screens in book. The test now asks what the system reports at that
+  moment: it moves the phone again, at most three times, only when the app was told nothing, and fails
+  at once when the app was told and shows nothing.
+- A search button that seemed lost while probing was the probe's own doing: the app had already gone
+  back to the list, and the extra swipe opened a row.
+
+### Table text
+
+Entries are 22 on 35 while the phone stands on a table (`entryTable` in the tokens). The same words
+stay put through table, flat and back, and a screen step moves one screen less one 35 pt line.
+
+### Found, not changed
+
+On the closed phone, a swipe right that starts on a list row opens that row (3 of 3 tries), for
+example a second back swipe made once the list is already there.
+
 ## Blocks App Store submission
 
 From App Review Guideline 1.2 (apps with user content) as understood here; check the current text.
@@ -325,4 +392,6 @@ None of these exist, and none has been made up.
 
 ## Next
 
-Milestone 6: portrait, book, table, Split View multitasking. Not started.
+Milestone 7 is on hold at the owner's word; it is not started or prepared.
+
+Still open from milestone 5: the items under "Never met a real page".

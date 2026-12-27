@@ -15,27 +15,47 @@ struct RootView: View {
     @Environment(Library.self) private var library
     @Environment(ReaderState.self) private var reader
     @Environment(\.horizontalSizeClass) private var sizeClass
-    @State private var isLandscape = false
-    @State private var startedClosed: Bool?
-    @State private var hasOpened = false
+    @State private var window = WindowShape()
+    /// Counts the split views made; a new number makes a new one.
+    @State private var splits = 0
+    /// Whether the split view on screen was made collapsed.
+    @State private var isBornCollapsed = false
+
+    private var isRegular: Bool { sizeClass == .regular }
+    /// Higher than wide, or standing on a table: one column, as the design has it. A split view
+    /// cannot be collapsed by asking, so it is a stack of its own.
+    private var isOneColumn: Bool { isRegular && (window.tableFold != nil || window.isUpright) }
+    private var hasTwoColumns: Bool { isRegular && !isOneColumn }
 
     var body: some View {
         ZStack {
             if let session = library.session {
                 // Always in the window, so the page keeps running; only its place changes.
                 VerificationView(session: session)
+                    // Its buttons and the site's own stay off the fold: above it on a table, and on
+                    // the left of a book.
+                    .aboveFold()
+                    .padding(.trailing, hasTwoColumns ? window.bookFold.map { max(window.width - $0.minX, 0) } ?? 0 : 0)
+                    .background(Palette.background)
                     .zIndex(session.needsReader ? 1 : -1)
                     .accessibilityHidden(!session.needsReader)
             }
             // Sidebars are translucent; without this the hidden page would show through them.
             Palette.background.ignoresSafeArea()
-            split
-                // A split view made collapsed never gets the topic's bottom bar back once it
-                // opens (iOS 27.1: Sonraki başlık and Sayfaya git were gone). One made open keeps
-                // it through every fold. So a phone that was closed at launch gets a new split view
-                // the first time it opens, and only then. ReaderState holds where the reader is.
-                .id(startedClosed == true && (hasOpened || sizeClass == .regular))
-                .accessibilityHidden(library.session?.needsReader ?? false)
+            Group {
+                if isOneColumn {
+                    stack
+                } else {
+                    split
+                        // A split view made collapsed never gets the topic's bottom bar back once it
+                        // opens (iOS 27.1: Sonraki başlık and Sayfaya git were gone). One made open
+                        // keeps it through every fold. So one that was made collapsed is made anew
+                        // when it opens, once. ReaderState holds where the reader is.
+                        .id(splits)
+                        .onAppear { isBornCollapsed = !isRegular }
+                }
+            }
+            .accessibilityHidden(library.session?.needsReader ?? false)
         }
         .sheet(item: Bindable(reader).sheet) { sheet in
             self.content(of: sheet)
@@ -50,20 +70,63 @@ struct RootView: View {
         } message: { _ in
             Text("Entry'lerini artık görmezsin. Ayarlar, Engellenen yazarlar'dan geri alabilirsin.")
         }
+        #if DEBUG
+        // For the pose tests only: an element over the fold, to hold the controls' frames against.
+        .overlay(alignment: .topLeading) {
+            if ProcessInfo.processInfo.arguments.contains("-fold-live") { LiveFold() }
+        }
+        .overlay {
+            if let fold = window.fold {
+                GeometryReader { geometry in
+                    let origin = geometry.frame(in: .global).origin
+                    Color.clear
+                        .accessibilityElement()
+                        .accessibilityIdentifier("fold")
+                        .frame(width: fold.width, height: fold.height)
+                        .position(x: fold.midX - origin.x, y: fold.midY - origin.y)
+                        .allowsHitTesting(false)
+                }
+            }
+        }
+        #endif
         .tint(Palette.textPrimary)
-        .onGeometryChange(for: Bool.self) { $0.size.width > $0.size.height } action: { isLandscape = $0 }
-        .environment(\.listCanFade, sizeClass == .regular && isLandscape)
-        .environment(\.isOpenLayout, sizeClass == .regular)
-        .onChange(of: sizeClass, initial: true) {
-            if startedClosed == nil { startedClosed = sizeClass != .regular }
-            if sizeClass == .regular {
-                if startedClosed == true, !hasOpened { reader.keepListPlace() }
-                hasOpened = true
+        // Measured behind everything and past the keyboard, which would otherwise make a tall window
+        // wide while the reader types.
+        .background {
+            Color.clear
+                .onGeometryChange(for: WindowShape.self) { WindowShape($0) } action: { window = $0 }
+                .ignoresSafeArea(.keyboard)
+        }
+        // The fold's angle moves nothing: only whether there is a fold, and where.
+        .animation(nil, value: window)
+        .environment(\.listCanFade, hasTwoColumns)
+        .environment(\.isOpenLayout, hasTwoColumns)
+        .environment(\.tableFold, isOneColumn ? window.tableFold : nil)
+        .environment(\.bookClearance, hasTwoColumns ? (window.bookFold?.width ?? 0) / 2 : 0)
+        .onChange(of: isRegular) {
+            if isRegular, isBornCollapsed {
+                reader.keepListPlace()
+                isBornCollapsed = false
+                splits += 1
+            }
+        }
+        // Either way the list is made anew, and goes where it was.
+        .onChange(of: isOneColumn) { reader.keepListPlace() }
+        .onChange(of: hasTwoColumns, initial: true) {
+            if hasTwoColumns {
                 reader.widen()
             } else {
+                // A list about to be made anew goes where it was.
+                reader.keepListPlace()
                 reader.narrow()
             }
         }
+    }
+
+    /// On a table a sheet lies wholly under the fold, its handle too.
+    private func detents(_ usual: Set<PresentationDetent>) -> Set<PresentationDetent> {
+        guard isOneColumn, let fold = window.tableFold else { return usual }
+        return [.height(max(window.bottom - fold.maxY - 12, 200))]
     }
 
     @ViewBuilder
@@ -75,20 +138,25 @@ struct RootView: View {
                 reader.keepOpen()
                 state.turn(to: number)
             }
+            .presentationDetents(detents([.medium, .large]))
         case .share(let url):
             ShareSheet(url: url) { reader.sheet = nil }
-                .presentationDetents([.medium, .large])
+                .presentationDetents(detents([.medium, .large]))
         case .report(let entry, let author):
             ReportSheet(entry: entry, author: author)
-                .presentationDetents([.large])
+                .presentationDetents(detents([.large]))
                 // Open, on the side of the entries it is about.
-                .presentationPlacement(sizeClass == .regular ? .trailing : .automatic)
+                .presentationPlacement(hasTwoColumns ? .trailing : .automatic)
         }
     }
 
     private var split: some View {
         @Bindable var reader = reader
-        let isOpen = sizeClass == .regular
+        let isOpen = isRegular
+        // Held like a book the columns are equal, and nothing comes near the fold.
+        let book = window.bookFold
+        let clear = (book?.width ?? 0) / 2
+        let half = book?.midX
 
         // Closed and on a topic, the panels go over it; otherwise they are the list column's.
         let overTopic = !isOpen && reader.selection != nil && reader.panelsCoverTopic
@@ -125,18 +193,24 @@ struct RootView: View {
                         settingsItem
                     }
                 }
-                // The system draws no line between the columns on this background.
-                .overlay(alignment: .trailing) {
-                    if isOpen {
-                        Palette.separator
-                            .frame(width: 1)
-                            .ignoresSafeArea(edges: .vertical)
-                            .allowsHitTesting(false)
-                    }
-                }
                 .navigationDestination(for: ReaderState.Panel.self) { PanelScreen(panel: $0) }
           }
-          .navigationSplitViewColumnWidth(min: 260, ideal: 312, max: 380)
+          // The system draws no line between the columns on this background. Over the whole stack,
+          // so the settings, the search and the saved topics have it too.
+          .overlay(alignment: .trailing) {
+              // Held like a book the fold is the line between them.
+              if isOpen, book == nil {
+                  Palette.separator
+                      .frame(width: 1)
+                      .ignoresSafeArea(edges: .vertical)
+                      .allowsHitTesting(false)
+              }
+          }
+          // Padding and not a safe area: a list's rows run on into a safe area, and can be pressed there.
+          .padding(.trailing, clear)
+          // Else the column's own material shows in what the padding leaves.
+          .background(Palette.background.ignoresSafeArea())
+          .navigationSplitViewColumnWidth(min: half ?? 260, ideal: half ?? 312, max: half ?? 380)
         } detail: {
             NavigationStack(path: topicRoutes) {
                 Group {
@@ -149,13 +223,60 @@ struct RootView: View {
                 }
                 .navigationDestination(for: Route.self) { route in
                     switch route {
-                    case .screen(let screen): ReadingScreen(screen: screen)
+                    // A pushed screen does not get the column's padding.
+                    case .screen(let screen):
+                        ReadingScreen(screen: screen).padding(.leading, clear).background(Palette.background)
                     case .panel(let panel): PanelScreen(panel: panel)
                     }
                 }
             }
+            .padding(.leading, clear)
+            .background(Palette.background.ignoresSafeArea())
         }
         .navigationSplitViewStyle(.balanced)
+    }
+
+    /// One column with room: the same state in a plain stack. The list is its root; the topic, what
+    /// links lead to, and the panels lie over it in the order they were opened.
+    private var stack: some View {
+        let routes = Binding(
+            get: {
+                let panels = reader.panels.map(Route.panel)
+                var screens: [Route] = []
+                if reader.selection != nil, let topic = reader.currentTopic {
+                    screens = [.screen(.fromList(topic))] + reader.detailPath.map(Route.screen)
+                }
+                return reader.panelsCoverTopic ? screens + panels : panels + screens
+            },
+            set: { (routes: [Route]) in
+                let screens = routes.compactMap(\.screen)
+                reader.panels = routes.compactMap(\.panel)
+                reader.detailPath = screens.filter { !$0.isFromList }
+                if !screens.contains(where: \.isFromList), reader.selection != nil { reader.selection = nil }
+            })
+
+        return NavigationStack(path: routes) {
+            TopicList()
+                .aboveFold()
+                .navigationTitle(reader.tab.title)
+                .toolbarTitleDisplayMode(.inlineLarge)
+                .toolbarMinimizationBehavior(.never, for: .navigationBar)
+                .toolbar {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button("Ara", systemImage: "magnifyingglass") { reader.show(.search) }
+                    }
+                    tabItems
+                    settingsItem
+                }
+                .navigationDestination(for: Route.self) { route in
+                    switch route {
+                    case .screen(let screen):
+                        ReadingScreen(screen: screen)
+                            .id(screen.isFromList ? reader.visit : -screen.id)
+                    case .panel(let panel): PanelScreen(panel: panel)
+                    }
+                }
+        }
     }
 
     private var tabPicker: some View {
@@ -244,6 +365,7 @@ private struct ReadingScreen: View {
     var body: some View {
         if screen.path.authorName != nil {
             AuthorScreen(screen: screen)
+                .aboveFold()
         } else {
             TopicScreen(screen: screen)
         }
@@ -252,6 +374,7 @@ private struct ReadingScreen: View {
 
 private struct PanelScreen: View {
     let panel: ReaderState.Panel
+    @Environment(\.bookClearance) private var clearance
 
     var body: some View {
         Group {
@@ -262,10 +385,36 @@ private struct PanelScreen: View {
             case .blocked: BlockedAuthors()
             }
         }
+        // A pushed screen does not get the column's padding.
+        .padding(.trailing, clearance)
+        .background(Palette.background)
         // The list's column is not to be folded away from here either.
         .toolbar(removing: .sidebarToggle)
+        .aboveFold()
     }
 }
+
+#if DEBUG
+/// For the pose tests only: what the system reports about the fold now, asked every second and not
+/// taken from `window`, so a test can tell an app that ignores a fold from one that was not told.
+private struct LiveFold: View {
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 1)) { context in
+            GeometryReader { geometry in
+                // Reading the date makes each tick ask again.
+                let _ = context.date
+                let fold = geometry.reservedRegions(kind: .division).first(where: \.isActive)
+                Color.clear
+                    .frame(width: 1, height: 1)
+                    .accessibilityElement()
+                    .accessibilityIdentifier("fold-live")
+                    .accessibilityLabel(fold.map { "\($0.frame)" } ?? "none")
+            }
+        }
+        .allowsHitTesting(false)
+    }
+}
+#endif
 
 /// The site's own check, shown only when it needs a tap.
 private struct VerificationView: View {
