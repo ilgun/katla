@@ -18,7 +18,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 repo=$(gh repo view --json nameWithOwner --jq .nameWithOwner)
 lane=$(cat "$(git rev-parse --absolute-git-dir)/mac-lane" 2>/dev/null || true)
-case "$lane" in "" | 2) ;; *) echo "There is no Mac \"$lane\", only the first one and 2"; exit 2 ;; esac
+case "$lane" in "" | 2 | 3) ;; *) echo "There is no Mac \"$lane\", only the first one, 2 and 3"; exit 2 ;; esac
 lane=${lane:+-$lane}
 
 running() {
