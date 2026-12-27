@@ -8,11 +8,16 @@ struct ListTests {
         var asked: [String] = []
         var isFailing = false
         var isHolding = false
-        var held: CheckedContinuation<Void, Never>?
+        var held: [CheckedContinuation<Void, Never>] = []
+
+        func release() {
+            held.forEach { $0.resume() }
+            held = []
+        }
 
         func page(at path: SitePath) async throws -> SourcePage {
             asked.append(path.value)
-            if isHolding { await withCheckedContinuation { held = $0 } }
+            if isHolding { await withCheckedContinuation { held.append($0) } }
             if isFailing { throw PageError.offline }
             let items = (8...10).map { #"<li><a href="/konu--\#($0)?day=x">konu \#($0)</a></li>"# }.joined()
             return SourcePage(path: path, html: #"<nav id="partial-index"><ul class="topic-list">\#(items)</ul></nav>"#)
@@ -107,12 +112,14 @@ struct ListTests {
         let library = Library(source: source)
         let reader = reader()
         let first = Task { await reader.loadMore(channel, from: library) }
-        while source.held == nil { await Task.yield() }
+        while source.held.isEmpty { await Task.yield() }
         #expect(reader.loadingMore == [channel])
-        await reader.loadMore(channel, from: library)
+        let second = Task { await reader.loadMore(channel, from: library) }
+        for _ in 0..<20 { await Task.yield() }
         #expect(source.asked.count == 1)
-        source.held?.resume()
+        source.release()
         await first.value
+        await second.value
         #expect(reader.loadingMore.isEmpty)
         #expect(reader.lists[channel]?.topics.count == 10)
     }
@@ -141,10 +148,10 @@ struct ListTests {
         let library = Library(source: source)
         let reader = reader()
         let late = Task { await reader.loadMore(channel, from: library) }
-        while source.held == nil { await Task.yield() }
+        while source.held.isEmpty { await Task.yield() }
         reader.setList(ChannelPage(topics: topics(1...2), next: second), in: channel)
         #expect(reader.loadingMore.isEmpty)
-        source.held?.resume()
+        source.release()
         await late.value
         #expect(reader.lists[channel]?.topics.count == 2, "An answer from before the refresh was added")
         source.isHolding = false

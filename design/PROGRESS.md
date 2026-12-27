@@ -385,6 +385,48 @@ moves more sideways than up or down away from its rows, with a pan recogniser th
 else and shares the touch with scrolling and the system's gestures. XCTest waits until the app is
 idle before each gesture, so a swipe that lands while the list is still sliding in is not tested.
 
+## Milestone 8: channels
+
+Branch `milestone-8`, pull request 17 into `main`.
+
+### Done
+
+- The order everywhere: bugün, gündem, debe, then Listeler. The app still opens on gündem.
+- Listeler, a system menu in the strip, the bottom bar and above the list: the pinned channels,
+  Tüm kanallar, Sabitle or Sabitlemeyi kaldır in a channel, Kaydedilenler, Ayarlar. It replaces
+  the list's overflow menu.
+- A channel's list: its name as the title closed and upright, as a line that stays when open.
+  Marks, next topic, pull to refresh and the scrolling place as in every list. A topic is marked
+  in every list it is in.
+- More pages of a channel: asked for when one of the last ten rows comes, or when one of the last
+  five topics is being read. One request at a time; a failure waits for Tekrar dene.
+- Empty, loading and failure states of a channel.
+- Folding: the list now goes to the same row at the other width, also when it lies under a topic.
+  Before, it kept the distance from the top, which is another row where rows wrap differently.
+
+### Checked on the simulator
+
+`ListSwitchTests` (closed): a pinned channel is two taps and gündem one, with five pins and with
+none; the menu's order; pinning and unpinning; a second page; going back to a channel's list.
+`ChannelFoldTests` (open): the same counts, one line of picker, Listeler and search, a channel
+upright, and folding in a channel with the long entry open: the same row and the same line.
+`ListTests`: marks, paging, refresh, next topic.
+
+### Not checked
+
+- A real phone, the live site (what a second page or an empty channel looks like there).
+- VoiceOver and very large text: the owner needs neither.
+- Pulling to refresh in an empty channel.
+
+### Choices made
+
+- A menu has no chosen state in a system bar. In a channel Listeler is drawn as a disc with the
+  list cut out, like the system's chosen tab, and its name says the channel ("Listeler, #spor").
+- Above the list the chosen Listeler has a circle of the picker's own grey, not a token.
+- The menu's check mark, its look and that it covers the strip are the system's.
+- A topic tapped again in another list that has the same address does not open anew; next topic
+  walks the list it was tapped in.
+
 ## Blocks App Store submission
 
 From App Review Guideline 1.2 (apps with user content) as understood here; check the current text.
