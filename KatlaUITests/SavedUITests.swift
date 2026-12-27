@@ -60,7 +60,9 @@ final class SavedUITests: XCTestCase {
     @MainActor
     func testTheSavedList() {
         let app = launch(["-saved"])
-        menu("Kaydedilenler", in: app)
+        // On the list the menu is Listeler's.
+        app.buttons["Listeler"].firstMatch.tap()
+        app.buttons["Kaydedilenler"].tap()
         XCTAssertTrue(app.buttons["saved:komşudan gelen piyano sesi"].waitForExistence(timeout: 10))
         attach("saved")
         app.buttons["saved:\(topic)"].tap()

@@ -81,6 +81,19 @@ final class ChannelFoldTests: ListSwitchCase {
         taps = 0
         tap(segment("gündem"))
         XCTAssertEqual(taps, 1)
+
+        // Upright, one column: a channel's name is the title again, over the bar at the bottom.
+        app.terminate()
+        app.launchArguments = ["-sample", "-channel", "teknoloji"]
+        app.launch()
+        XCTAssertTrue(row("klavyenin arasına giren kırıntı").waitForExistence(timeout: 60))
+        ask("turn")
+        XCTAssertTrue(app.navigationBars.staticTexts["#teknoloji"].waitForExistence(timeout: 10), "No name as the title")
+        XCTAssertGreaterThan(lists.frame.minY, window.frame.height / 2, "Listeler is not in the bottom bar")
+        XCTAssertLessThan(app.buttons["Ara"].firstMatch.frame.maxY, window.frame.height / 4, "Search is not at the top")
+        XCTAssertEqual(lists.label, "Listeler, #teknoloji")
+        attach("channel-portrait")
+        ask("upright")
         ask("close")
     }
 
