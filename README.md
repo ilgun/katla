@@ -24,7 +24,7 @@ open Katla.xcodeproj
 
 Launch with `-sample` (debug builds only) to use invented sample pages instead of the live site.
 Pull requests are built and tested on GitHub's Macs, which also upload iPhone Duo screenshots
-in the closed, half-open and open poses.
+in the closed and open poses.
 UI tests swipe back from the middle of an entry, use every screen, and fold the phone while reading.
 
 The `tests` part of each check also holds `Katla.ipa`, an unsigned app file. A tool such as
