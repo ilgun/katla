@@ -32,6 +32,27 @@ final class Library {
         try PageParser.topics(in: await source.page(at: feed.path).html)
     }
 
+    /// The first page of a list; the site's own three have only the one.
+    func firstPage(of list: Listing) async throws -> ChannelPage {
+        switch list {
+        case .feed(let feed): ChannelPage(topics: try await topics(in: feed), next: nil)
+        case .channel(let channel): try await channelPage(at: channel.path)
+        }
+    }
+
+    func channels() async throws -> [Channel] {
+        try PageParser.channels(in: await source.page(at: Channel.listPath).html)
+    }
+
+    /// The first page is at the channel's own address, each later one at the `next` before it.
+    /// An answer from anywhere but a channel is not shown under this one's name. Which channel is not
+    /// asked: the site may rename or respell an address.
+    func channelPage(at path: SitePath) async throws -> ChannelPage {
+        let page = try await source.page(at: path)
+        guard page.path.isChannel else { throw PageError.notFound }
+        return try PageParser.channelPage(in: page.html)
+    }
+
     func search(_ term: String) async throws -> SearchResults {
         try SearchResults.parse(await source.page(at: SearchResults.address(of: term)).html)
     }
