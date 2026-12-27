@@ -246,20 +246,49 @@ private struct PinOrder: View {
     }
 }
 
-/// Lets the list around it move its rows itself, up and down only. Otherwise a handle asks the
-/// system's drag and drop as well. That runs in a process of its own, and where it had to start
-/// first, it took the finger away from the list halfway: the channel jumped back. It also jumped
-/// back when it was let go far above the list. `dragInteractionEnabled` does not reach the handles.
+/// In the background of a row. Lets the list move its rows itself, up and down only, and gives the
+/// row that is being moved its surface.
+///
+/// Otherwise a handle asks the system's drag and drop as well. That runs in a process of its own, and
+/// where it had to start first, it took the finger away from the list halfway: the channel jumped
+/// back. It also jumped back when it was let go far above the list. `dragInteractionEnabled` does not
+/// reach the handles.
 private struct MovesItsOwnRows: UIViewRepresentable {
     func makeUIView(context: Context) -> Inside { Inside() }
     func updateUIView(_ view: Inside, context: Context) {}
 
     final class Inside: UIView {
+        private let surface = UIView()
+
+        override init(frame: CGRect) {
+            super.init(frame: frame)
+            surface.backgroundColor = UIColor(Palette.selection)
+            surface.layer.cornerRadius = 12
+            surface.layer.cornerCurve = .continuous
+            surface.alpha = 0
+            addSubview(surface)
+        }
+
+        required init?(coder: NSCoder) { nil }
+
+        /// 12 points past the text and past the handle, which ends with the list.
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            surface.frame = bounds.inset(by: UIEdgeInsets(top: 0, left: 8, bottom: 0, right: -12))
+        }
+
         override func didMoveToWindow() {
             super.didMoveToWindow()
             var view = superview
-            while let outer = view, !(outer is UICollectionView) { view = outer.superview }
-            (view as? UICollectionView)?.dragDelegate = nil
+            while let outer = view, !(outer is UICollectionView) {
+                (outer as? UICollectionViewCell)?.configurationUpdateHandler = { [weak surface] _, state in
+                    UIView.animate(withDuration: 0.2) { surface?.alpha = state.isReordering ? 1 : 0 }
+                }
+                view = outer.superview
+            }
+            let list = view as? UICollectionView
+            list?.dragDelegate = nil
+            list?.clipsToBounds = false
         }
     }
 }
