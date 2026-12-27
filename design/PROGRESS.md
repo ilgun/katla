@@ -414,6 +414,9 @@ build and the pictures in every pose.
 - A topic tapped again in another list that has the same address does not open anew; next topic
   walks the list it was tapped in.
 - Kanallar opened again starts at the top, and tries again after a failed load.
+- In Sırala the list moves its rows itself, without the system's drag and drop behind the same
+  handles. That is a process of its own, and where it had to start first, 0.7 to 1.3 s on the
+  check's Macs, it took the finger away halfway and the channel jumped back.
 
 ### Differences from the images
 
