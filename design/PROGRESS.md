@@ -412,6 +412,28 @@ upright, and folding in a channel with the long entry open: the same row and the
 - A topic tapped again in another list that has the same address does not open anew; next topic
   walks the list it was tapped in.
 
+## Milestone 7: contrast and button size
+
+Only these two checks of the design's milestone 7 are wanted. The rest (VoiceOver, accessibility
+text sizes) is not.
+
+- Contrast: `ContrastTests` holds every text colour, on each background it really lies on, to
+  4.5 to 1. White (`Palette.onAccent`) now stands on the green fill: Gönder, Tamam and the current
+  page in the page sheet.
+- One pair fails and is left as the design has it: a link on the marked line after a fold, 3.33 to
+  1, for as long as the mark shows. It is recorded in the test as a known issue.
+- Button size: `TargetSizeTests` walks the screens closed and open and measures every button and
+  list row: 44 x 44 pt at least, and no two on each other. Made larger, with nothing seen moved:
+  "Tüm entry'leri göster", İptal of a save and the search field's cross. The same for "Tekrar dene"
+  under a channel's list and for very short author names, which the sample pages do not have.
+- Not counted: what the system draws (bars, menus, alerts, the segmented control, the slider,
+  switches, a text field, a sheet's grabber, reorder handles) and links in running text.
+- A frame measured like this can be larger than what answers a tap, when `contentShape` is put
+  around a button and not in its label. The search button above the open list is written so; a tap
+  near its edge was tried and worked.
+- `performAccessibilityAudit` is not used: it also reported the favourites, which cannot be
+  tapped, and missed the white on the current page.
+
 ## Blocks App Store submission
 
 From App Review Guideline 1.2 (apps with user content) as understood here; check the current text.
@@ -426,7 +448,5 @@ None of these exist, and none has been made up.
 - A final name and bundle identifier; layouts for iPhones other than Duo (issue #3).
 
 ## Next
-
-Milestone 7 is on hold at the owner's word; it is not started or prepared.
 
 Still open from milestone 5: the items under "Never met a real page".

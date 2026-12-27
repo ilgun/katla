@@ -77,6 +77,11 @@ final class TargetSizeTests: XCTestCase {
         wait(for: app.buttons["Engelle"])
         check("author", ["Engelle"])
         back(inTheList: false)
+        // Once, open, the swipe did not take; going back is BackSwipeTests' matter, not this one's.
+        if app.buttons["Engelle"].waitForNonExistence(timeout: 5) == false {
+            print("TARGETS the swipe back from the author page was made a second time")
+            back(inTheList: false)
+        }
 
         menu("Çevrimdışı kaydet")
         wait(for: app.buttons["İptal"])
