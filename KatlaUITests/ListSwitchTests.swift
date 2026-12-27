@@ -115,6 +115,8 @@ final class ListSwitchTests: ListSwitchCase {
                         withVelocity: .default, thenHoldForDuration: 0)
             XCTAssertTrue(text.waitForNonExistence(timeout: 10), "Swipe \(round) did not go back")
             XCTAssertTrue(topic.waitForExistence(timeout: 10))
+            // A list that is sent somewhere after the swipe does it a moment later.
+            Thread.sleep(forTimeInterval: 1)
             XCTAssertTrue(topic.isSelected, "The topic is not marked")
             XCTAssertEqual(topic.frame, before, "The list moved at swipe \(round)")
             print("back swipe CHANNEL \(round): \(topic.frame), was \(before)")
