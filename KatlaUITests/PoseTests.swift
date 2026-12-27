@@ -198,7 +198,13 @@ final class PoseTests: XCTestCase {
         field.typeText("kitap\n")
         XCTAssertTrue(app.buttons["author:kitap kurdu"].waitForExistence(timeout: 10))
         check(pose, "search")
-        swipeBack(inList: true)
+        // Beside the topic the search has no bar; its own button leaves it.
+        if isWide {
+            app.buttons["Aramayı temizle"].tap()
+            app.buttons["Aramayı kapat"].tap()
+        } else {
+            swipeBack()
+        }
         XCTAssertTrue(row.waitForExistence(timeout: 10), "Not back on the list")
     }
 
