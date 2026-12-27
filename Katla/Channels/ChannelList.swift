@@ -18,6 +18,13 @@ final class ChannelList {
     /// Not the screen's own task, which a fold would cancel.
     @ObservationIgnored private var loading: Task<Void, Never>?
 
+    /// The screen is closed: opened again it starts at the top, and a load that failed is tried
+    /// again. Not on a fold, which leaves it open.
+    func leave() {
+        place = nil
+        failure = nil
+    }
+
     func load(from library: Library, pins: PinList) async {
         if let loading { return await loading.value }
         failure = nil

@@ -27,9 +27,8 @@ struct KatlaApp: App {
                 .environment(reader)
                 .environment(pins)
                 .environment(channels)
-                // Opened again, the channel screen starts at the top.
                 .onChange(of: reader.panels.contains(.channels)) { _, isShown in
-                    if !isShown { channels.place = nil }
+                    if !isShown { channels.leave() }
                 }
                 #if DEBUG
                 // For the tests of the channel screen: it is open from the start.

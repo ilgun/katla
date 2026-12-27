@@ -93,6 +93,28 @@ final class ListSwitchTests: ListSwitchCase {
         assertChosen("gündem", "without pins")
     }
 
+    /// From a list to the screen Kanallar, a pin there, the channel, and the pin undone again.
+    func testTheWholeWayFromTheListToAPinAndBack() {
+        start([])
+        XCTAssertTrue(row("formula 1").waitForExistence(timeout: 30))
+        tap(lists)
+        tap(app.buttons["Tüm kanallar"])
+        tap(app.buttons["pin:#spor"])
+        // Past the pinned row's way up, during which a tap opens nothing.
+        Thread.sleep(forTimeInterval: 1)
+        tap(app.descendants(matching: .any).matching(identifier: "channel:#spor").firstMatch)
+        XCTAssertTrue(row("halı sahada kaleye geçmek").waitForExistence(timeout: 30) || row("maç bitmeden stattan çıkmak").exists)
+        XCTAssertTrue(app.staticTexts["#spor"].exists, "No name as the title")
+        assertChosen("gündem", channel: "#spor", "opened from the channel screen")
+        tap(lists)
+        XCTAssertTrue(app.buttons["#spor"].waitForExistence(timeout: 30), "Not pinned in the menu")
+        XCTAssertTrue(app.buttons["#spor"].isSelected, "No check mark")
+        attach("walk-menu")
+        tap(app.buttons["Sabitlemeyi kaldır"])
+        tap(lists)
+        XCTAssertEqual(menuOrder(["#spor", "Tüm kanallar", "Sabitle"]), ["Sabitle", "Tüm kanallar"])
+    }
+
     /// The system's swipe from a topic that was opened from a channel, the list not moved.
     func testGoingBackToAChannelLeavesItsListWhereItWas() {
         start(["-channel", "edebiyat"])

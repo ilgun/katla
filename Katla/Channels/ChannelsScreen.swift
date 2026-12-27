@@ -88,74 +88,74 @@ private struct AllChannels: View {
         let failure = list.channels == nil ? list.failure : nil
 
         return ScrollViewReader { proxy in
-          ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                ForEach(items) { item in
-                    switch item {
-                    case .hint:
-                        Text("Sık okuduklarını sabitle, listeler menüsünde hep yanında olsun.")
-                            .font(Typeface.count)
-                            .foregroundStyle(Palette.textSecondary)
-                            .padding(.vertical, 6)
-                    case .pinnedLabel:
-                        PinnedLabel {
-                            // As the design has it, not while the channels cannot be had.
-                            if pins.channels.count > 1, failure == nil {
-                                LabelButton("Sırala") { reader.isSortingPins = true }
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(items) { item in
+                        switch item {
+                        case .hint:
+                            Text("Sık okuduklarını sabitle, listeler menüsünde hep yanında olsun.")
+                                .font(Typeface.count)
+                                .foregroundStyle(Palette.textSecondary)
+                                .padding(.vertical, 6)
+                        case .pinnedLabel:
+                            PinnedLabel {
+                                // As the design has it, not while the channels cannot be had.
+                                if pins.channels.count > 1, failure == nil {
+                                    LabelButton("Sırala") { reader.isSortingPins = true }
+                                }
+                            }
+                        case .othersLabel:
+                            SectionLabel("diğer kanallar")
+                        case .channel(let channel, let isPinned):
+                            ChannelRow(channel: channel, isPinned: isPinned) {
+                                if !rows.isMoving { reader.showChannel(channel) }
+                            } pin: {
+                                toggle(channel, in: channels)
+                            }
+                            .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.space)) } action: { frame in
+                                rows.frames[channel.id] = frame
                             }
                         }
-                    case .othersLabel:
-                        SectionLabel("diğer kanallar")
-                    case .channel(let channel, let isPinned):
-                        ChannelRow(channel: channel, isPinned: isPinned) {
-                            if !rows.isMoving { reader.showChannel(channel) }
-                        } pin: {
-                            toggle(channel, in: channels)
-                        }
-                        .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.space)) } action: { frame in
-                            rows.frames[channel.id] = frame
+                    }
+                    if list.channels == nil {
+                        if let failure, !pins.channels.isEmpty {
+                            failed(failure + " " + String(localized: "Sabitlediklerin çalışır."))
+                                .padding(.top, 40)
+                        } else if failure == nil {
+                            Skeleton(groups: Self.bars, spacing: 10, gap: 30)
+                                .padding(.top, 10)
                         }
                     }
                 }
-                if list.channels == nil {
-                    if let failure, !pins.channels.isEmpty {
-                        failed(failure + " " + String(localized: "Sabitlediklerin çalışır."))
-                            .padding(.top, 40)
-                    } else if failure == nil {
-                        Skeleton(groups: Self.bars, spacing: 10, gap: 30)
-                            .padding(.top, 10)
-                    }
-                }
+                .padding(.horizontal, 20)
+                .frame(maxWidth: .infinity, alignment: .topLeading)
+                .coordinateSpace(.named(Self.space))
             }
-            .padding(.horizontal, 20)
-            .frame(maxWidth: .infinity, alignment: .topLeading)
-            .coordinateSpace(.named(Self.space))
-        }
-          // The container's size is already without the bars.
-          .onScrollGeometryChange(for: [CGFloat].self) { geometry in
-              [geometry.contentOffset.y + geometry.contentInsets.top, geometry.containerSize.height]
-          } action: { _, new in
-              rows.offset = new[0]
-              rows.height = new[1]
-          }
-          // Only the reader's own scrolling: the place must outlast a width where it cannot be kept.
-          .onScrollPhaseChange { old, phase in
-              if phase == .idle, old != .animating { remember() }
-          }
-          // After the rows have their new places, and in the same animation.
-          .onChange(of: pins.channels) {
-              if let still = rows.still { proxy.scrollTo(still.channel, anchor: still.point) }
-              rows.still = nil
-          }
-          .refreshable { await list.load(from: library, pins: pins) }
-          .overlay {
-              if let failure, pins.channels.isEmpty { failed(failure) }
-          }
-          // Back to where the reader was: after Sırala, and when a fold changes the width, whether
-          // or not it makes the screen anew.
-          .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { _ in
-              if let place = list.place { proxy.scrollTo(place.channel, anchor: place.point) }
-          }
+                // The container's size is already without the bars.
+                .onScrollGeometryChange(for: [CGFloat].self) { geometry in
+                    [geometry.contentOffset.y + geometry.contentInsets.top, geometry.containerSize.height]
+                } action: { _, new in
+                    rows.offset = new[0]
+                    rows.height = new[1]
+                }
+                // Only the reader's own scrolling: the place must outlast a width where it cannot be kept.
+                .onScrollPhaseChange { old, phase in
+                    if phase == .idle, old != .animating { remember() }
+                }
+                // After the rows have their new places, and in the same animation.
+                .onChange(of: pins.channels) {
+                    if let still = rows.still { proxy.scrollTo(still.channel, anchor: still.point) }
+                    rows.still = nil
+                }
+                .refreshable { await list.load(from: library, pins: pins) }
+                .overlay {
+                    if let failure, pins.channels.isEmpty { failed(failure) }
+                }
+                // Back to where the reader was: after Sırala, and when a fold changes the width, whether
+                // or not it makes the screen anew.
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { _ in
+                    if let place = list.place { proxy.scrollTo(place.channel, anchor: place.point) }
+                }
         }
     }
 

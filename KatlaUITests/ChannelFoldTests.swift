@@ -93,7 +93,14 @@ final class ChannelFoldTests: ListSwitchCase {
         XCTAssertLessThan(app.buttons["Ara"].firstMatch.frame.maxY, window.frame.height / 4, "Search is not at the top")
         XCTAssertEqual(lists.label, "Listeler, #teknoloji")
         attach("channel-portrait")
+        // The screen of all channels, upright and then open.
+        tap(lists)
+        tap(app.buttons["Tüm kanallar"])
+        XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "channel:#spor").firstMatch
+            .waitForExistence(timeout: 30), "No channel screen")
+        attach("channels-portrait")
         ask("upright")
+        attach("channels-open")
         ask("close")
     }
 

@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 @testable import Katla
 
@@ -157,6 +158,16 @@ struct ListTests {
         source.isHolding = false
         await reader.loadMore(channel, from: library)
         #expect(reader.lists[channel]?.topics.count == 5)
+    }
+
+    @Test func leavingTheChannelScreenForgetsAFailedLoad() async {
+        let source = PagedSource()
+        source.isFailing = true
+        let list = ChannelList()
+        await list.load(from: Library(source: source), pins: PinList(defaults: UserDefaults(suiteName: "leaving")!))
+        #expect(list.failure != nil)
+        list.leave()
+        #expect(list.failure == nil)
     }
 
     @Test func aPlaceStillWaitingIsNotCarriedToAnotherList() {
