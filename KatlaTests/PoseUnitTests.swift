@@ -26,7 +26,7 @@ struct PoseUnitTests {
     @Test func theNextTopicsAreThoseAfterThisOne() {
         let topics = (1...5).map { TopicSummary(title: "konu \($0)", count: "", path: SitePath(href: "/konu--\($0)")!) }
         let reader = ReaderState()
-        reader.setTopics(topics, in: .popular)
+        reader.setTopics(topics, in: .feed(.popular))
         #expect(reader.upcoming(3).isEmpty)
         reader.selection = topics[1].path
         #expect(reader.upcoming(3).map(\.title) == ["konu 3", "konu 4", "konu 5"])

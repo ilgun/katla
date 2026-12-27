@@ -12,7 +12,7 @@ struct ReadingTests {
 
     private func reader() -> ReaderState {
         let reader = ReaderState()
-        reader.setTopics(topics, in: .popular)
+        reader.setTopics(topics, in: .feed(.popular))
         return reader
     }
 
@@ -36,7 +36,7 @@ struct ReadingTests {
         reader.step(1)
         #expect(!reader.isListFaded)
         reader.read(100)
-        reader.tab = .today
+        reader.list = .feed(.today)
         #expect(!reader.isListFaded)
     }
 
@@ -77,11 +77,11 @@ struct ReadingTests {
 
     @Test func aListMadeAnewGoesWhereItWas() {
         let reader = reader()
-        reader.listTops[.popular] = topics[1].path
+        reader.listTops[.feed(.popular)] = topics[1].path
         reader.keepListPlace()
         #expect(reader.listPlace == topics[1].path)
-        reader.tab = .today
-        reader.tab = .popular
+        reader.list = .feed(.today)
+        reader.list = .feed(.popular)
         reader.keepListPlace()
         #expect(reader.listPlace == nil, "Another tab and back leaves the list at its top")
         reader.selection = topics[0].path

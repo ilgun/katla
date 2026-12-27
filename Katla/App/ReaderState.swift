@@ -15,12 +15,12 @@ final class ReaderState {
         static func fromList(_ path: SitePath) -> Screen { Screen(id: 0, path: path) }
     }
 
-    var tab: Feed = .popular {
+    var list = Listing.feed(.popular) {
         didSet {
-            guard tab != oldValue else { return }
+            guard list != oldValue else { return }
             restoreList()
             // Its list is made anew, at the top.
-            listTops[tab] = nil
+            listTops[list] = nil
         }
     }
 
@@ -60,9 +60,20 @@ final class ReaderState {
         panels = panel == .blocked ? [.settings, .blocked] : [panel]
     }
 
-    /// A channel picked from the channel screen: its list takes the place of the one on screen.
+    /// A channel picked from the channel screen: its list takes the place of the one on screen,
+    /// at the top.
     func showChannel(_ channel: Channel) {
+        let chosen = Listing.channel(channel)
+        // The list on screen is not made anew, so it is sent there.
+        if chosen == list { listPlace = lists[chosen]?.topics.first?.path }
+        listTops[chosen] = nil
+        list = chosen
         panels = []
+        // Closed, a topic the panel was over would still lie over the list.
+        if !isWide, panelsCoverTopic {
+            selection = nil
+            detailPath = []
+        }
     }
 
     /// Whom the reader has been asked about blocking. Here for the same reason as the sheet.
@@ -72,6 +83,14 @@ final class ReaderState {
 
     init(blocks: BlockList = BlockList()) {
         self.blocks = blocks
+        #if DEBUG
+        // For pictures and tests of the invented pages: "-channel spor" starts in that channel.
+        let arguments = ProcessInfo.processInfo.arguments
+        if arguments.contains("-sample"), let at = arguments.firstIndex(of: "-channel"),
+           let channel = SampleSource.channels.first(where: { $0.name == "#" + (arguments.dropFirst(at + 1).first ?? "") }) {
+            list = .channel(channel)
+        }
+        #endif
     }
 
     /// The list's other rows recede while the reader reads.
@@ -86,7 +105,9 @@ final class ReaderState {
     /// What the split view has open. The system clears it when the reader goes back on a closed phone.
     var selection: SitePath? {
         didSet {
-            guard let selection, selection != oldValue else { return }
+            guard let selection else { return }
+            // The row tapped again in another list that has the same address: walk that one now.
+            guard selection != oldValue else { return adopt(selection) }
             open(selection)
         }
     }
@@ -100,10 +121,18 @@ final class ReaderState {
     /// Topics pushed over the current one by links.
     var detailPath: [Screen] = []
 
-    private(set) var lists: [Feed: [TopicSummary]] = [:]
+    /// What has been loaded of each list. Only a channel has a next page.
+    private(set) var lists: [Listing: ChannelPage] = [:]
+    /// The lists whose next page is on its way.
+    private(set) var loadingMore: Set<Listing> = []
+    /// Why a list's next page did not come. It is not asked for again until the reader does.
+    private(set) var moreFailures: [Listing: String] = [:]
+    /// Goes up when a list starts again with its first page, so that an older answer is dropped.
+    @ObservationIgnored private var refreshes: [Listing: Int] = [:]
 
     /// The list the current topic was picked from; next and previous topic walk down it.
     private var origin: [TopicSummary] = []
+    @ObservationIgnored private var originList: Listing?
 
     @ObservationIgnored private var screens: [Screen: TopicState] = [:]
     @ObservationIgnored private var authors: [Screen: AuthorState] = [:]
@@ -124,8 +153,55 @@ final class ReaderState {
         if path != address { push(path) }
     }
 
-    func setTopics(_ topics: [TopicSummary], in feed: Feed) {
-        lists[feed] = topics
+    /// A list's first page, also after a refresh.
+    func setList(_ page: ChannelPage, in list: Listing) {
+        lists[list] = page
+        refreshes[list, default: 0] += 1
+        loadingMore.remove(list)
+        moreFailures[list] = nil
+    }
+
+    func setTopics(_ topics: [TopicSummary], in list: Listing) {
+        setList(ChannelPage(topics: topics, next: nil), in: list)
+    }
+
+    /// Adds the next page, if there is one, one request at a time.
+    func loadMore(_ list: Listing, from library: Library) async {
+        guard let next = lists[list]?.next, moreFailures[list] == nil, loadingMore.insert(list).inserted
+        else { return }
+        let refresh = refreshes[list]
+        do {
+            let page = try await library.channelPage(at: next)
+            guard refreshes[list] == refresh else { return }
+            loadingMore.remove(list)
+            lists[list]?.add(page)
+            guard originList == list else { return }
+            var walked = Set(origin.map(\.path.listed))
+            origin += (lists[list]?.topics ?? []).filter { walked.insert($0.path.listed).inserted }
+        } catch {
+            guard refreshes[list] == refresh else { return }
+            loadingMore.remove(list)
+            moreFailures[list] = error.localizedDescription
+        }
+    }
+
+    /// "Tekrar dene" under the list.
+    func retryMore(_ list: Listing, from library: Library) async {
+        moreFailures[list] = nil
+        await loadMore(list, from: library)
+    }
+
+    /// So that next topic does not end where a page does: one of the last five loaded is being read.
+    func loadMoreAhead(from library: Library) async {
+        guard let originList, let index = origin.firstIndex(where: { $0.path == currentTopic }),
+              index >= origin.count - 5
+        else { return }
+        await loadMore(originList, from: library)
+    }
+
+    /// Whether a row is the topic last opened, in whichever list.
+    func isCurrent(_ path: SitePath) -> Bool {
+        currentTopic?.listed == path.listed
     }
 
     /// The page and contents of a topic on screen.
@@ -186,7 +262,7 @@ final class ReaderState {
         selection = path
         reveal = path
         // A list made anew shows this one too.
-        listTops[tab] = path
+        if lists[list]?.topics.contains(where: { $0.path == path }) == true { listTops[list] = path }
     }
 
     func revealed() {
@@ -194,14 +270,14 @@ final class ReaderState {
     }
 
     /// The topic at the top of each list when the reader last scrolled it.
-    @ObservationIgnored var listTops: [Feed: SitePath] = [:]
+    @ObservationIgnored var listTops: [Listing: SitePath] = [:]
     /// Set for a list that is about to be made anew, so that it can go where it was.
     private(set) var listPlace: SitePath?
 
     func keepListPlace() {
         // The list that was being touched is going away.
         isListBusy = false
-        listPlace = listTops[tab]
+        listPlace = listTops[list]
     }
 
     func placedList() {
@@ -232,6 +308,7 @@ final class ReaderState {
 
     /// With room for both columns, the topic last read is open again.
     func widen() {
+        isWide = true
         restoreList()
         guard selection == nil, let currentTopic else { return }
         // Not a new visit: the page and its contents stay as they were.
@@ -243,6 +320,7 @@ final class ReaderState {
 
     /// One column again. A reader who only looked while it was open goes back to the list.
     func narrow() {
+        isWide = false
         restoreList()
         if isOnlyRestored { selection = nil }
         isOnlyRestored = false
@@ -255,6 +333,7 @@ final class ReaderState {
         isOnlyRestored = false
     }
 
+    @ObservationIgnored private var isWide = false
     @ObservationIgnored private var isRestoring = false
     /// Set while the topic is open only because there is room for it.
     @ObservationIgnored private var isOnlyRestored = false
@@ -265,12 +344,20 @@ final class ReaderState {
         // The topic now lies over whatever panel it was opened from.
         panelsCoverTopic = false
         restoreList()
-        if let list = lists[tab], list.contains(where: { $0.path == path }) { origin = list }
+        adopt(path)
         currentTopic = path
         detailPath = []
         screens = [:]
         authors = [:]
         visit += 1
+    }
+
+    /// Takes the list on screen as the one to walk, if the topic is in it.
+    private func adopt(_ path: SitePath) {
+        guard !isRestoring, let topics = lists[list]?.topics, topics.contains(where: { $0.path == path })
+        else { return }
+        origin = topics
+        originList = list
     }
 }
 

@@ -97,6 +97,8 @@ struct RootView: View {
                 .onGeometryChange(for: WindowShape.self) { WindowShape($0) } action: { window = $0 }
                 .ignoresSafeArea(.keyboard)
         }
+        // Here and not in the list, which may be out of sight while a topic is read.
+        .onChange(of: reader.visit) { Task { await reader.loadMoreAhead(from: library) } }
         // The fold's angle moves nothing: only whether there is a fold, and where.
         .animation(nil, value: window)
         .environment(\.listCanFade, hasTwoColumns)
@@ -113,11 +115,12 @@ struct RootView: View {
         // Either way the list is made anew, and goes where it was.
         .onChange(of: isOneColumn) { reader.keepListPlace() }
         .onChange(of: hasTwoColumns, initial: true) {
+            // The list goes where it was: it is made anew, or its rows wrap anew at another
+            // width, and the same distance from the top would be another row.
+            reader.keepListPlace()
             if hasTwoColumns {
                 reader.widen()
             } else {
-                // A list about to be made anew goes where it was.
-                reader.keepListPlace()
                 reader.narrow()
             }
         }
@@ -175,9 +178,15 @@ struct RootView: View {
             TopicList()
                 .safeAreaInset(edge: .top) {
                     // Opaque, or the rows would show through it as they scroll past.
-                    if isOpen { tabPicker.background(Palette.background) }
+                    if isOpen {
+                        VStack(spacing: 0) {
+                            tabPicker
+                            if let channel = reader.list.channel { channelName(channel) }
+                        }
+                        .background(Palette.background)
+                    }
                 }
-                .navigationTitle(reader.tab.title)
+                .navigationTitle(reader.list.title)
                 .navigationBarTitleDisplayMode(.inline)
                 // Open, the picker names the list and takes the place of the bar.
                 .toolbarVisibility(isOpen ? .hidden : .automatic, for: .navigationBar)
@@ -190,7 +199,6 @@ struct RootView: View {
                         searchItem
                         ToolbarSpacer(.fixed, placement: .bottomBar)
                         tabItems
-                        settingsItem
                     }
                 }
                 .navigationDestination(for: ReaderState.Panel.self) { PanelScreen(panel: $0) }
@@ -258,7 +266,7 @@ struct RootView: View {
         return NavigationStack(path: routes) {
             TopicList()
                 .aboveFold()
-                .navigationTitle(reader.tab.title)
+                .navigationTitle(reader.list.title)
                 .toolbarTitleDisplayMode(.inlineLarge)
                 .toolbarMinimizationBehavior(.never, for: .navigationBar)
                 .toolbar {
@@ -266,7 +274,6 @@ struct RootView: View {
                         Button("Ara", systemImage: "magnifyingglass") { reader.show(.search) }
                     }
                     tabItems
-                    settingsItem
                 }
                 .navigationDestination(for: Route.self) { route in
                     switch route {
@@ -279,15 +286,58 @@ struct RootView: View {
         }
     }
 
+    /// Open, above the list: the three lists, Listeler and search. When the words do not fit in one
+    /// line, the two buttons go under them.
     private var tabPicker: some View {
-        @Bindable var reader = reader
-        return HStack(spacing: 8) {
-            Picker("Liste", selection: $reader.tab) {
-                ForEach(Feed.allCases) { feed in
-                    Text(feed.title).tag(feed)
-                }
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 6) {
+                // The picker's own ideal width has air to spare and never fits, so the words say
+                // how much it needs, and it takes what room there is.
+                feedWords
+                    .hidden()
+                    .frame(maxWidth: .infinity)
+                    .overlay { feedPicker }
+                buttons
             }
-            .pickerStyle(.segmented)
+            VStack(alignment: .trailing, spacing: 4) {
+                feedPicker
+                buttons
+            }
+        }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 4)
+    }
+
+    /// Room for the three segments, which are all as wide as the longest word.
+    private var feedWords: some View {
+        HStack(spacing: 0) {
+            ForEach(Feed.allCases) { _ in
+                Text(Feed.popular.title).padding(.horizontal, 4)
+            }
+        }
+        // The segmented control's words do not grow with the text size.
+        .font(.system(size: 13, weight: .semibold))
+        .fixedSize()
+        .accessibilityHidden(true)
+    }
+
+    private var feedPicker: some View {
+        @Bindable var reader = reader
+        // No segment is chosen while a channel is on screen.
+        let feed = Binding<Feed?>(
+            get: { reader.list.feed },
+            set: { if let feed = $0 { reader.list = .feed(feed) } })
+        return Picker("Liste", selection: feed) {
+            ForEach(Feed.allCases) { feed in
+                Text(feed.title).tag(Feed?.some(feed))
+            }
+        }
+        .pickerStyle(.segmented)
+    }
+
+    private var buttons: some View {
+        HStack(spacing: 0) {
+            ListsMenu(isInBar: false)
             Button("Ara", systemImage: "magnifyingglass") { reader.show(.search) }
                 .labelStyle(.iconOnly)
                 .buttonStyle(.plain)
@@ -295,9 +345,19 @@ struct RootView: View {
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
         }
-        .padding(.leading, 12)
-        .padding(.trailing, 4)
-        .padding(.vertical, 4)
+        // As in a system bar: larger symbols would not fit their 44 points.
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+    }
+
+    /// The bar has no room for a channel's name, so it has a line of its own that stays.
+    private func channelName(_ channel: Channel) -> some View {
+        Text(channel.name)
+            .font(Typeface.topicRow.weight(.semibold))
+            .foregroundStyle(Palette.textPrimary)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityAddTraits(.isHeader)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 8)
     }
 
     private var searchItem: some ToolbarContent {
@@ -319,12 +379,16 @@ struct RootView: View {
         ToolbarItemGroup(placement: .bottomBar) {
             ForEach(Feed.allCases) { feed in
                 // A toggle, so that the system draws the chosen tab as chosen.
-                Toggle(isOn: Binding(get: { reader.tab == feed }, set: { _ in reader.tab = feed })) {
+                let isChosen = reader.list == .feed(feed)
+                Toggle(isOn: Binding(get: { isChosen }, set: { _ in reader.list = .feed(feed) })) {
                     Label(feed.title, systemImage: feed.symbol)
                 }
                 .tint(Palette.textSecondary)
-                .accessibilityAddTraits(reader.tab == feed ? .isSelected : [])
+                .accessibilityAddTraits(isChosen ? .isSelected : [])
             }
+            // The disc of the chosen state takes the colour of the chosen tabs'.
+            ListsMenu(isInBar: true)
+                .tint(Palette.textSecondary)
         }
         .visibilityPriority(.high)
     }

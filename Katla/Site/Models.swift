@@ -27,7 +27,8 @@ struct TopicPage {
 }
 
 enum Feed: String, CaseIterable, Identifiable {
-    case popular, today, debe
+    // In the order every switch shows them.
+    case today, popular, debe
 
     var id: Self { self }
 
@@ -53,5 +54,36 @@ enum Feed: String, CaseIterable, Identifiable {
         case .today: SitePath(href: "/basliklar/bugun/1")!
         case .debe: SitePath(href: "/debe")!
         }
+    }
+}
+
+/// What the list shows: one of the site's three lists or a channel.
+enum Listing: Hashable {
+    case feed(Feed)
+    case channel(Channel)
+
+    var title: String {
+        switch self {
+        case .feed(let feed): feed.title
+        case .channel(let channel): channel.name
+        }
+    }
+
+    var feed: Feed? {
+        if case .feed(let feed) = self { feed } else { nil }
+    }
+
+    var channel: Channel? {
+        if case .channel(let channel) = self { channel } else { nil }
+    }
+
+    /// A channel is the same one whatever the site now calls it.
+    static func == (one: Listing, other: Listing) -> Bool {
+        one.feed == other.feed && one.channel?.id == other.channel?.id
+    }
+
+    func hash(into hasher: inout Hasher) {
+        hasher.combine(feed)
+        hasher.combine(channel?.id)
     }
 }
