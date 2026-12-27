@@ -31,6 +31,8 @@ nonisolated struct WindowShape: Equatable {
 extension EnvironmentValues {
     /// The fold across the window while it stands on a table.
     @Entry var tableFold: CGRect?
+    /// How far the list's column stays from the middle while held like a book.
+    @Entry var bookClearance: CGFloat = 0
 }
 
 /// Keeps a screen of the one-column layout above the fold of a table: what scrolls stays up

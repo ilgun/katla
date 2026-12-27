@@ -88,6 +88,7 @@ struct RootView: View {
         .environment(\.listCanFade, hasTwoColumns)
         .environment(\.isOpenLayout, hasTwoColumns)
         .environment(\.tableFold, isOneColumn ? window.tableFold : nil)
+        .environment(\.bookClearance, hasTwoColumns ? (window.bookFold?.width ?? 0) / 2 : 0)
         .onChange(of: isRegular) {
             if isRegular, isBornCollapsed {
                 reader.keepListPlace()
@@ -352,6 +353,7 @@ private struct ReadingScreen: View {
 
 private struct PanelScreen: View {
     let panel: ReaderState.Panel
+    @Environment(\.bookClearance) private var clearance
 
     var body: some View {
         Group {
@@ -362,6 +364,8 @@ private struct PanelScreen: View {
             case .blocked: BlockedAuthors()
             }
         }
+        // A pushed screen does not get the column's padding.
+        .padding(.trailing, clearance)
         // The list's column is not to be folded away from here either.
         .toolbar(removing: .sidebarToggle)
         .aboveFold()
