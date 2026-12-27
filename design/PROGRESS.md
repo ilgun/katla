@@ -348,7 +348,8 @@ authors, saved and search.
 ### Fewer repeats
 
 The owner decided on 27 December 2026 on fewer repeats, so HANDOFF's "20 out of 20" and "ten
-times" are no longer what the check does.
+times" are no longer what the check does: the twenty-swipe test is gone, the fold test does three
+rounds, and the check has three parts. The poses run in the folds part.
 
 ## Blocks App Store submission
 

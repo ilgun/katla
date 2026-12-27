@@ -17,13 +17,21 @@ final class PoseTests: XCTestCase {
         continueAfterFailure = false
         app = XCUIApplication()
         app.launchArguments = arguments
+        // A test that failed may have left the phone turned, and closed it would be a wide window.
+        ask("upright")
         app.launch()
-        XCTAssertLessThan(window.frame.width, 600, "The phone is not closed")
+        waitUntilClosed(app)
     }
 
     /// Asks for a pose and waits until the app's window, or its fold, shows it.
-    @MainActor
     private func pose(_ name: String, until shows: () -> Bool) {
+        ask(name)
+        wait("the app to show \(name)", until: shows)
+        Thread.sleep(forTimeInterval: 1)
+    }
+
+    /// Asks `ci/run.sh folds` for a pose and waits for its answer.
+    private func ask(_ name: String) {
         round += 1
         let file = "pose-\(Int(Date().timeIntervalSince1970))-\(round)"
         FileManager.default.createFile(atPath: "\(folder)/ask-\(file)", contents: Data(name.utf8))
@@ -34,8 +42,6 @@ final class PoseTests: XCTestCase {
             Thread.sleep(forTimeInterval: 0.5)
         }
         XCTAssertEqual(try? String(contentsOfFile: done, encoding: .utf8), "ok\n", "The phone did not \(name)")
-        wait("the app to show \(name)", until: shows)
-        Thread.sleep(forTimeInterval: 1)
     }
 
     private var isTall: Bool { window.frame.height > window.frame.width && window.frame.width > 600 }
