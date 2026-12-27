@@ -193,7 +193,8 @@ final class PoseTests: XCTestCase {
         let field = app.textFields.firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 10))
         field.tap()
-        field.typeText("kitap")
+        // Sent, so the keyboard goes: it is the system's, and what lies behind it cannot be pressed.
+        field.typeText("kitap\n")
         XCTAssertTrue(app.buttons["author:kitap kurdu"].waitForExistence(timeout: 10))
         check(pose, "search")
         swipeBack()
