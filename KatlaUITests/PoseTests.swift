@@ -220,7 +220,7 @@ final class PoseTests: XCTestCase {
 
     @MainActor
     func testNothingTappableSitsOnTheFold() throws {
-        try launch(["-sample", "-saved"])
+        try launch(["-sample", "-saved", "-pinned"])
         open()
         // Table first, while one column; then the book.
         turn()
@@ -297,6 +297,22 @@ final class PoseTests: XCTestCase {
             swipeBack()
         }
         XCTAssertTrue(row.waitForExistence(timeout: 10), "Not back on the list")
+
+        // A channel's list, picked from Listeler.
+        let lists = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Listeler")).firstMatch
+        lists.tap()
+        XCTAssertTrue(app.buttons["#edebiyat"].waitForExistence(timeout: 10), "No pinned channel in the menu")
+        check(pose, "list menu")
+        app.buttons["#edebiyat"].tap()
+        XCTAssertTrue(app.staticTexts["#edebiyat"].firstMatch.waitForExistence(timeout: 10))
+        check(pose, "channel")
+        attach("channel-\(pose)")
+        // And back, for the next pose. The tab is a segment or a toolbar item.
+        let segment = app.segmentedControls.buttons["gündem"]
+        let item = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@ AND elementType IN %@", "gündem",
+            [XCUIElement.ElementType.button, .switch, .toggle].map(\.rawValue))).firstMatch
+        (segment.exists ? segment : item).tap()
+        XCTAssertTrue(row.waitForExistence(timeout: 10), "Not back on gündem")
     }
 
     /// Bars, buttons and fields may not touch the fold at all. A row or a link in what scrolls

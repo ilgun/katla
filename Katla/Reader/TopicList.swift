@@ -1,10 +1,10 @@
 import SwiftUI
 
-/// The topics of the chosen tab.
+/// The topics of the chosen list.
 struct TopicList: View {
     @Environment(Library.self) private var library
     @Environment(ReaderState.self) private var reader
-    @State private var failures: [Feed: String] = [:]
+    @State private var failures: [Listing: String] = [:]
     @State private var refreshFailed = false
     @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -18,17 +18,27 @@ struct TopicList: View {
 
     var body: some View {
         @Bindable var reader = reader
-        let feed = reader.tab
-        let topics = reader.lists[feed] ?? []
+        let list = reader.list
+        let page = reader.lists[list]
+        let topics = page?.topics ?? []
 
         let isFaded = reader.isListFaded && canFade && contrast != .increased
 
         ScrollViewReader { proxy in
-            List(topics, selection: $reader.selection) { topic in
-                TopicRow(topic: topic, isCurrent: topic.path == reader.currentTopic, isFaded: isFaded) { isVisible in
-                    if isVisible { onScreen.rows.insert(topic.path) } else { onScreen.rows.remove(topic.path) }
+            List(selection: $reader.selection) {
+                ForEach(topics) { topic in
+                    TopicRow(topic: topic, isCurrent: reader.isCurrent(topic.path), isFaded: isFaded) { isVisible in
+                        if isVisible { onScreen.rows.insert(topic.path) } else { onScreen.rows.remove(topic.path) }
+                    }
+                    .tag(topic.path)
+                    .onAppear {
+                        // The next page, when one of the last ten rows comes.
+                        if page?.next != nil, topics.suffix(10).contains(topic) {
+                            Task { await reader.loadMore(list, from: library) }
+                        }
+                    }
                 }
-                .tag(topic.path)
+                more(of: list)
             }
             .listStyle(.plain)
             // A finger that moved sideways is not a tap, though the rows would take it for one.
@@ -41,7 +51,7 @@ struct TopicList: View {
                 reader.isListBusy = phase != .idle
                 if phase == .tracking || phase == .interacting { reader.restoreList() }
                 if phase == .idle, let top = topics.first(where: { onScreen.rows.contains($0.path) }) {
-                    reader.listTops[feed] = top.path
+                    reader.listTops[list] = top.path
                 }
             }
             .onChange(of: reader.listPlace, initial: true) {
@@ -56,42 +66,96 @@ struct TopicList: View {
                 reader.revealed()
             }
         }
-        // Each tab has its own list, so one does not inherit another's scroll position.
-        .id(feed)
+        // Each list is a view of its own, so one does not inherit another's scroll position.
+        .id(list)
         .background(Palette.background)
         .refreshable {
-            await load(feed)
+            await load(list)
             // The list as it is now: `topics` is the one from before the refresh.
-            refreshFailed = failures[feed] != nil && !(reader.lists[feed] ?? []).isEmpty
+            refreshFailed = failures[list] != nil && !(reader.lists[list]?.topics ?? []).isEmpty
         }
-        .alert("Liste yenilenemedi", isPresented: $refreshFailed) {} message: { Text(failures[feed] ?? "") }
+        .alert("Liste yenilenemedi", isPresented: $refreshFailed) {} message: { Text(failures[list] ?? "") }
         .overlay(alignment: .top) {
-            if topics.isEmpty, failures[feed] == nil {
+            if page == nil, failures[list] == nil {
                 Skeleton(groups: [[0.68, 0.5, 0.37, 0.62, 0.85, 0.44, 0.56, 0.64, 0.39, 0.52]], spacing: 32)
                     .padding(20)
             }
         }
         .overlay {
-            if topics.isEmpty, let failure = failures[feed] {
-                FailureView(title: "Liste açılamadı", message: failure) { Task { await load(feed) } }
+            if topics.isEmpty, let failure = failures[list] {
+                FailureView(title: "Liste açılamadı", message: failure) { Task { await load(list) } }
+            } else if page != nil, topics.isEmpty, list.channel != nil {
+                emptyChannel
             }
         }
-        .task(id: feed) {
-            if reader.lists[feed] == nil { await load(feed) }
+        .task(id: list) {
+            if reader.lists[list] == nil { await load(list) }
         }
     }
 
-    private func load(_ feed: Feed) async {
-        failures[feed] = nil
-        do {
-            let topics = try await library.topics(in: feed)
-            reader.setTopics(topics, in: feed)
-            if topics.isEmpty { failures[feed] = String(localized: "Burada henüz başlık yok.") }
-            if library.opensFirstTopic, reader.currentTopic == nil { reader.selection = topics.first?.path }
-        } catch {
-            // A cancelled load is not a failure: the reader moved on to another tab.
-            if !Task.isCancelled { failures[feed] = error.localizedDescription }
+    /// Under the last topic of a channel while its next page is on the way, or did not come.
+    @ViewBuilder
+    private func more(of list: Listing) -> some View {
+        if reader.loadingMore.contains(list) {
+            Text("Yükleniyor")
+                .font(Typeface.meta)
+                .foregroundStyle(Palette.textSecondary)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .modifier(PlainRow())
+        } else if let failure = reader.moreFailures[list] {
+            VStack(spacing: 0) {
+                Text(failure)
+                    .font(Typeface.meta)
+                    .foregroundStyle(Palette.textSecondary)
+                    .multilineTextAlignment(.center)
+                Button("Tekrar dene") { Task { await reader.retryMore(list, from: library) } }
+                    .font(Typeface.button)
+                    .foregroundStyle(Palette.link)
+                    .buttonStyle(.borderless)
+                    .frame(minHeight: 44)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.top, 8)
+            .modifier(PlainRow())
         }
+    }
+
+    private var emptyChannel: some View {
+        ContentUnavailableView {
+            Text("Bugün başlık yok")
+                .font(Typeface.button)
+                .foregroundStyle(Palette.textPrimary)
+        } description: {
+            Text("Bu kanala bugün yazılmamış.")
+                .font(Typeface.meta)
+                .foregroundStyle(Palette.textSecondary)
+        }
+        // The list stays under it, to be pulled.
+        .allowsHitTesting(false)
+    }
+
+    private func load(_ list: Listing) async {
+        failures[list] = nil
+        do {
+            let page = try await library.firstPage(of: list)
+            reader.setList(page, in: list)
+            if page.topics.isEmpty, list.feed != nil { failures[list] = String(localized: "Burada henüz başlık yok.") }
+            if library.opensFirstTopic, reader.currentTopic == nil { reader.selection = page.topics.first?.path }
+        } catch {
+            // A cancelled load is not a failure: the reader moved on to another list.
+            if !Task.isCancelled { failures[list] = error.localizedDescription }
+        }
+    }
+}
+
+/// A row of the list that is not a topic.
+private struct PlainRow: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .selectionDisabled()
+            .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20))
+            .listRowSeparator(.hidden)
+            .listRowBackground(Palette.background)
     }
 }
 

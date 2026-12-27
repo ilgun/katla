@@ -51,15 +51,16 @@ struct ChannelPage {
     /// Whether a page holds only its own topics or all so far is not known, so a topic that is
     /// already there stays where it is and does not come again.
     mutating func add(_ page: ChannelPage) {
-        var seen = Set(topics.map(Self.key))
-        let new = page.topics.filter { seen.insert(Self.key($0)).inserted }
+        var seen = Set(topics.map(\.path.listed))
+        let new = page.topics.filter { seen.insert($0.path.listed).inserted }
         topics += new
         if let next { added.insert(next) }
         next = new.isEmpty ? nil : page.next.flatMap { added.contains($0) ? nil : $0 }
     }
+}
 
-    /// A topic is the same one whatever filter its link carries, such as "?day=".
-    private static func key(_ topic: TopicSummary) -> SitePath {
-        topic.path.isTopic ? topic.path.unfiltered : topic.path
-    }
+extension SitePath {
+    /// What a topic's addresses in the different lists have in common: a topic is the same one
+    /// whatever filter its link carries, such as "?day=" or "?a=popular".
+    var listed: SitePath { isTopic ? unfiltered : self }
 }

@@ -168,6 +168,8 @@ final class SampleSource: PageSource {
         case "#teknoloji": [1, 101, 102, 103]
         case "#spor": second ? [105, 109, 110] : [104, 105, 106, 107, 108]
         case "#seyahat": []
+        // Long, with the long entry's topic near the top, for scrolling and folding.
+        case "#edebiyat": [5, 6, 7, 10] + Array(1...4) + [8, 9] + Array(11...24)
         default: [5, 6, 7]
         }
         let items = numbers.map { number in

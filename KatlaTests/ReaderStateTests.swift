@@ -9,7 +9,7 @@ struct ReaderStateTests {
 
     private func reader() -> ReaderState {
         let reader = ReaderState()
-        reader.setTopics(topics, in: .popular)
+        reader.setTopics(topics, in: .feed(.popular))
         return reader
     }
 
@@ -146,8 +146,8 @@ struct ReaderStateTests {
         let reader = reader()
         reader.selection = topics[0].path
         #expect(reader.neighbor(-1) == nil)
-        reader.tab = .debe
-        reader.setTopics([], in: .debe)
+        reader.list = .feed(.debe)
+        reader.setTopics([], in: .feed(.debe))
         reader.step(1)
         #expect(reader.currentTopic == topics[1].path)
         reader.step(1)
@@ -155,7 +155,7 @@ struct ReaderStateTests {
         #expect(reader.neighbor(1) == nil)
         reader.step(1)
         #expect(reader.currentTopic == topics[2].path)
-        #expect(reader.tab == .debe)
+        #expect(reader.list == .feed(.debe))
     }
 
     @Test func aPageThatCannotBeReadIsAFailure() async {
