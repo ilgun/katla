@@ -215,7 +215,11 @@ final class SignInFoldTests: XCTestCase {
 extension XCTestCase {
     @MainActor
     fileprivate func openSettings(_ app: XCUIApplication) {
-        app.buttons["Daha Fazla"].firstMatch.tap()
+        // A topic has an overflow menu; over a list, Ayarlar is under Listeler.
+        let more = app.buttons["Daha Fazla"].firstMatch
+        let lists = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Listeler")).firstMatch
+        XCTAssertTrue(lists.waitForExistence(timeout: 30) || more.exists)
+        if more.exists { more.tap() } else { lists.tap() }
         app.buttons["Ayarlar"].tap()
     }
 
