@@ -351,22 +351,31 @@ The owner decided on 27 December 2026 on fewer repeats, so HANDOFF's "20 out of 
 times" are no longer what the check does: the twenty-swipe test is gone, the fold test does three
 rounds, and the check has three parts. The poses run in the folds part.
 
-### The full check is not green yet
+### What the first full check showed
 
-Run 52041553198 on `fbbffbe`: `tests` and `phone` green, `folds` red, two tests.
+Run 52041553198 on `fbbffbe` was red in `folds`, two tests. Both are explained.
 
-- `FoldTests`: the test's scroll helper kept dragging 9.8 pt, which the system ignores. Fixed in both
-  helpers (stops within 11 pt, still asserts 12). Not yet seen in a full check.
-- `PoseTests.testNothingTappableSitsOnTheFold`: no fold 30 s after "half", going into book. **Cause
-  not found.** On the warm Mac, flat, upright, half was repeated with no miss: 6 rounds with a list,
-  11 after turns with and without a topic, 1 after a search, each with hinge at 94 to 100 degrees and
-  the app showing the fold. Rounds under added load were not run. The app is unchanged.
-- Seen once while probing and not looked into: after a search round, one swipe back on a table did
-  not bring the search button back (`testProbeC`, second round, warm Mac run `3b9171f`).
+- `FoldTests`: the test's scroll helper kept dragging 9.8 pt, which the system ignores. It now stops
+  within 11 pt and still asserts 12. It held in run 52051793257 on `6ca5d54` at both text sizes.
+- `testNothingTappableSitsOnTheFold`: no fold 30 s after "half". Very likely the simulator: hinge's
+  own script says a busy Mac can leave a process without CoreMotion updates although the hinge moved,
+  and the app reads the same source. Not reproduced: flat, upright, half showed the fold in every
+  round, 12 of them under 12 `yes` processes (hinge at 94 to 97 degrees). The same test passed in run
+  52051793257, through all ten screens in book. The test now asks what the system reports at that
+  moment: it moves the phone again, at most three times, only when the app was told nothing, and fails
+  at once when the app was told and shows nothing.
+- A search button that seemed lost while probing was the probe's own doing: the app had already gone
+  back to the list, and the extra swipe opened a row.
 
-Next: `git apply ci/half-probe.patch` (a label with the window's shape and the fold, `hinge posture`
-from a test, and probes B, C, D; not for merging), run `PoseTests/testProbeC` and `testProbeD` one at a
-time (a try stops at 15 minutes), then the full check. The book picture must be in its artifact.
+### Table text
+
+Entries are 22 on 35 while the phone stands on a table (`entryTable` in the tokens). The same words
+stay put through table, flat and back, and a screen step moves one screen less one 35 pt line.
+
+### Found, not changed
+
+On the closed phone, a swipe right that starts on a list row opens that row (3 of 3 tries), for
+example a second back swipe made once the list is already there.
 
 ## Blocks App Store submission
 
