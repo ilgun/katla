@@ -32,13 +32,13 @@ final class Library {
     }
 
     func topics(in feed: Feed) async throws -> [TopicSummary] {
-        try PageParser.topics(in: await source.page(at: feed.path).html)
+        if feed == .olay { return try await olay() }
+        return try PageParser.topics(in: await source.page(at: feed.path).html)
     }
 
     /// The first page of a list; the site's own three have only the one.
     func firstPage(of list: Listing) async throws -> ChannelPage {
         switch list {
-        case .feed(.olay): ChannelPage(topics: try await olay(), next: nil)
         case .feed(let feed): ChannelPage(topics: try await topics(in: feed), next: nil)
         case .channel(let channel): try await channelPage(at: channel.path)
         }
