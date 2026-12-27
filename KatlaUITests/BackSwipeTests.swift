@@ -119,8 +119,7 @@ final class BackSwipeTests: XCTestCase {
                     withVelocity: .default, thenHoldForDuration: 0)
         let opened = app.buttons["Sonraki başlık"].firstMatch
         XCTAssertTrue(opened.waitForExistence(timeout: 10), "The tap did not open the topic")
-        let title = app.staticTexts["formula 1"].firstMatch
-        swipeBack(on: title)
+        swipeBack(on: entry("pazar günü sesini", in: app))
         XCTAssertTrue(opened.waitForNonExistence(timeout: 10), "One swipe did not go back")
         wait(until: other, isHittable: true)
         XCTAssertTrue(other.isSelected)
