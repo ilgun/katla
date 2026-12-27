@@ -106,7 +106,7 @@ struct ReportSheet: View {
         Button(action: action) {
             Text(title)
                 .font(Typeface.button)
-                .foregroundStyle(Palette.textPrimary)
+                .foregroundStyle(Palette.onAccent)
                 .frame(maxWidth: .infinity, minHeight: 50)
                 .background(Palette.accentFill, in: Capsule())
         }

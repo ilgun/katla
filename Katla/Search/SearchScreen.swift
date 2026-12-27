@@ -49,13 +49,16 @@ struct SearchScreen: View {
                 .focused($isTyping)
             if isOpen || !reader.searchText.isEmpty {
                 // Empties the field; with nothing in it, open, it leaves the search.
-                Button(reader.searchText.isEmpty ? "Aramayı kapat" : "Aramayı temizle", systemImage: "xmark") {
+                Button {
                     if reader.searchText.isEmpty { reader.panels = [] } else { reader.searchText = "" }
+                } label: {
+                    Label(reader.searchText.isEmpty ? "Aramayı kapat" : "Aramayı temizle", systemImage: "xmark")
+                        .labelStyle(.iconOnly)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
                 }
-                .labelStyle(.iconOnly)
                 .buttonStyle(.plain)
                 .foregroundStyle(Palette.textSecondary)
-                .frame(width: 44, height: 44)
             }
         }
         .padding(.leading, 16)

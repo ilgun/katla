@@ -422,6 +422,28 @@ build and the pictures in every pose.
 - The back button and the title of Kanallar are the system's.
 - The words of an empty channel stand a little lower.
 
+## Milestone 7: contrast and button size
+
+Only these two checks of the design's milestone 7 are wanted. The rest (VoiceOver, accessibility
+text sizes) is not.
+
+- Contrast: `ContrastTests` holds every text colour, on each background it really lies on, to
+  4.5 to 1. White (`Palette.onAccent`) now stands on the green fill: Gönder, Tamam and the current
+  page in the page sheet.
+- One pair fails and is left as the design has it: a link on the marked line after a fold, 3.33 to
+  1, for as long as the mark shows. It is recorded in the test as a known issue.
+- Button size: `TargetSizeTests` walks the screens closed and open and measures every button and
+  list row: 44 x 44 pt at least, and no two on each other. Made larger, with nothing seen moved:
+  "Tüm entry'leri göster", İptal of a save and the search field's cross. The same for "Tekrar dene"
+  under a channel's list and for very short author names, which the sample pages do not have.
+- Not counted: what the system draws (bars, menus, alerts, the segmented control, the slider,
+  switches, a text field, a sheet's grabber, reorder handles) and links in running text.
+- A frame measured like this can be larger than what answers a tap, when `contentShape` is put
+  around a button and not in its label. The search button above the open list is written so; a tap
+  near its edge was tried and worked.
+- `performAccessibilityAudit` is not used: it also reported the favourites, which cannot be
+  tapped, and missed the white on the current page.
+
 ## Milestone 9, part 1: signing in and out
 
 Part of section 12: signing in and out. olay and following are in part 2 below.
@@ -453,8 +475,8 @@ purpose.
 
 The marks for signed in (a link to the reader's own page inside `#top-navigation`) were taken from
 real pages looked at in a browser; Katla itself has never asked the site for them. Also unproven:
-`/giris` leading to `/`, `/terk`, the site's check during signing in, and signing in through Google or Apple (a page that wants a new window opens in the same
-one, which such a sign-in may not accept).
+`/giris` leading to `/`, `/terk`, the site's check during signing in, and signing in through Google or
+Apple (a page that wants a new window opens in the same one, which such a sign-in may not accept).
 
 ### Differences from the images
 
@@ -503,7 +525,5 @@ None of these exist, and none has been made up.
 - A final name and bundle identifier; layouts for iPhones other than Duo (issue #3).
 
 ## Next
-
-Milestone 7 is on hold at the owner's word; it is not started or prepared.
 
 Still open from milestone 5: the items under "Never met a real page".

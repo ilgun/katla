@@ -28,8 +28,7 @@ struct SignInSheet: View {
             }
             .safeAreaInset(edge: .bottom) {
                 VStack(spacing: 8) {
-                    // White, as drawn: the usual text colour is too faint on this green.
-                    button("Siteye geç", text: .white, fill: Palette.accentFill) {
+                    button("Siteye geç", text: Palette.onAccent, fill: Palette.accentFill) {
                         dismiss()
                         account.openSignInPage(following: following)
                     }
