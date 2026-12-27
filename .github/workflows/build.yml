@@ -38,6 +38,8 @@ jobs:
       - name: Build
         run: ci/run.sh build
       - uses: artemnovichkov/hinge@8dd901d7042e2235d94ec0476f027571147d4c10 # v0.4.1
+        # Starts the simulator, which takes 5 minutes and once hung for 88 (run 52123138829).
+        timeout-minutes: 15
       - name: Unit tests
         if: matrix.part == 'tests'
         run: ci/run.sh unit
@@ -53,7 +55,7 @@ jobs:
       - name: Folding while reading, and every pose
         if: matrix.part == 'folds'
         run: ci/run.sh folds "FoldTests PoseTests"
-      # In the part with the most time left: the folds part took over an hour with these.
+      # Here because this part has the most time left.
       - name: Folding in a channel
         if: ${{ !cancelled() && matrix.part == 'tests' }}
         run: ci/run.sh folds "ChannelFoldTests ChannelsScreenTests/testOpenAndFolded"
