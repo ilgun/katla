@@ -110,6 +110,8 @@ promise() { # log of the tests, when they began
   data=$(xcrun simctl get_app_container "$HINGE_DEVICE" "$app" data) || return 1
   if grep -ralF 'uydurma-sifre-7391' "$data"; then
     echo "error: the password is in the app's data, in the files above"
+    # On a Mac that stays on, what was found would fail the next run too.
+    xcrun simctl uninstall "$HINGE_DEVICE" "$app" || true
     return 1
   fi
   xcrun simctl spawn "$HINGE_DEVICE" log show --start "$2" --info --debug --style compact \

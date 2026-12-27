@@ -385,6 +385,44 @@ moves more sideways than up or down away from its rows, with a pan recogniser th
 else and shares the touch with scrolling and the system's gestures. XCTest waits until the app is
 idle before each gesture, so a swipe that lands while the list is still sliding in is not tested.
 
+## Milestone 9, part 1: signing in and out
+
+Part of section 12. Takip, the dot, following, the signed-out follow sheet and the "session ended"
+message are not built; the state can already say that a session has ended.
+
+### Done
+
+- Hesap comes first in Ayarlar. The sheet with the promises, the site's sign-in page over the whole
+  screen with its real address, signing out with its alert.
+- The sign-in page is left alone: no script, no message handler, no content rules, no reading of the
+  page or of cookie values. The app keeps only the name the site shows and the state.
+- Whether the reader is signed in is read from a whole page of the site's front, quietly: once a
+  launch when a name is stored, and after the sign-in page has led elsewhere.
+- Signing out asks the site for at most 5 seconds, then removes all website data. A mark is kept from
+  the tap until the data is gone, and the next launch finishes what was cut short.
+- The site's check lies over the sign-in page, and its stand-in in debug builds now stays hidden for
+  requests that must not ask.
+- Under the keyboard the sign-in page keeps its height and Vazgeç is covered until the keyboard is put
+  away; a page that made room for it was about 100 points high on the closed phone.
+
+### Checked on the simulator
+
+With invented pages only: unit tests, the walk on the closed phone, the sheet, page and alert through
+folds (what was typed stays, the topic behind is at the same words), and a search for the typed
+password in the app's data and log. The tests and the search were seen to fail against code broken on
+purpose.
+
+### Never met the live site
+
+The marks for signed in and signed out, `/giris` leading to `/`, `/terk`, the site's check during
+signing in, and signing in through Google or Apple (a page that wants a new window opens in the same
+one, which such a sign-in may not accept).
+
+### Differences from the images
+
+The alert's buttons stand side by side, as the system draws them. On the closed phone Ayarlar still has
+its sample of text, below Hesap. The sheet and the alert have the system's own shape.
+
 ## Blocks App Store submission
 
 From App Review Guideline 1.2 (apps with user content) as understood here; check the current text.
