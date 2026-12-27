@@ -4,6 +4,8 @@
 # other end. The simulator stays booted and only changed files are compiled again.
 set -uo pipefail
 repo="https://github.com/$GITHUB_REPOSITORY"
+# "-2" on the second Mac, which the branch "warm-mac-2" starts; nothing on the first.
+lane=${GITHUB_REF_NAME#warm-mac}
 work="${RUNNER_TEMP:?}/try"
 # A try is cut off after 15 minutes, so it waits less for a slow fold than the full check does.
 export OUT="${RUNNER_TEMP:?}/out" DERIVED="${RUNNER_TEMP:?}/derived" FOLD_LIMIT=150
@@ -22,7 +24,7 @@ remote() {
   GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.https://github.com/.extraheader GIT_CONFIG_VALUE_0="$header" git "$@"
 }
 
-wanted() { remote ls-remote "$repo" refs/heads/try 2>/dev/null | cut -f1; }
+wanted() { remote ls-remote "$repo" "refs/heads/try$lane" 2>/dev/null | cut -f1; }
 
 publish() { # sha, exit code
   local dir i
@@ -31,11 +33,11 @@ publish() { # sha, exit code
   rsync -a --exclude '*.xcresult' "$OUT/" "$dir/"
   echo "$1" > "$dir/sha"
   echo "$2" > "$dir/exit"
-  git -C "$dir" init -q -b mac-results
+  git -C "$dir" init -q -b "mac-results$lane"
   git -C "$dir" add -A
   git -C "$dir" -c user.name=warm-mac -c user.email=warm-mac@users.noreply.github.com commit -qm "Result of $1"
   for ((i = 0; i < 30; i++)); do
-    remote -C "$dir" push -qf "$repo" mac-results && return
+    remote -C "$dir" push -qf "$repo" "mac-results$lane" && return
     sleep 10
   done
   echo "Could not publish the result of $1"
@@ -75,7 +77,7 @@ if [[ ${1:-} == warm ]]; then   # compile once before the simulator starts, whic
   exit
 fi
 
-done_sha=$(remote ls-remote "$repo" refs/heads/mac-results | cut -f1)
+done_sha=$(remote ls-remote "$repo" "refs/heads/mac-results$lane" | cut -f1)
 if [[ -n $done_sha ]]; then
   remote -C "$work" fetch -q --depth 1 "$repo" "$done_sha"
   done_sha=$(git -C "$work" show "$done_sha:sha")
