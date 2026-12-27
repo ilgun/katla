@@ -1,0 +1,819 @@
+Command line invocation:
+    /Applications/Xcode_27.1.app/Contents/Developer/usr/bin/xcodebuild test-without-building -destination id=4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C -derivedDataPath /Users/runner/work/_temp/derived -parallel-testing-enabled NO -collect-test-diagnostics never -resultBundlePath /Users/runner/work/_temp/out.oa42uQ/unit.xcresult "-skip-testing:KatlaUITests" -project Katla.xcodeproj -scheme Katla CODE_SIGNING_ALLOWED=NO
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  Kanna: https://github.com/tid-kijyun/Kanna @ 6.1.0
+
+Writing result bundle at path:
+	/Users/runner/work/_temp/out.oa42uQ/unit.xcresult
+
+2026-12-27 16:01:01.697 xcodebuild[31771:2543448] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-27 16:01:01.697 xcodebuild[31771:2543448] [MT] IDESchemeActionDeviceRecord: versionAndBuild = 27.2 (24B91016s), error = invalidDigitCount(91016).
+2026-12-27 16:01:12.869886+0000 Katla[32547:2545298] [XPCErrors] non-launching port is incompatible with service identifier "com.apple.PointerUI.pointeruid.default-service"
+2026-12-27 16:01:13.179951+0000 Katla[32547:2545298] [Process] WebContent process (0x1130f00c0) took 2.344744 seconds to launch
+2026-12-27 16:01:13.224127+0000 Katla[32547:2545298] [Process] GPU process (0x113160200) took 2.065465 seconds to launch
+2026-12-27 16:01:15.532899+0000 Katla[32547:2545298] [Process] Networking process (0x1131fc180) took 2.338079 seconds to launch
+2026-12-27 16:01:15.694116+0000 Katla[32547:2545298] [cfprefsd] WebContent[32814] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/com.apple.Accessibility.plist due to No such file or directory
+2026-12-27 16:01:15.694325+0000 Katla[32547:2545298] [cfprefsd] WebContent[32814] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/com.apple.Accessibility.plist due to No such file or directory
+2026-12-27 16:01:15.695502+0000 Katla[32547:2545298] [cfprefsd] WebContent[32814] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/.GlobalPreferences.plist due to No such file or directory
+2026-12-27 16:01:15.701933+0000 Katla[32547:2545298] [cfprefsd] WebContent[32814] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/ByHost/com.apple.Accessibility..plist due to No such file or directory
+2026-12-27 16:01:15.702106+0000 Katla[32547:2545298] [cfprefsd] WebContent[32814] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/ByHost/.GlobalPreferences..plist due to No such file or directory
+2026-12-27 16:01:15.702186+0000 Katla[32547:2545298] [cfprefsd] WebContent[32814] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 16:01:15.703028+0000 Katla[32547:2545298] [cfprefsd] WebContent[32814] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 16:01:15.703101+0000 Katla[32547:2545298] [cfprefsd] WebContent[32814] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 16:01:15.773773+0000 Katla[32547:2545298] [cfprefsd] WebContent[32814] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 16:01:15.774155+0000 Katla[32547:2545298] [cfprefsd] WebContent[32814] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/ByHost/com.apple.WebKit.WebContent..plist due to No such file or directory
+Test Suite 'All tests' started at 2026-12-27 16:01:15.962.
+Test Suite 'All tests' passed at 2026-12-27 16:01:15.968.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.006) seconds
+◇ Test run started.
+↳ Testing Library Version: 2084
+↳ Target Platform: arm64-apple-ios17.0-simulator
+◇ Suite AnchorTests started.
+◇ Test theFirstLineWhollyVisibleIsKept() started.
+✔ Test theFirstLineWhollyVisibleIsKept() passed after 0.001 seconds.
+◇ Test theFirstAndTheLastLineCanBeKept() started.
+✔ Test theFirstAndTheLastLineCanBeKept() passed after 0.001 seconds.
+◇ Test aLineHoldsItsCharactersOnly() started.
+✔ Test aLineHoldsItsCharactersOnly() passed after 0.001 seconds.
+◇ Test aPushedPageKeepsItsOwnPlace() started.
+✔ Test aPushedPageKeepsItsOwnPlace() passed after 0.002 seconds.
+◇ Test anotherPageForgetsThePlace() started.
+✔ Test anotherPageForgetsThePlace() passed after 0.017 seconds.
+◇ Test aPlaceIsFoundAgainAtAnotherWidth() started.
+2026-12-27 16:01:16.238517+0000 Katla[32547:2545298] Unbalanced calls to begin/end appearance transitions for <_TtGC7SwiftUI19UIHostingControllerGVS_15ModifiedContentGS1_GS1_VS_4TextGVS_25TextSelectabilityModifierVS_24EnabledTextSelectability__V5Katla12LineReporter_VS_12_FrameLayout__: 0x13ac35900>.
+✔ Test aPlaceIsFoundAgainAtAnotherWidth() passed after 0.323 seconds.
+✔ Suite AnchorTests passed after 0.348 seconds.
+◇ Suite AuthorTests started.
+◇ Test entriesComeWithTheirOwnTitles() started.
+✔ Test entriesComeWithTheirOwnTitles() passed after 0.020 seconds.
+◇ Test anythingElseIsAFailureAndNotAnEmptyPage(_:) started.
+◇ Test case passing 1 argument body → "" to anythingElseIsAFailureAndNotAnEmptyPage(_:) started.
+​◇ Test case passing 1 argument body → "<p>bir sayfa</p>" to anythingElseIsAFailureAndNotAnEmptyPage(_:) started.
+​◇ Test case passing 1 argument body → "<ul id="entry-item-list"></ul>" to anythingElseIsAFailureAndNotAnEmptyPage(_:) started.
+​◇ Test case passing 1 argument body → "<ul id="entry-item-list"><li data-id="1"><div class="content"2026-12-27 16:01:16.461290+0000 Katla[32547:2545298] [Process] 0x1130f00c0 - [PID=32814] WebProcessProxy::didBecomeUnresponsive:
+>x</div></li></ul>" to anythingElseIsAFailureAndNotAnEmptyPage(_:) started.
+2026-12-27 16:01:16.701165+0000 Katla[32547:2545298] [Process] 0x1073f8818 - [pageProxyID=5, webPageID=6, PID=32814] WebPageProxy::processDidBecomeUnresponsive:
+2026-12-27 16:01:16.857477+0000 Katla[32547:2545919] [User Defaults] Could not resolve UID for user "mobile".
+​✔ Test anythingElseIsAFailureAndNotAnEmptyPage(_:) with 4 test cases passed after 0.592 seconds.
+◇ Test aNameGoesIntoTheAddressAndComesOutAgain() started.
+✔ Test aNameGoesIntoTheAddressAndComesOutAgain() passed after 0.008 seconds.
+◇ Test anAuthorIsPushedOverTheTopicAndKeepsTheirPage() started.
+✔ Test anAuthorIsPushedOverTheTopicAndKeepsTheirPage() passed after 0.010 seconds.
+✔ Suite AuthorTests passed after 0.635 seconds.
+◇ Suite BlockingTests started.
+◇ Test twoSpellingsOfOneName(_:_:) started.
+◇ Test case passing 2 arguments written → "IŞIK", same → "ışık" to twoSpellingsOfOneName(_:_:) started.
+​◇ Test case passing 2 arguments written → "İrem", same → "irem" to twoSpellingsOfOneName(_:_:) started.
+​◇ Test case passing 2 arguments written → "  uzun   lafin ", same → "uzun lafin" to twoSpellingsOfOneName(_:_:) started.
+​◇ Test case passing 2 arguments written → "İnce", same → "ince" to twoSpellingsOfOneName(_:_:) started.
+​✔ Test twoSpellingsOfOneName(_:_:) with 4 test cases passed after 0.048 seconds.
+◇ Test twoDifferentAuthors(_:_:) started.
+◇ Test case passing 2 arguments one → "ışık", other → "işik" to twoDifferentAuthors(_:_:) started.
+​◇ Test case passing 2 arguments one → "Irmak", other → "irmak" to twoDifferentAuthors(_:_:) started.
+​◇ Test case passing 2 arguments one → "ilk", other → "ılk" to twoDifferentAuthors(_:_:) started.
+​◇ Test case passing 2 arguments one → "uzun lafin", other → "uzunlafin" to twoDifferentAuthors(_:_:) started.
+​✔ Test twoDifferentAuthors(_:_:) with 4 test cases passed after 0.028 seconds.
+◇ Test aBlockIsStoredAndCanBeUndone() started.
+✔ Test aBlockIsStoredAndCanBeUndone() passed after 0.007 seconds.
+◇ Test aBlockedAuthorsEntriesGoEverywhereAtOnce() started.
+✔ Test aBlockedAuthorsEntriesGoEverywhereAtOnce() passed after 0.012 seconds.
+◇ Test theNextEntryTakesTheLineOfTheOneThatGoes() started.
+✔ Test theNextEntryTakesTheLineOfTheOneThatGoes() passed after 0.011 seconds.
+◇ Test withNothingAfterItTheEntryBeforeTakesTheLine() started.
+✔ Test withNothingAfterItTheEntryBeforeTakesTheLine() passed after 0.009 seconds.
+◇ Test aReportIsNeverSaidToHaveBeenSent() started.
+✔ Test aReportIsNeverSaidToHaveBeenSent() passed after 0.001 seconds.
+✔ Suite BlockingTests passed after 0.121 seconds.
+◇ Suite ChannelTests started.
+◇ Test readsBothFormsOfTheList(_:) started.
+◇ Test case passing 1 argument prefix → "/basliklar/kanal/" to readsBothFormsOfTheList(_:) started.
+​◇ Test case passing 1 argument prefix → "/basliklar/m/kanal/" to readsBothFormsOfTheList(_:) started.
+​✔ Test readsBothFormsOfTheList(_:) with 2 test cases passed after 0.004 seconds.
+◇ Test leavesOutWhatCannotBeOpenedAndKeepsEachOnce() started.
+✔ Test leavesOutWhatCannotBeOpenedAndKeepsEachOnce() passed after 0.001 seconds.
+◇ Test aPageWithoutChannelsIsNoList(_:) started.
+◇ Test case passing 1 argument html → "<p>merhaba</p>" to aPageWithoutChannelsIsNoList(_:) started.
+​◇ Test case passing 1 argument html → "" to aPageWithoutChannelsIsNoList(_:) started.
+​◇ Test case passing 1 argument html → "<ul class="topic-list"><li><a href="/a--1">a</a></li></ul>" to aPageWithoutChannelsIsNoList(_:) started.
+​◇ Test case passing 1 argument html → "<ul id="channel-follow-list"></ul>" to aPageWithoutChannelsIsNoList(_:) started.
+​◇ Test case passing 1 argument html → "<ul id="channel-follow-list"><li>reklam</li></ul>" to aPageWithoutChannelsIsNoList(_:) started.
+​✔ Test aPageWithoutChannelsIsNoList(_:) with 5 test cases passed after 0.163 seconds.
+◇ Test readsAChannelsTopicsAndTheNextPage() started.
+✔ Test readsAChannelsTopicsAndTheNextPage() passed after 0.001 seconds.
+◇ Test noNextPageWithoutALinkToOne(_:) started.
+◇ Test case passing 1 argument href → nil to noNextPageWithoutALinkToOne(_:) started.
+​◇ Test case passing 1 argument href → "" to noNextPageWithoutALinkToOne(_:) started.
+​◇ Test case passing 1 argument href → "#" to noNextPageWithoutALinkToOne(_:) started.
+​◇ Test case passing 1 argument href → "https://example.com/basliklar/kanal/spor?p=2" to noNextPageWithoutALinkToOne(_:) started.
+​✔ Test noNextPageWithoutALinkToOne(_:) with 4 test cases passed after 0.089 seconds.
+◇ Test anEmptyChannelHasTheListButAMissingListIsAnError() started.
+✔ Test anEmptyChannelHasTheListButAMissingListIsAnError() passed after 0.001 seconds.
+◇ Test addingAPageRepeatsNoTopic(_:) started.
+◇ Test case passing 1 argument holdsAllSoFar → true to addingAPageRepeatsNoTopic(_:) started.
+​◇ Test case passing 1 argument holdsAllSoFar → false to addingAPageRepeatsNoTopic(_:) started.
+​✔ Test addingAPageRepeatsNoTopic(_:) with 2 test cases passed after 0.048 seconds.
+◇ Test noPageIsAskedForTwice() started.
+✔ Test noPageIsAskedForTwice() passed after 0.003 seconds.
+◇ Test bothFormsOfAnAddressAreOneChannel(_:_:) started.
+◇ Test case passing 2 arguments one → "/basliklar/kanal/", other → "/basliklar/m/kanal/" to bothFormsOfAnAddressAreOneChannel(_:_:) started.
+​◇ Test case passing 2 arguments one → "/basliklar/m/kanal/", other → "/basliklar/kanal/" to bothFormsOfAnAddressAreOneChannel(_:_:) started.
+​✔ Test bothFormsOfAnAddressAreOneChannel(_:_:) with 2 test cases passed after 0.005 seconds.
+◇ Test anAnswerFromElsewhereIsNotTheChannel(_:) started.
+◇ Test case passing 1 argument address → "/" to anAnswerFromElsewhereIsNotTheChannel(_:) started.
+​◇ Test case passing 1 argument address → "/basliklar/gundem" to anAnswerFromElsewhereIsNotTheChannel(_:) started.
+​◇ Test case passing 1 argument address → "/konu--12" to anAnswerFromElsewhereIsNotTheChannel(_:) started.
+​✔ Test anAnswerFromElsewhereIsNotTheChannel(_:) with 3 test cases passed after 0.003 seconds.
+◇ Test anAnswerFromAnotherChannelAddressIsRead(_:) started.
+◇ Test case passing 1 argument address → "/basliklar/m/kanal/spor" to anAnswerFromAnotherChannelAddressIsRead(_:) started.
+​◇ Test case passing 1 argument address → "/basliklar/kanal/sporlar?p=2" to anAnswerFromAnotherChannelAddressIsRead(_:) started.
+​✔ Test anAnswerFromAnotherChannelAddressIsRead(_:) with 2 test cases passed after 0.001 seconds.
+◇ Test aPageThatBringsNothingNewIsTheLast() started.
+✔ Test aPageThatBringsNothingNewIsTheLast() passed after 0.003 seconds.
+◇ Test pinnedComeFirstThenTheOthersInTurkishOrder() started.
+✔ Test pinnedComeFirstThenTheOthersInTurkishOrder() passed after 0.017 seconds.
+◇ Test everyChannelComesOnceAndAGonePinStays() started.
+✔ Test everyChannelComesOnceAndAGonePinStays() passed after 0.001 seconds.
+◇ Test theSampleChannelsAreTheDesigns() started.
+✔ Test theSampleChannelsAreTheDesigns() passed after 0.042 seconds.
+◇ Test theSampleChannelWithTwoPages() started.
+✔ Test theSampleChannelWithTwoPages() passed after 0.001 seconds.
+◇ Test theSampleStatesOfTheChannelPages() started.
+✔ Test theSampleStatesOfTheChannelPages() passed after 0.234 seconds.
+✔ Suite ChannelTests passed after 0.712 seconds.
+◇ Suite CheckRetryTests started.
+◇ Test passingTheCheckRepeatsTheRequest() started.
+✔ Test passingTheCheckRepeatsTheRequest() passed after 0.048 seconds.
+◇ Test givingUpFailsTheRequestAndTheNextTryAsksAgain() started.
+✔ Test givingUpFailsTheRequestAndTheNextTryAsksAgain() passed after 0.044 seconds.
+✔ Suite CheckRetryTests passed after 0.093 seconds.
+◇ Suite ContentRulesTests started.
+◇ Test partsMadeInsideThePageStillLoad() started.
+2026-12-27 16:01:18.889593+0000 Katla[32547:2546118] [ResourceLoadStatistics] WebContent[32837] Unable to hide query parameters from script (missing data)
+2026-12-27 16:01:18.950687+0000 Katla[32547:2545298] [Network] Unexpectedly missing certificate info from IPC
+2026-12-27 16:01:19.055361+0000 Katla[32547:2546118] [ResourceLoadStatistics] WebContent[32837] Unable to hide query parameters from script (missing data)
+2026-12-27 16:01:19.690987+0000 Katla[32547:2545298] [Network] Unexpectedly missing certificate info
+2026-12-27 16:01:19.695401+0000 Katla[32547:2546118] [cfprefsd] WebContent[32837] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/com.apple.ImageIO.plist due to No such file or directory
+2026-12-27 16:01:19.752914+0000 Katla[32547:2545915] [assertion] Error acquiring assertion: <Error Domain=RBSServiceErrorDomain Code=1 "((target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.rendering AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.networking AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.webcontent))" UserInfo={NSLocalizedFailureReason=((target2026-12-27 16:01:19.754927+0000 Katla[32547:2545298] [Process] WebContent process (0x1130f0c40) took 1.453740 seconds to launch
+ is not running or doesn't have entitlement com.apple.developer.web-browser-engine.rendering AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.networking AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.webcontent))}>
+2026-12-27 16:01:19.908655+0000 Katla[32547:2545298] [Process] WebContent process (0x1130f1200) took 1.556119 seconds to launch
+2026-12-27 16:01:19.908399+0000 Katla[32547:2545915] [ProcessSuspension] 0x1131f8480 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=32814, error: (null)
+2026-12-27 16:01:19.930059+0000 Katla[32547:2545298] [Process] WebContent process (0x1130f17c0) took 1.449048 seconds to launch
+2026-12-27 16:01:19.957467+0000 Katla[32547:2545298] [cfprefsd] WebContent[32840] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/com.apple.Accessibility.plist due to No such file or directory
+2026-12-27 16:01:20.205166+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/com.apple.Accessibility.plist due to No such file or directory
+2026-12-27 16:01:20.338666+0000 Katla[32547:2545903] [assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 32840 does not exist" UserInfo={NSLocalizedFailureReason=Specif2026-12-27 16:01:20.404241+0000 Katla[32547:2546118] [ResourceLoadStatistics] WebContent[32843] Unable to hide query parameters from script (missing data)
+2026-12-27 16:01:20.404143+0000 Katla[32547:2545298] [Network] Unexpectedly missing certificate info from IPC
+ied target process 32840 does not exist}>
+2026-12-27 16:01:20.676747+0000 Katla[32547:2545298] [Network] Unexpectedly missing certificate info
+2026-12-27 16:01:20.678793+0000 Katla[32547:2545903] [ProcessSuspension] 0x1131f80c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=32840, error: (null)
+2026-12-27 16:01:20.679768+0000 Katla[32547:2546118] [cfprefsd] WebContent[32837] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/We
+2026-12-27 16:01:20.680052+0000 Katla[32547:2546118]2026-12-27 16:01:20.681518+0000 Katla[32547:2545903] [assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 32842 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 32842 does not exist}>
+ [cfprefsd] WebContent[32837] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/We
+✔ Test partsMadeInsideThePageStillLoad() passed after 2.575 seconds.
+2026-12-27 16:01:22.229208+0000 Katla[32547:2546118] [cfprefsd] WebContent[32837] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/com.apple.coremedia.plist due to No such file or directory
+2026-12-27 16:01:22.229284+0000 Katla[32547:2545903] [ProcessSuspension] 0x1131f83c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=32842, error: (null)
+2026-12-27 16:01:22.229320+0000 Katla[32547:2546118] [cfprefsd] WebContent[32837] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/com.apple.coremedia.plist due to No such file or directory
+✔ Suite ContentRulesTests passed after 3.839 seconds.
+2026-12-27 16:01:22.352438+0000 Katla[32547:2546118] [cfprefsd] WebContent[32837] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/ByHost/com.apple.coremedia..plist due to No such file or directory
+◇ Suite ContrastTests started.
+◇ Test theTextCanBeRead(_:) started.
+2026-12-27 16:01:22.361205+0000 Katla[32547:2546118] [WebRTC] WebContent[32837] MDNS registration of a host candidate failed with error 1
+2026-12-27 16:01:22.362922+0000 Katla[32547:2546118] [WebRTC] WebContent[32837] MDNS registration of a host candidate failed with error 1
+◇ Test case passing 1 argument pair → textPrimary on background: topic titles, headings of empty and failed screens to theTextCanBeRead(_:) started.
+2026-12-27 16:01:22.357694+0000 Katla[32547:2545903] [assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 32843 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 32843 does not exist}>
+​◇ Test case passing 1 argument pair → textPrimary on surface: report sheet: the chosen reason and what happened to theTextCanBeRead(_:) started.
+​◇ Test case passing 1 argument pair → textPrimary on control: capsule buttons, Engelle, Kaldır, the words searched for to theTextCanBeRead(_:) started.
+​◇ Test case passing 1 argument pair → textPrimary on selection: th2026-12-27 16:01:22.459393+0000 Katla[32547:2546118] [WebRTC] WebContent[32837] MDNS registration of a host candidate failed with error 1
+e current topic in the list, search and saved topics to theTextCanBeRead(_:) started.
+2026-12-27 16:01:22.452699+0000 Katla[32547:2545903] [ProcessSuspension] 0x1131f8540 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess Background Assertion' for process with PID=32843, error: (null)
+2026-12-27 16:01:22.482459+0000 Katla[32547:2546118] [WebRTC] WebContent[32837] MDNS registration of a host candidate failed with error 1
+​◇ Test case passing 1 argument pair → text on background: entries, topic rows, settings, channel names to theTextCanBeRead(_:) started.
+​◇ Test case passing 1 argument pair → text on surface: report sheet, the preview in the settings to theTextCanBeRead(_:) started.
+​◇ Test case passing 1 argument pair \342\2062026-12-27 16:01:22.484322+0000 Katla[32547:2546118] [ResourceLoadStatistics] WebContent[32843] Unable to hide query parameters from script (missing data)
+\222 text on control: page numbers in the page sheet to theTextCanBeRead(_:) started.
+2026-12-27 16:01:22.485521+0000 Katla[32547:2545903] [assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 32843 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 32843 does not exist}>
+2026-12-27 16:01:23.304857+0000 Katla[32547:2545903] [ProcessSuspension] 0x1131f8600 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=32843, error: (null)
+2026-12-27 16:01:23.305258+0000 Katla[32547:2546118] [ResourceLoadStatistics] WebContent[32843] Unable to hide query parameters from script (missing data)
+2026-12-27 16:01:23.305653+0000 Katla[32547:2546118] [ResourceLoadStatistics] WebContent[32843] Unable to hide query p​arameters from script (missing data)
+◇ Test case passing 1 argument pair → text on placeMarker: the line that marks the place after a fold to theTextCanBeRead(_:) started.
+2026-12-27 16:01:23.752148+0000 Katla[32547:2546118] [ResourceLoadStatistics] WebContent[32843] Unable to hide query parameters from script (missing data)
+​◇ Test case passing 1 argument pair → textSecondary on background: counts, dates, section labels, descriptions to theTextCanBeRead(_:) started.
+2026-12-27 16:01:23.753362+0000 Katla[32547:2546118] [ResourceLoadStatistics] WebContent[32843] Unable to hide query parameters from script (missing data)
+​◇ Test case passing 1 argument pair → textSecondary on surface: the save's progress over a topic to theTextCanBeRead(_:) started.
+2026-12-27 16:01:23.755616+0000 Katla[32547:2546118] [ResourceLoadStatistics] WebContent[32843] Unable to hide query parameters from ​script (missing data)
+2026-12-27 16:01:23.945709+0000 Katla[32547:2546118] [ProcessSuspension] WebContent[32843] 0x111068100 - [sessionID=9223372036854775810] WebProcess::updateFreezerStatus: isFreezable=1, error=-1
+◇ Test case passing 1 argument pair → textSecondary on selection: count of the current row, its saved summary to theTextCanBeRead(_:) started.
+​◇ Test case passing 1 argument pair → textReceded on background: rows of the list while reading to theTextCanBeRead(_:) started.
+​◇ Test case passing 1 argument pair → link on background: links, author names, Sırala, Bitti, text buttons to theTextCanBeRead(_:) started.
+​◇ Test case passing 1 argument pair → link on surface: İptal of a save over a topic to theTextCanBeRead(_:) started.
+​◇ Test case passing 1 argument pair → link on control: the capsule Tüm entry'leri göster to theTextCanBeRead(_:) started.
+2026-12-27 16:01:24.249976+0000 Katla[32547:2545298] [Loading] 0x1073f8818 - [pageProxyID=5, webPageID=15, PID=32837] WebPageProxy::didFailLoadForFrame: frameID=21474836490, isMainFrame=0, domain=NSURLErrorDomain, code=-999
+​◇ Test case passing 1 argument pair → onAccent on accentFill: Gönder, Tamam, the current page in the page sheet to theTextCanBeRead(_:) started.
+​✔ Test theTextCanBeRead(_:) with 16 test cases passed after 2.707 seconds.
+◇ Test aLinkOnTheMarkedLineIsStillTooFaint() started.
+━ Test aLinkOnTheMarkedLineIsStillTooFaint() recorded a known issue at ContrastTests.swift:49:13: Expectation failed: link >= 4.5
+↳ Waits for the owner of the design
+↳ link >= 4.5 → false
+↳   link → 3.328317644169169
+━ Test aLinkOnTheMarkedLineIsStillTooFaint() passed after 0.037 seconds with 1 known issue.
+━ Suite ContrastTests passed after 2.745 seconds with 1 known issue.
+◇ Suite DesignTests started.
+◇ Test theTypefaceIsBundled() started.
+✔ Test theTypefaceIsBundled() passed after 0.017 seconds.
+◇ Test theTypefaceKeepsFAndIApart() started.
+✔ Test theTypefaceKeepsFAndIApart() passed after 0.242 seconds.
+◇ Test theSymbolExists(_:) started.
+◇ Test case passing 1 argument name → "flame" to theSymbolExists(_:) started.
+​◇ Test case passing 1 argument name → "clock" to theSymbolExists(_:) started.
+​◇ Test case passing 1 argument name → "star" to theSymbolExists(_:) started.
+​◇ Test case passing 1 argument name → "chevron.down" to theSymbolExists(_:) started.
+​◇ Test case passing 1 argument name → "chevron.up" to theSymbolExists(_:) started.
+​◇ Test case passing 1 argument name → "doc.text" to theSymbolExists(_:) started.
+​◇ Test case passing 1 argument name → "chevron.left.to.line" to theSymbolExists(_:) started.
+​◇ Test case passing 1 argument name → "chevron.left" to theSymbolExists(_:) started.
+​◇ Test case passing 1 argument name → "chevron.right" to theSymbolExists(_:) started.
+​◇ Test case passing 1 argument name → "chevron.right.to.line" to theSymbolExists(_:) started.
+​◇ Test case passing 1 argument name → "heart" to theSymbolExists(_:) started.
+​◇ Test case passing 1 argument name → "square.and.arrow.up" to theSymbolExists(_:) started.
+​◇ Test case passing 1 argument name → "safari" to theSymbolExists(_:) started.
+​◇ Test case passing 1 argument name → "xmark" to theSymbolExists(_:) started.
+​✔ Test theSymbolExists(_:) with 14 test cases passed after 0.660 seconds.
+◇ Test theColourExists(_:) started.
+◇ Test case passing 1 argument name → "background" to theColourExists(_:) started.
+​◇ Test case passing 1 argument name → "surface" to theColourExists(_:) started.
+​◇ Test case passing 1 argument name → "control" to theColourExists(_:) started.
+​◇ Test case passing 1 argument name → "selection" to theColourExists(_:) started.
+​◇ Test case passing 1 argument name → "separator" to theColourExists(_:) started.
+​◇ Test case passing 1 argument name → "entryLine" to theColourExists(_:) started.
+​◇ Test case passing 1 argument name → "textPrimary" to theColourExists(_:) started.
+​◇ Test case passing 1 argument name → "text" to theColourExists(_:) started.
+​◇ Test case passing 1 argument name → "textSecondary" to theColourExists(_:) started.
+​◇ Test case passing 1 argument name → "textReceded" to theColourExists(_:) started.
+​◇ Test case passing 1 argument name → "link" to theColourExists(_:) started.
+​◇ Test case passing 1 argument name → "accentFill" to theColourExists(_:) started.
+​◇ Test case passing 1 argument name → "placeMarker" to theColourExists(_:) started.
+​◇ Test case passing 1 argument name → "destructive" to theColourExists(_:) started.
+​✔ Test theColourExists(_:) with 14 test cases passed after 0.034 seconds.
+✔ Suite DesignTests passed after 0.999 seconds.
+◇ Suite ListTests started.
+◇ Test theAppOpensOnGundemAndShowsTheListsInOrder() started.
+✔ Test theAppOpensOnGundemAndShowsTheListsInOrder() passed after 0.001 seconds.
+◇ Test aChannelIsTheSameByItsAddressAndNotItsName() started.
+✔ Test aChannelIsTheSameByItsAddressAndNotItsName() passed after 0.001 seconds.
+◇ Test aTopicIsMarkedInEveryListItIsIn() started.
+✔ Test aTopicIsMarkedInEveryListItIsIn() passed after 0.001 seconds.
+◇ Test theMarkedRowOfAnotherListOpensThatListsVersion() started.
+✔ Test theMarkedRowOfAnotherListOpensThatListsVersion() passed after 0.005 seconds.
+◇ Test theSameRowInAnotherListIsWalkedFromThere() started.
+✔ Test theSameRowInAnotherListIsWalkedFromThere() passed after 0.002 seconds.
+◇ Test nextTopicGoesOnIntoAPageLoadedForIt() started.
+✔ Test nextTopicGoesOnIntoAPageLoadedForIt() passed after 0.004 seconds.
+◇ Test oneRequestAtATime() started.
+✔ Test oneRequestAtATime() passed after 0.009 seconds.
+◇ Test aFailedPageWaitsForTheReader() started.
+✔ Test aFailedPageWaitsForTheReader() passed after 0.013 seconds.
+◇ Test aRefreshStartsAgainWithTheFirstPage() started.
+✔ Test aRefreshStartsAgainWithTheFirstPage() passed after 0.009 seconds.
+◇ Test leavingTheChannelScreenForgetsAFailedLoad() started.
+✔ Test leavingTheChannelScreenForgetsAFailedLoad() passed after 0.002 seconds.
+◇ Test aPlaceStillWaitingIsNotCarriedToAnotherList() started.
+✔ Test aPlaceStillWaitingIsNotCarriedToAnotherList() passed after 0.003 seconds.
+◇ Test aChannelFromTheChannelScreenStartsAtTheTop() started.
+✔ Test aChannelFromTheChannelScreenStartsAtTheTop() passed after 0.004 seconds.
+◇ Test closedAChannelIsNotLeftUnderTheTopic() started.
+✔ Test closedAChannelIsNotLeftUnderTheTopic() passed after 0.001 seconds.
+✔ Suite ListTests passed after 2.377 seconds.
+◇ Suite OlayTests started.
+◇ Test onlyTheTopicsWithSomethingNewAreRows() started.
+✔ Test onlyTheTopicsWithSomethingNewAreRows() passed after 0.015 seconds.
+◇ Test seenIsATopicWithItsNumber() started.
+✔ Test seenIsATopicWithItsNumber() passed after 0.001 seconds.
+◇ Test theDotComesAndGoes() started.
+✔ Test theDotComesAndGoes() passed after 0.007 seconds.
+◇ Test theListIsAskedForOnlyWithASessionAndItCanEndOne() started.
+✔ Test theListIsAskedForOnlyWithASessionAndItCanEndOne() passed after 0.007 seconds.
+◇ Test olayIsTheFourthListOnlyWithAnAccount() started.
+✔ Test olayIsTheFourthListOnlyWithAnAccount() passed after 0.363 seconds.
+◇ Test theFollowLinkOfATopicsPage() started.
+✔ Test theFollowLinkOfATopicsPage() passed after 0.001 seconds.
+◇ Test theSiteTakesAFollowOrDoesNot() started.
+✔ Test theSiteTakesAFollowOrDoesNot() passed after 0.106 seconds.
+◇ Test aRefusedFollowChangesBack() started.
+✔ Test aRefusedFollowChangesBack() passed after 0.031 seconds.
+◇ Test tapsAreSentInTheirOrderAndTheLastOneCounts() started.
+✔ Test tapsAreSentInTheirOrderAndTheLastOneCounts() passed after 0.479 seconds.
+◇ Test aFollowThatFindsNobodySignedInEndsTheSession() started.
+✔ Test aFollowThatFindsNobodySignedInEndsTheSession() passed after 0.192 seconds.
+◇ Test theTopicIsFollowedAfterSigningIn()2026-12-27 16:01:29.992408+0000 Katla[32547:2545298] [cfprefsd] WebContent[32930] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/com.apple.Accessibility.plist due to No such file or directory
+ started.
+2026-12-27 16:01:30.255593+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/com.apple.Accessibility.plist due to No such file or directory
+2026-12-27 16:01:30.256328+0000 Katla[32547:2545298] [Process] WebContent process (0x1130f1200) took 1.236718 seconds to launch
+2026-12-27 16:01:30.545522+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/.GlobalPreferences.plist due to No such file or directory
+2026-12-27 16:01:30.545866+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/ByHost/com.apple.Accessibility..plist due to No such file or directory
+2026-12-27 16:01:30.546031+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/ByHost/.GlobalPreferences..plist due to No such file or directory
+2026-12-27 16:01:30.555607+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 16:01:30.555720+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 16:01:30.555894+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 16:01:30.562576+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 16:01:30.562756+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/ByHost/com.apple.WebKit.WebContent..plist due to No such file or directory
+2026-12-27 16:01:30.568818+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/com.apple.Accessibility.plist due to No such file or directory
+2026-12-27 16:01:30.601129+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/com.apple.Accessibility.plist due to No such file or directory
+2026-12-27 16:01:30.601334+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/.GlobalPreferences.plist due to No such file or directory
+2026-12-27 16:01:30.644839+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/ByHost/com.apple.Accessibility..plist due to No such file or directory
+2026-12-27 16:01:30.645057+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/ByHost/.GlobalPreferences..plist due to No such file or directory
+2026-12-27 16:01:30.645185+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 16:01:30.659916+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 16:01:30.660103+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 16:01:30.660254+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 16:01:30.667571+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/ByHost/com.apple.WebKit.WebContent..plist due to No such file or directory
+2026-12-27 16:01:30.694462+0000 Katla[32547:2545919] [assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 32930 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 32930 does not exist}>
+2026-12-27 16:01:30.694818+0000 Katla[32547:2545919] [ProcessSuspension] 0x1131f8a80 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=32930, error: (null)
+2026-12-27 16:01:30.722694+0000 Katla[32547:2545298] [cfprefsd] WebContent[32932] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/com.apple.Accessibility.plist due to No such file or directory
+2026-12-27 16:01:30.916925+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/com.apple.Accessibility.plist due to No such file or directory
+2026-12-27 16:01:30.917108+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/.GlobalPreferences.plist due to No such file or directory
+2026-12-27 16:01:30.920232+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/ByHost/com.apple.Accessibility..plist due to No such file or directory
+2026-12-27 16:01:30.920416+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/ByHost/.GlobalPreferences..plist due to No such file or directory
+2026-12-27 16:01:30.920527+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 16:01:30.927533+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+✔ Test theTopicIsFollowedAfterSigningIn() passed after 1.184 seconds.
+◇ Test vazgecForgetsWhatWasToBeFollowed() started.
+2026-12-27 16:01:30.928923+0000 Katla[32547:2545298] [Process] WebContent process (0x1130f17c0) took 1.057970 seconds to launch
+2026-12-27 16:01:30.931326+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 16:01:30.938839+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 16:01:30.938961+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/ByHost/com.apple.WebKit.WebContent..plist due to No such file or directory
+2026-12-27 16:01:30.970444+0000 Katla[32547:2545924] [assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 32932 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 32932 does not exist}>
+2026-12-27 16:01:30.972411+0000 Katla[32547:2545924] [ProcessSuspension] 0x1131f86c0 - ProcessAssertion::acquireSync Fai2026-12-27 16:01:31.371924+0000 Katla[32547:2545298] [Network] Unexpectedly missing certificate info from IPC
+2026-12-27 16:01:31.372296+0000 Katla[32547:2545298] [Network] Unexpectedly missing certificate info
+2026-12-27 16:01:31.387309+0000 Katla[32547:2546118] [ProcessSuspension] WebContent[32837] 0x10f068100 - [sessionID=1] WebProcess::updateFreezerStatus: isFreezable=0, error=-1
+led to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=32932, error: (null)
+✔ Test vazgecForgetsWhatWasToBeFollowed() passed after 0.351 seconds.
+◇ Test theLibraryTellsAnEndedSessionFromAnEmptyList() started.
+✔ Test theLibraryTellsAnEndedSessionFromAnEmptyList() passed after 0.135 seconds.
+✔ Suite OlayTests passed after 3.000 seconds.
+◇ Suite PageParserTests started.
+◇ Test readsTopicsAndSkipsAds() started.
+✔ Test readsTopicsAndSkipsAds() passed after 0.080 seconds.
+◇ Test readsDebe() started.
+✔ Test readsDebe() passed after 0.001 seconds.
+◇ Test readsEntries() started.
+✔ Test readsEntries() passed after 0.001 seconds.
+◇ Test rendersTextBreaksAndLinks() started.
+✔ Test rendersTextBreaksAndLinks() passed after 0.002 seconds.
+◇ Test dropsUnsafeLinks() started.
+✔ Test dropsUnsafeLinks() passed after 0.001 seconds.
+◇ Test reportsUnknownPages() started.
+✔ Test reportsUnknownPages() passed after 0.001 seconds.
+✔ Suite PageParserTests passed after 0.285 seconds.
+◇ Suite PageResponseTests started.
+◇ Test recognisesChallenges() started.
+✔ Test recognisesChallenges() passed after 0.001 seconds.
+◇ Test mapsStatuses() started.
+✔ Test mapsStatuses() passed after2026-12-27 16:01:31.911106+0000 Katla[32547:2545298] [cfprefsd] WebContent[32953] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/com.apple.Accessibility.plist due to No such file or directory
+2026-12-27 16:01:31.857529+0000 Katla[32547:2546118] [cfprefsd] WebContent[32939] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/com.apple.ImageIO.plist due to No such file or directory
+ 0.004 seconds.
+2026-12-27 16:01:32.283003+0000 Katla[32547:2545298] [Process] WebContent process (0x1130f0c40) took 1.319328 seconds to launch
+◇ Test contentRulesCompile() started.
+2026-12-27 16:01:32.284699+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/com.apple.Accessibility.plist due to No such file or directory
+2026-12-27 16:01:32.299775+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/.GlobalPreferences.plist due to No such file or directory
+2026-12-27 16:01:32.300010+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/ByHost/com.apple.Accessibility..plist due to No such file or directory
+2026-12-27 16:01:32.320106+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/ByHost/.GlobalPreferences..plist due to No such file or directory
+2026-12-27 16:01:32.320221+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 16:01:32.320305+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 16:01:32.328314+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 16:01:32.328540+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 16:01:32.328645+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/ByHost/com.apple.WebKit.WebContent..plist due to No such file or directory
+2026-12-27 16:01:32.349857+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/com.apple.Accessibility.plist due to No such file or directory
+2026-12-27 16:01:32.349951+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/com.apple.Accessibility.plist due to No such file or directory
+2026-12-27 16:01:32.349992+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/.GlobalPreferences.plist due to No such file or directory
+2026-12-27 16:01:32.397944+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/ByHost/com.apple.Accessibility..plist due to No such file or directory
+2026-12-27 16:01:32.398196+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/ByHost/.GlobalPreferences..plist due to No such file or directory
+2026-12-27 16:01:32.398263+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 16:01:32.417473+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 16:01:32.417717+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 16:01:32.443064+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 16:01:32.443170+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/ByHost/com.apple.WebKit.WebContent..plist due to No such file or directory
+2026-12-27 16:01:32.479401+0000 Katla[32547:2545910] [assertion] Error acquiring assertion: <Error Domain=RBSServiceErrorDomain Code=1 "((target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.rendering AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.networking AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.webcontent))" UserInfo={NSLocalizedFailureReason=((target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.rendering AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.networking AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.webcontent))}>
+2026-12-27 16:01:32.590073+0000 Katla[32547:2545910] [ProcessSuspension] 0x1131f8e40 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=32953, error: (null)
+2026-12-27 16:01:32.616352+0000 Katla[32547:2545909] [assertion] Error acquiring assertion: <Error Domain=RBSServiceErrorDomain Code=1 "((target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.rendering AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.networking AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.webcontent))" UserInfo={NSLocalizedFailureReason=((target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.rendering AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.networking AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.webcontent))}>
+2026-12-27 16:01:32.632175+0000 Katla[32547:2545909] [ProcessSuspension] 0x1131f8f00 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=32951, error: (null)
+✔ Test contentRulesCompile() passed after 0.355 seconds.
+✔ Suite PageResponseTests passed after 0.815 seconds.
+◇ Suite PinTests started.
+◇ Test aPinIsStoredAndCanBeUndone() started.
+2026-12-27 16:01:32.662008+0000 Katla[32547:2545298] [cfprefsd] WebContent[32954] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/com.apple.Accessibility.plist due to No such file or directory
+2026-12-27 16:01:32.745313+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/com.apple.Accessibility.plist due to No such file or directory
+2026-12-27 16:01:32.745574+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/.GlobalPreferences.plist due to No such file or directory
+2026-12-27 16:01:32.756440+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/ByHost/com.apple.Accessibility..plist due to No such file or directory
+2026-12-27 16:01:32.756573+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/ByHost/.GlobalPreferences..plist due to No such file or directory
+2026-12-27 16:01:32.756643+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 16:01:32.791866+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 16:01:32.792088+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 16:01:32.792303+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 16:01:32.809272+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/ByHost/com.apple.WebKit.WebContent..plist due to No such file or directory
+✔ Test aPinIsStoredAndCanBeUndone() passed after 0.174 seconds.
+◇ Test pinsMoveToTheFirstAndLastPlace() started.
+2026-12-27 16:01:32.816341+0000 Katla[32547:2545909] [assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 32954 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 32954 does not exist}>
+2026-12-27 16:01:32.817919+0000 Katla[32547:2545909] [ProcessSuspension] 0x1131f8300 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=32954, error: (null)
+✔ Test pinsMoveToTheFirstAndLastPlace() passed after 0.042 seconds.
+◇ Test aRenamedChannelKeepsItsPlace() started.
+✔ Test aRenamedChannelKeepsItsPlace() passed after 0.011 seconds.
+◇ Test aPinHoldsForBothFormsOfItsAddress() started.
+✔ Test aPinHoldsForBothFormsOfItsAddress() passed after 0.008 seconds.
+◇ Test bothFormsStoredAreOnePin() started.
+✔ Test bothFormsStoredAreOnePin() passed after 0.003 seconds.
+◇ Test oneUnreadablePinDoesNotTakeTheOthers() started.
+✔ Test oneUnreadablePinDoesNotTakeTheOthers() passed after 0.003 seconds.
+◇ Test somethingElseInTheirPlaceIsNoPins() started.
+✔ Test somethingElseInTheirPlaceIsNoPins() passed after 0.006 seconds.
+◇ Test theSampleHasFiveToStartWith() started.
+✔ Test theSampleHasFiveToStartWith() passed after 0.007 seconds.
+◇ Test theStoredFormDoesNotChange() started.
+✔ Test theStoredFormDoesNotChange() passed after 0.004 seconds.
+✔ Suite PinTests passed after 0.282 seconds.
+◇ Suite PlaceKeeperTests started.
+◇ Test aFoldWhileCoastingKeepsThePlaceFromBeforeIt() started.
+✔ Test aFoldWhileCoastingKeepsThePlaceFromBeforeIt() passed after 0.001 seconds.
+◇ Test aFoldWhileCoastingThatShowsFirstAsAnOffsetKeepsThePlace(offset:) started.
+◇ Test case passing 1 argument offset → 0.0 to aFoldWhileCoastingThatShowsFirstAsAnOffsetKeepsThePlace(offset:) started.
+​◇ Test case passing 1 argument offset → 120.0 to aFoldWhileCoastingThatShowsFirstAsAnOffsetKeepsThePlace(offset:) started.
+​✔ Test aFoldWhileCoastingThatShowsFirstAsAnOffsetKeepsThePlace(offset:) with 2 test cases passed after 0.124 seconds.
+◇ Test aFoldWhileCoastingThatShowsFirstAsAMovedTextKeepsThePlace() started.
+✔ Test aFoldWhileCoastingThatShowsFirstAsAMovedTextKeepsThePlace() passed after 0.001 seconds.
+◇ Test otherLinesAtTheSameWidthBringBackTheLineWithTheSameWords() started.
+✔ Test otherLinesAtTheSameWidthBringBackTheLineWithTheSameWords() passed after 0.411 seconds.
+◇ Test twoQuickFoldsKeepTheSamePlace() started.
+✔ Test twoQuickFoldsKeepTheSamePlace() passed after 0.412 seconds.
+◇ Test theReadersScrollRightAfterAFoldWins() started.
+✔ Test theReadersScrollRightAfterAFoldWins() passed after 0.414 seconds.
+◇ Test aFoldWhileThePageLoadsHasNothingToPutBack() started.
+✔ Test aFoldWhileThePageLoadsHasNothingToPutBack() passed after 0.406 seconds.
+◇ Test aPageThatCannotScrollFarEnoughStillEndsTheRestoring() started.
+✔ Test aPageThatCannotScrollFarEnoughStillEndsTheRestoring() passed after 0.405 seconds.
+◇ Test aPageTurnCarriesNothingOver() started.
+✔ Test aPageTurnCarriesNothingOver() passed after 0.002 seconds.
+◇ Test atTheTopThereIsNoPlace() started.
+✔ Test atTheTopThereIsNoPlace() passed after 0.404 seconds.
+✔ Suite PlaceKeeperTests passed after 2.586 seconds.
+◇ Suite PoseUnitTests started.
+◇ Test aPlaceIsKeptBelowTheTopOfWhatCanBeRead() started.
+✔ Test aPlaceIsKeptBelowTheTopOfWhatCanBeRead() passed after 0.001 seconds.
+✔ Suite PoseUnitTests passed after 0.001 seconds.
+◇ Suite ReaderStateTests started.
+◇ Test goingBackKeepsTheTopicMarked() started.
+✔ Test goingBackKeepsTheTopicMarked() passed after 0.001 seconds.
+◇ Test openingATopicAgainStartsItFresh() started.
+✔ Test openingATopicAgainStartsItFresh() passed after 0.001 seconds.
+◇ Test wideningReopensTheTopicWithoutStartingItAgain() started.
+✔ Test wideningReopensTheTopicWithoutStartingItAgain() passed after 0.001 seconds.
+◇ Test closingAfterOnlyLookingGoesBackToTheList() started.
+✔ Test closingAfterOnlyLookingGoesBackToTheList() passed after 0.001 seconds.
+◇ Test closingAfterReadingKeepsTheTopicOpen() started.
+✔ Test closingAfterReadingKeepsTheTopicOpen() passed after 0.001 seconds.
+◇ Test closingWithTheTopicAlreadyOpenKeepsIt() started.
+✔ Test closingWithTheTopicAlreadyOpenKeepsIt() passed after 0.001 seconds.
+◇ Test twoCopiesOfOneAddressTurnTheirPagesApart() started.
+✔ Test twoCopiesOfOneAddressTurnTheirPagesApart() passed after 0.001 seconds.
+◇ Test aPushedPageKeepsItsStateAcrossFolding() started.
+✔ Test aPushedPageKeepsItsStateAcrossFolding() passed after 0.001 seconds.
+◇ Test aPageStillOnThePathKeepsItsStateAtTheNextLink() started.
+✔ Test aPageStillOnThePathKeepsItsStateAtTheNextLink() passed after 0.001 seconds.
+◇ Test aPageBackedOutOfIsForgottenAtTheNextLink() started.
+✔ Test aPageBackedOutOfIsForgottenAtTheNextLink() passed after 0.001 seconds.
+◇ Test aLinkToThePageOnScreenStaysThere() started.
+✔ Test aLinkToThePageOnScreenStaysThere() passed after 0.001 seconds.
+◇ Test wideningWithNothingReadSelectsNothing() started.
+✔ Test wideningWithNothingReadSelectsNothing() passed after 0.001 seconds.
+◇ Test nextAndPreviousWalkTheListTheReaderCameFrom() started.
+✔ Test nextAndPreviousWalkTheListTheReaderCameFrom() passed after 0.001 seconds.
+◇ Test aPageThatCannotBeReadIsAFailure() started.
+✔ Test aPageThatCannotBeReadIsAFailure() passed after 0.001 seconds.
+◇ Test aLoadedPageIsNotLoadedAgain() started.
+✔ Test aLoadedPageIsNotLoadedAgain() passed after 0.001 seconds.
+✔ Suite ReaderStateTests passed after 0.019 seconds.
+◇ Suite ReadingTests started.
+◇ Test theListRecedesAfterTwentyFourPoints() started.
+✔ Test theListRecedesAfterTwentyFourPoints() passed after 0.001 seconds.
+◇ Test choosingATopicOrATabRestoresTheList() started.
+✔ Test choosingATopicOrATabRestoresTheList() passed after 0.001 seconds.
+◇ Test nextTopicAsksTheListToShowItAndStopsAtTheLast() started.
+✔ Test nextTopicAsksTheListToShowItAndStopsAtTheLast() passed after 0.001 seconds.
+◇ Test theCountIsTheListsOwnAndOnlyForItsFilteredTopic() started.
+✔ Test theCountIsTheListsOwnAndOnlyForItsFilteredTopic() passed after 0.001 seconds.
+◇ Test theListDoesNotRecedeUnderAFinger() started.
+✔ Test theListDoesNotRecedeUnderAFinger() passed after 0.001 seconds.
+◇ Test aListMadeAnewGoesWhereItWas() started.
+✔ Test aListMadeAnewGoesWhereItWas() passed after 0.001 seconds.
+◇ Test aTopicThatCouldNotBeReachedSaysThePlaceIsKept() started.
+✔ Test aTopicThatCouldNotBeReachedSaysThePlaceIsKept() passed after 0.001 seconds.
+✔ Suite ReadingTests passed after 0.017 seconds.
+◇ Suite SampleSourceTests started.
+◇ Test everySampleTopicOpens(_:) started.
+◇ Test case passing 1 argument feed → .today to everySampleTopicOpens(_:) started.
+​◇ Test case passing 1 argument feed → .popular to everySampleTopicOpens(_:) started.
+​◇ Test case passing 1 argument feed → .debe to everySampleTopicOpens(_:) started.
+​◇ Test case passing 1 argument feed → .olay to everySampleTopicOpens(_:) started.
+​✔ Test everySampleTopicOpens(_:) with 4 test cases passed after 0.057 seconds.
+✔ Suite SampleSourceTests passed after 0.057 seconds.
+◇ Suite SavedTests started.
+◇ Test everyPageIsKeptAndOpensWithoutTheSite() started.
+✔ Test everyPageIsKeptAndOpensWithoutTheSite() passed after 0.091 seconds.
+◇ Test aSaveStopsAtTheFirstFailureAndKeepsAnIncompleteCopy(_:) started.
+◇ Test case passing 1 argument error → .tooManyRequests to aSaveStopsAtTheFirstFailureAndKeepsAnIncompleteCopy(_:) started.
+​◇ Test case passing 1 argument error → .verificationCancelled to aSaveStopsAtTheFirstFailureAndKeepsAnIncompleteCopy(_:) started.
+​◇ Test case passing 1 argument error → .offline to aSaveStopsAtTheFirstFailureAndKeepsAnIncompleteCopy(_:) started.
+​◇ Test case passing 1 argument error → .unexpectedPage to aSaveStopsAtTheFirstFailureAndKeepsAnIncompleteCopy(_:) started.
+​✔ Test aSaveStopsAtTheFirstFailureAndKeepsAnIncompleteCopy(_:) with 4 test cases passed after 0.030 seconds.
+◇ Test aBrokenResaveLeavesTheWholeCopy() started.
+✔ Test aBrokenResaveLeavesTheWholeCopy() passed after 0.011 seconds.
+◇ Test aBrokenResaveLeavesMostOfAPartialCopy() started.
+✔ Test aBrokenResaveLeavesMostOfAPartialCopy() passed after 0.024 seconds.
+◇ Test aCancelledSaveStopsAskingAndSaysNothingWentWrong() started.
+✔ Test aCancelledSaveStopsAskingAndSaysNothingWentWrong() passed after 0.113 seconds.
+◇ Test aBlockedAuthorStaysHiddenInACopy() started.
+✔ Test aBlockedAuthorStaysHiddenInACopy() passed after 0.016 seconds.
+◇ Test aSavedAddressGoesBackToTheSitesForSharing() started.
+✔ Test aSavedAddressGoesBackToTheSitesForSharing() passed after 0.001 seconds.
+✔ Suite SavedTests passed after 0.290 seconds.
+◇ Suite ScrollWorkTests started.
+◇ Test aScrollNumbersNoLineAndDrawsNoEntryAgain() started.
+✔ Test aScrollNumbersNoLineAndDrawsNoEntryAgain() passed after 4.412 seconds.
+✔ Suite ScrollWorkTests passed after 4.419 seconds.
+◇ Suite SearchTests started.
+◇ Test theWordsAreLoweredTheTurkishWay(_:_:) started.
+◇ Test case passing 2 arguments typed → "IŞIK", asked → "ışık" to theWordsAreLoweredTheTurkishWay(_:_:) started.
+​◇ Test case passing 2 arguments typed → "İSTANBUL", asked → "istanbul" to theWordsAreLoweredTheTurkishWay(_:_:) started.
+​◇ Test case passing 2 arguments typed → "  Kitap   Kurdu ", asked → "kitap kurdu" to theWordsAreLoweredTheTurkishWay(_:_:) started.
+​◇ Test case passing 2 arguments typed → "Iğdır", asked → "ığdır" to theWordsAreLoweredTheTurkishWay(_:_:) started.
+​✔ Test theWordsAreLoweredTheTurkishWay(_:_:) with 4 test cases passed after 0.004 seconds.
+◇ Test theAddressKeepsSpacesAndPlusSigns() started.
+✔ Test theAddressKeepsSpacesAndPlusSigns() passed after 0.008 seconds.
+◇ Test theAnswerIsRead() started.
+✔ Test theAnswerIsRead() passed after 0.004 seconds.
+◇ Test anythingElseIsAFailureAndNotAnEmptyResult(_:) started.
+◇ Test case passing 1 argument body → "<html>bir sayfa</html>" to anythingElseIsAFailureAndNotAnEmptyResult(_:) started.
+​◇ Test case passing 1 argument body → "{}" to anythingElseIsAFailureAndNotAnEmptyResult(_:) started.
+​◇ Test case passing 1 argument body → "{"Titles":[]}" to anythingElseIsAFailureAndNotAnEmptyResult(_:) started.
+​◇ Test case passing 1 argument body → "" to anythingElseIsAFailureAndNotAnEmptyResult(_:) started.
+​◇ Test case passing 1 argument body → "[1]" to anythingElseIsAFailureAndNotAnEmptyResult(_:) started.
+​✔ Test anythingElseIsAFailureAndNotAnEmptyResult(_:) with 5 test cases passed after 0.015 seconds.
+◇ Test theSampleSourceAnswers() started.
+✔ Test theSampleSourceAnswers() passed after 0.001 seconds.
+◇ Test aTopicOpenedFromTheSearchLiesOverIt() started.
+✔ Test aTopicOpenedFromTheSearchLiesOverIt() passed after 0.001 seconds.
+✔ Suite SearchTests passed after 0.050 seconds.
+◇ Suite SettingsTests started.
+◇ Test theSystemsSizeAndTheBundledFaceUntilTheReaderChooses() started.
+✔ Test theSystemsSizeAndTheBundledFaceUntilTheReaderChooses() passed after 0.002 seconds.
+◇ Test choicesAreKept() started.
+✔ Test choicesAreKept() passed after 0.010 seconds.
+◇ Test theBlockedAuthorsAreUnderTheSettings() started.
+✔ Test theBlockedAuthorsAreUnderTheSettings() passed after 0.001 seconds.
+◇ Test anotherSizeIsPutBackLikeAFold() started.
+✔ Test anotherSizeIsPutBackLikeAFold() passed after 0.406 seconds.
+✔ Suite SettingsTests passed after 0.429 seconds.
+◇ Suite SignInTests started.
+◇ Test signedInByTheNameInTheSitesBar(_:) started.
+◇ Test case passing 1 argument html → "<div id="top-navigation"><ul>
+  <li class="buddy"><a href="/basliklar/m/takip">olay</a></li>
+  <li class="not-mobile"><a href="/biri/ornek-okur" title="ornek okur">ben</a></li>
+</ul></div>" to signedInByTheNameInTheSitesBar(_:) started.
+​◇ Test case passing 1 argument html → "<nav id="top-navigation"><a href="/biri/ornek-okur">ben</a></nav>" to signedInByTheNameInTheSitesBar(_:) started.
+​◇ Test case passing 1 argument html → "<div id="top-navigation"><a href="/biri/%6Frnek-okur?x=1" title=" ">ben</a></div>" to signedInByTheNameInTheSitesBar(_:) started.
+​✔ Test signedInByTheNameInTheSitesBar(_:) with 3 test cases passed after 0.001 seconds.
+◇ Test signedOutByTheLoginLink() started.
+✔ Test signedOutByTheLoginLink() passed after 0.001 seconds.
+◇ Test neitherMarkProvesNothing(_:) started.
+◇ Test case passing 1 argument html → "" to neitherMarkProvesNothing(_:) started.
+​◇ Test case passing 1 argument html → "<ul class="topic-list"><li><a href="/a--1">a</a></li></ul>" to neitherMarkProvesNothing(_:) started.
+​◇ Test case passing 1 argument html → "<div id="top-navigation"><ul><li class="buddy"><a href="/basliklar/m/takip">olay</a></li></ul></div>" to neitherMarkProvesNothing(_:) started.
+​◇ Test case passing 1 argument html → "<div id="top-navigation"><a href="/biri/">ben</a></div>" to neitherMarkProvesNothing(_:) started.
+​✔ Test neitherMarkProvesNothing(_:) with 4 test cases passed after 0.011 seconds.
+◇ Test authorsOfEntriesAreNotTheReader() started.
+✔ Test authorsOfEntriesAreNotTheReader() passed after 0.004 seconds.
+◇ Test onlyAPageThatSaysSoEndsASession() started.
+✔ Test onlyAPageThatSaysSoEndsASession() passed after 0.035 seconds.
+◇ Test theSiteIsAskedOnceALaunchAndOnlyWithAName() started.
+✔ Test theSiteIsAskedOnceALaunchAndOnlyWithAName() passed after 0.015 seconds.
+◇ Test aPageAfterTheSignInPageAsksAndANameClosesIt() started.
+✔ Test aPageAfterTheSignInPageAsksAndANameClosesIt() passed after 0.037 seconds.
+◇ Test oneQuestionAtATimeAndALaterPageIsStillAskedAbout() started.
+✔ Test oneQuestionAtATimeAndALaterPageIsStillAskedAbout() passed after 0.143 seconds.
+◇ Test vazgecOnTheSignInPageChangesNothing() started.
+✔ Test vazgecOnTheSignInPageChangesNothing() passed after 0.174 seconds.
+◇ Test pastTheSignInPageVazgecAsksOnceMore() started.
+✔ Test pastTheSignInPageVazgecAsksOnceMore() passed after 0.303 seconds.
+◇ Test aFailedQuestionIsAskedAgainUntilTheSiteAnswers() started.
+✔ Test aFailedQuestionIsAskedAgainUntilTheSiteAnswers() passed after 0.392 seconds.
+◇ Test signingOutForgetsTheAccountAndNothingElse() started.
+2026-12-27 16:01:41.994325+0000 Katla[32547:2545910] [assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 33723 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 33723 does not exist}>
+✔ Test signingOutForgetsTheAccountAndNothingElse() passed after 0.067 seconds.
+◇ Test theSignOutIsMarkedUntilTheSitesDataIsGone() started.
+2026-12-27 16:01:42.003717+0000 Katla[32547:2545910] [ProcessSuspension] 0x1131f8900 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess Foreground Assertion' for process with PID=33723, error: (null)
+2026-12-27 16:01:42.017015+0000 Katla[32547:2545910] [assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 33723 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 33723 does not exist}>
+2026-12-27 16:01:42.033928+0000 Katla[32547:2545298] [cfprefsd] WebContent[33726] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/com.apple.Accessibility.plist due to No such file or directory
+2026-12-27 16:01:42.735287+0000 Katla[32547:2545298] [Process] WebContent process (0x1130f1d80) took 1.484924 seconds to launch
+2026-12-27 16:01:42.735099+0000 Katla[32547:2545910] [ProcessSuspension] 0x1131f89c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess Background Assertion' for process with PID=33723, error: (null)
+2026-12-27 16:01:42.736052+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /var/run/com.app2026-12-27 16:01:42.737879+0000 Katla[32547:2545910] [assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 33723 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 33723 does not exist}>
+le.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/com.apple.Accessibility.plist due to No such file or directory
+2026-12-27 16:01:42.757942+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/.GlobalPreferences.plist due to No such file or directory
+2026-12-27 16:01:42.758107+0000 Katla[32547:2545910] [ProcessSuspension] 0x1131f8c00 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=33723, error: (null)
+2026-12-27 16:01:42.766961+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/ByHost/com.apple.Accessibility..plist due to No such file or directory
+2026-12-27 16:01:42.767144+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/ByHost/.GlobalPreferences..plist due to No such file or directory
+2026-12-27 16:01:42.767280+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/Co2026-12-27 16:01:42.767977+0000 Katla[32547:2545910] [assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 33725 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 33725 does not exist}>
+reSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 16:01:42.771616+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 16:01:42.771641+0000 Katla[32547:2545910] [ProcessSuspension] 0x1131f8cc0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=33725, error: (null)
+2026-12-27 16:01:42.771778+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 16:01:42.775642+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 16:01:42.775823+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/ByHost/com.apple.WebKit.WebContent..plist due to No such file or directory
+2026-12-27 16:01:42.72026-12-27 16:01:42.799209+0000 Katla[32547:2545298] [cfprefsd] WebContent[33728] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/com.apple.Accessibility.plist due to No such file or directory
+91279+0000 Katla[32547:2545910] [assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 33726 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 33726 does not exist}>
+✔ Test theSignOutIsMarkedUntilTheSitesDataIsGone() passed after 0.792 seconds.
+◇ Test aSignOutCutShortIsFinishedBeforeTheSiteIsOpened() started.
+2026-12-27 16:01:42.903430+0000 Katla[32547:2545910] [ProcessSuspension] 0x1131f8fc0 - ProcessAssertion::acquireSync Failed to acqu2026-12-27 16:01:42.903437+0000 Katla[32547:2545298] [Process] WebContent process (0x1130f2340) took 1.353123 seconds to launch
+ire RBS assertion 'WebProcess Background Assertion' for process with PID=33726, error: (null)
+2026-12-27 16:01:42.908232+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/com.apple.Accessibility.plist due to No such file or directory
+2026-12-27 16:01:42.908320+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/.GlobalPreferences.plist due to No such file or directory
+2026-12-27 16:01:42.911481+0000 Katla[32547:2545910] [assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 33726 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 33726 does not exist}>
+2026-12-27 16:01:42.915088+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/ByHost/com.apple.Accessibility..plist due to No such file or directory
+2026-12-27 16:01:42.915273+0000 Katla[32547:2545910] [ProcessSuspension] 0x1131f9080 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=33726, error: (null)
+2026-12-27 16:01:42.915289+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/ByHost/.GlobalPreferences..plist due to No such file or directory
+2026-12-27 16:01:42.917822+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 16:01:42.917943+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 16:01:42.919648+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 16:01:42.919846+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 16:01:42.919939+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/ByHost/com.apple.WebKit.WebContent..plist due to No such file or directory
+2026-12-27 16:01:42.945264+0000 Katla[32547:2545906] [assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 33728 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 33728 does not exist}>
+2026-12-27 16:01:42.945469+0000 Katla[32547:2545906] [ProcessSuspension] 0x1131f92c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=33728, error: (null)
+2026-12-27 16:01:42.974498+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/com.apple.Accessibility.plist due to No such file or directory
+2026-12-27 16:01:42.974640+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/com.apple.Accessibility.plist due to No such file or directory
+2026-12-27 16:01:43.039472+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/.GlobalPreferences.plist due to No such file or directory
+2026-12-27 16:01:43.039602+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/ByHost/com.apple.Accessibility..plist due to No such file or directory
+2026-12-27 16:01:43.047506+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/ByHost/.GlobalPreferences..plist due to No such file or directory
+2026-12-27 16:01:43.047700+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 16:01:43.047829+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 16:01:43.052534+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 16:01:43.052726+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 16:01:43.052859+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/ByHost/com.apple.WebKit.WebContent..plist due to No such file or directory
+2026-12-27 16:01:43.073179+0000 Katla[32547:2548492] [assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 32837 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 32837 does not exist}>
+2026-12-27 16:01:43.073501+0000 Katla[32547:2548492] [ProcessSuspension] 0x1131f8840 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=32837, error: (null)
+2026-12-27 16:01:43.095800+0000 Katla[32547:2548492] [assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 33732 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 33732 does not exist}>
+2026-12-27 16:01:43.098619+0000 Katla[32547:2548492] [ProcessSuspension] 0x1131f8900 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=33732, er2026-12-27 16:01:43.152131+0000 Katla[32547:2548475] [webBrowserSettings] Failed to delete web history for io.github.ilgun.katla during 0001-01-01 00:00:00 +0000 to 2026-12-27 16:01:43 +0000: Error Domain=com.apple.ScreenTimeSettings.private Code=10 "Changing the bundle identifier used to report or delete web usage data is only supported for registered web browsers. Please contact Apple Developer Support for more details on how to register at https://developer.apple.com/support/" UserInfo={NSLocalizedDescription=Changing the bundle identifier used to report or delete web usage data is only supported for registered web browsers. Please contact Apple Developer Support for more details on how to register at https://developer.apple.com/support/}
+ror: (null)
+✔ Test aSignOutCutShortIsFinishedBeforeTheSiteIsOpened() passed after 0.302 seconds.
+◇ Test signingOutDoesNotWaitForASiteThatDoesNotOpen() started.
+2026-12-27 16:01:43.238235+0000 Katla[32547:2548475] Failed to delete history during <_NSConcreteDateInterval: 0x13fc620c0> (Start Date) 0001-01-01 00:00:00 +0000 + (Duration) 63934156903.080437 seconds = (End Date) 2026-12-27 16:01:43 +0000 with ScreenTimeSettings: Error Domain=com.apple.ScreenTimeSettings.private Code=10 "Changing the bundle identifier used to report or delete web usage data is only supported for registered web browsers. Please contact Apple Developer Support for more details on how to register at https://developer.apple.com/support/" UserInfo={NSLocalizedDescription=Changing the bundle identifier used to report or delete web usage data is only supported for registered web browsers. Please contact Apple Developer Support for more details on how to register at https://developer.apple.com/support/}
+2026-12-27 16:01:43.497119+0000 Katla[32547:2548475] [webBrowserSettings] Failed to delete web history for io.github.ilgun.katla during 0001-01-01 00:00:00 +0000 to 2026-12-27 16:01:43 +0000: Error Domain=com.apple.ScreenTimeSettings.private Code=10 "Changing the bun2026-12-27 16:01:43.862019+0000 Katla[32547:2545298] [cfprefsd] WebContent[33755] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/com.apple.Accessibility.plist due to No such file or directory
+dle identifier used to report or delete web usage data is only supported for registered web browsers. Please contact Apple Developer Support for more details on how to register at https://developer.apple.com/support/" UserInfo={NSLocalizedDescription=Changing the bundle identifier used to report or delete web usage data is only supported for registered web browsers. Please contact Apple Developer Support for more details on how to register at https://developer.apple.com/support/}
+2026-12-27 16:01:43.993225+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Co✔ Test signingOutDoesNotWaitForASiteThatDoesNotOpen() passed after 0.368 seconds.
+uldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/com.apple.Accessibility.plist due to No such file or directory
+2026-12-27 16:01:44.056140+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/.GlobalPreferences.plist due to No such file or directory
+◇ Test theSignInPageWaitsForASignOutStillOnItsWay() started.
+2026-12-27 16:01:43.92026-12-27 16:01:44.056380+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/ByHost/com.apple.Accessibility..plist due to No such file or directory
+94652+0000 Katla[32547:2548475] Failed to delete history during <_NSConcreteDateInterval: 0x13fc61800> (Start Date) 0001-01-01 00:00:00 +0000 + (Duration) 63934156903.470116 seconds = (End Date) 2026-12-27 16:01:43 +0000 with ScreenTimeSettings: Error Domain=com.apple.ScreenTimeSettings.private Code=10 "Changing the bundle identifier used to report or delete web usage data is only supported for registered web browsers. Please contact Apple Developer Support for more details on how to register at https://developer.apple.com/support/" UserInfo={NSLocalizedDescription=Changing the bundle identifier used to report or delete web usage data is only supported for registered web browsers. Please contact Apple Developer Support for more details2026-12-27 16:01:44.072581+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/ByHost/.GlobalPreferences..plist due to No such file or directory
+ on how to register at https://developer.apple.com/support/}
+2026-12-27 16:01:44.088942+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 16:01:44.089061+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 16:01:44.101024+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 16:01:44.101167+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 16:01:44.101236+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/ByHost/com.apple.WebKit.WebContent..plist due to No such file or directory
+2026-12-27 16:01:44.162686+0000 Katla[32547:2548492] [assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 33755 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 33755 does not exist}>
+2026-12-27 16:01:44.163692+0000 Katla[32547:2548492] [ProcessSuspension] 0x1131f8fc0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=33755, error: (null)
+2026-12-27 16:01:44.170472+0000 Katla[32547:2545298] [cfprefsd] WebContent[33758] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/com.apple.Accessibility.plist due to No such file or directory
+2026-12-27 16:01:44.170998+0000 Katla[32547:2545298] [cfprefsd] WebContent[33758] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/com.apple.Accessibility.plist due to No such file or directory
+2026-12-27 16:01:44.292181+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/.GlobalPreferences.plist due to No such file or directory
+2026-12-27 16:01:44.292684+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/ByHost/com.apple.Accessibility..plist due to No such file or directory
+2026-12-27 16:01:44.303926+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/ByHost/.GlobalPreferences..plist due to No such file or directory
+2026-12-27 16:01:44.304045+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 16:01:44.304114+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 16:01:44.311227+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 16:01:44.311366+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 16:01:44.311446+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/ByHost/com.apple.WebKit.WebContent..plist due to No such file or directory
+2026-12-27 16:01:44.319186+0000 Katla[32547:2548475] [assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 33758 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 33758 does not exist}>
+2026-12-27 16:01:44.320217+0000 Katla[32547:2548475] [ProcessSuspension] 0x1131f9200 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=33758, error: (null)
+✔ Test theSignInPageWaitsForASignOutStillOnItsWay() passed after 0.412 seconds.
+◇ Test removingTheSitesDataTakesItsCookies() started.
+✔ Test removingTheSitesDataTakesItsCookies() passed after 0.006 seconds.
+◇ Test theFrontPageSaysWhoIsSignedIn() started.
+2026-12-27 16:01:44.528349+0000 Katla[32547:2548492] [webBrowserSettings] Failed to delete web history for io.github.ilgun.katla during 0001-01-01 00:00:00 +0000 to 2026-12-27 16:01:44 +0000: Error Domain=com.apple.ScreenTimeSettings.private Code=10 "Changing the bundle identifier used to report or delete web usage data is only supported for registered web browsers. Please contact Apple Developer Support for more details on how to register at https://developer.apple.com/support/" UserInfo={NSLocalizedDescription=Changing the bundle identifier used to report or delete web usage data is only supported for registered web browsers. Please contact Apple Developer Support for more details on how to register at https://developer.apple.com/support/}
+2026-12-27 16:01:44.528913+0000 Katla[32547:2548492] Failed to delete history during <_NSConcreteDateInterval: 0x13fc612c0> (Start Date) 0001-01-01 00:00:00 +0000 + (Duration) 63934156904.501488 seconds = (End Date) 2026-12-27 16:01:44 +0000 with ScreenTimeSettings: Error Domain=com.apple.ScreenTimeSettings.private Code=10 "Changing the bundle identifier used to report or delete web usage data is only supported for registered web browsers. Please contact Apple Developer Support for more details on how to register at https://developer.apple.com/support/" UserInfo={NSLocalizedDescription=Changing the bundle identifier used to report or delete web usage data is only supported for registered web browsers. Please contact Apple Developer Support for more details on how to register at https://developer.apple.com/support/}
+✔ Test theFrontPageSaysWhoIsSignedIn() passed after 0.067 seconds.
+◇ Test askingWhoIsSignedInNeverShowsTheCheck() started.
+✔ Test askingWhoIsSignedInNeverShowsTheCheck() passed after 0.006 seconds.
+◇ Test theAddressShownIsTheRealOne() starte2026-12-27 16:01:45.051334+0000 Katla[32547:2545298] [cfprefsd] WebContent[33783] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/com.apple.Accessibility.plist due to No such file or directory
+d.
+2026-12-27 16:01:45.282401+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/com.apple.Accessibility.plist due to No such file or directory
+2026-12-27 16:01:45.282595+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/.GlobalPreferences.plist due to No such file or directory
+2026-12-27 16:01:45.297156+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/ByHost/com.apple.Accessibility..plist due to No such file or directory
+2026-12-27 16:01:45.297280+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/ByHost/.GlobalPreferences..plist due to No such file or directory
+2026-12-27 16:01:45.297346+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 16:01:45.307556+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 16:01:45.307672+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 16:01:45.310399+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 16:01:45.310505+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/ByHost/com.apple.WebKit.WebContent..plist due to No such file or directory
+2026-12-27 16:01:45.336641+0000 Katla[32547:2545910] [assertion] Error acquiring assertion: <Error Domain=RBSServiceErrorDomain Code=1 "((target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.rendering AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.networking AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.webcontent))" UserInfo={NSLocalizedFailureReason=((target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.rendering AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.networking AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.webcontent))}>
+2026-12-27 16:01:45.358327+0000 Katla[32547:2545910] [ProcessSuspension] 0x1131f9380 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=33783, error: (null)
+2026-12-27 16:01:45.360448+0000 Katla[32547:2545298] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x13fcc4d50 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+2026-12-27 16:01:45.363374+0000 Katla[32547:2545298] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x13fcc6100 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+✔ Test theAddressShownIsTheRealOne() passed after 0.356 seconds.
+◇ Test onlyTheSignInPageItselfIsNotAskedAbout() started.
+✔ Test onlyTheSignInPageItselfIsNotAskedAbout() passed after 0.001 seconds.
+◇ Test anAddressChangesWithoutALoadOnlyWithinItsSite() started.
+✔ Test anAddressChangesWithoutALoadOnlyWithinItsSite() passed after 0.001 seconds.
+◇ Test aPageElsewhereIsReportedWhenItArrivesAndWhenItHasLoaded() started.
+2026-12-27 16:01:45.447085+0000 Katla[32547:2545909] [assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 33799 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 33799 does not exist}>
+2026-12-27 16:01:45.886199+0000 Katla[32547:2545909] [ProcessSuspension] 0x1131f9440 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=33799, error: (null)
+2026-12-27 16:01:45.903556+0000 Katla[32547:2545298] [cfprefsd] WebContent[33812] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/com.apple.Accessibility.plist due to No such file or directory
+2026-12-27 16:01:45.903702+0000 Katla[32547:2545298] [cfprefsd] WebContent[33812] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/com.apple.Accessibility.plist due to No such file or directory
+2026-12-27 16:01:45.935893+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/.GlobalPreferences.plist due to No such file or directory
+2026-12-27 16:01:45.935999+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/ByHost/com.apple.Accessibility..plist due to No such file or directory
+2026-12-27 16:01:45.936037+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/ByHost/.GlobalPreferences..plist due to No such file or directory
+2026-12-27 16:01:45.946121+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 16:01:45.946332+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 16:01:45.946429+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 16:01:45.947752+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 16:01:45.947933+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/ByHost/com.apple.WebKit.WebContent..plist due to No such file or directory
+2026-12-27 16:01:45.953844+0000 Katla[32547:2548492] [assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 33812 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 33812 does not exist}>
+2026-12-27 16:01:45.970877+0000 Katla[32547:2548492] [ProcessSuspension] 0x1131f9680 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=33812, error: (null)
+2026-12-27 16:01:46.352336+0000 Katla[32547:2545298] [cfprefsd] WebContent[33820] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/com.apple.Accessibility.plist due to No such file or directory
+2026-12-27 16:01:46.352454+0000 Katla[32547:2545298] [cfprefsd] WebContent[33820] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/com.apple.Accessibility.plist due to No such file or directory
+2026-12-27 16:01:46.352671+0000 Katla[32547:2545298] [cfprefsd] WebContent[33820] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/.GlobalPreferences.plist due to No such file or directory
+2026-12-27 16:01:46.379412+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/ByHost/com.apple.Accessibility..plist due to No such file or directory
+2026-12-27 16:01:46.379486+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/ByHost/.GlobalPreferences..plist due to No such file or directory
+2026-12-27 16:01:46.379538+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 16:01:46.380708+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 16:01:46.380773+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 16:01:46.382037+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 16:01:46.382116+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/ByHost/com.apple.WebKit.WebContent..plist due to No such file or directory
+2026-12-27 16:01:46.409157+0000 Katla[32547:2545298] [Network] Unexpectedly missing certificate info from IPC
+2026-12-27 16:01:46.409291+0000 Katla[32547:2545298] [Network] Unexpectedly missing certificate info
+2026-12-27 16:01:46.647777+0000 Katla[32547:2545298] [Network] Unexpectedly missing certificate info from IPC
+2026-12-27 16:01:46.648141+0000 Katla[32547:2545298] [Network] Unexpectedly missing certificate info
+✔ Test aPageElsewhereIsReportedWhenItArrivesAndWhenItHasLoaded() passed after 1.272 seconds.
+◇ Test theWebViewIsLeftAlone() started.
+2026-12-27 16:01:46.668975+0000 Katla[32547:2546118] [ProcessSuspension] WebContent[33820] 0x10f068100 - [sessionID=1] WebProcess::updateFreezerStatus: isFreezable=1, error=-1
+✔ Test theWebViewIsLeftAlone() passed after 0.018 seconds.
+✔ Suite SignInTests passed after 5.877 seconds.
+◇ Suite SitePathTests started.
+◇ Test keepsSiteLinks() started.
+2026-12-27 16:01:46.728338+0000 Katla[32547:2545909] [assertion] Error acquiring assertion: <Error Domain=RBSServiceErrorDomain Code=1 "((target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.rendering AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.networking AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.webcontent))" UserInfo={NSLocalizedFailureReason=((target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.rendering AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.networking AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.webcontent))}>
+2026-12-27 16:01:46.742267+0000 Katla[32547:2545909] [ProcessSuspension] 0x1131f8d80 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=33820, error: (null)
+✔ Test keepsSiteLinks() passed after 0.068 seconds.
+◇ Test rejectsEverythingElse(href:) started.
+◇ Test case passing 1 argument href → "https://example.com/" to rejectsEverythingElse(href:) started.
+​◇ Test case passing 1 argument href → "//example.com/x" to rejectsEverythingElse(href:) started.
+​◇ Test case passing 1 argument href → "https://eksisozluk.com.example.com/" to rejectsEverythingElse(href:) started.
+​◇ Test case passing 1 argument href → "javascript:alert(1)" to rejectsEverythingElse(href:) started.
+​◇ Test case passing 1 argument href → "mailto:a@example.com" to rejectsEverythingElse(href:) started.
+​✔ Test rejectsEverythingElse(href:) with 5 test cases passed after 0.059 seconds.
+◇ Test turnsPagesWithoutLosingFilters() started.
+✔ Test turnsPagesWithoutLosingFilters() passed after 0.001 seconds.
+◇ Test neverLeavesTheSite() started.
+✔ Test neverLeavesTheSite() passed after 0.001 seconds.
+◇ Test keepsEncodedCharacters() started.
+✔ Test keepsEncodedCharacters() passed after 0.001 seconds.
+◇ Test knowsWhichPagesItCanShow() started.
+✔ Test knowsWhichPagesItCanShow() passed after 0.001 seconds.
+◇ Test keepsTurkishSearchTerms() started.
+✔ Test keepsTurkishSearchTerms() passed after 0.009 seconds.
+✔ Suite SitePathTests passed after 0.142 seconds.
+◇ Suite TopicRowTests started.
+◇ Test markingARowNeverChangesItsHeight() started.
+2026-12-27 16:01:47.735777+0000 Katla[32547:2545298] [Process] WebContent process (0x1130f00c0) took 1.074403 seconds to launch
+✔ Test markingARowNeverChangesItsHeight() passed after 0.919 seconds.
+◇ Test theTitleWrapsSoonerWhenSemibold() started.
+✔ Test theTitleWrapsSoonerWhenSemibold() passed after 0.013 seconds.
+✔ Suite TopicRowTests passed after 0.933 seconds.
+━ Test run with 172 tests in 25 suites passed after 31.761 seconds with 1 known issue.
+2026-12-27 16:01:47.756391+0000 Katla[32547:2545298] [cfprefsd] WebContent[33901] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/com.apple.Accessibility.plist due to No such file or directory
+2026-12-27 16:01:47.796153+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/com.apple.Accessibility.plist due to No such file or directory
+2026-12-27 16:01:47.796425+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/.GlobalPreferences.plist due to No such file or directory
+2026-12-27 16:01:47.796634+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/ByHost/com.apple.Accessibility..plist due to No such file or directory
+2026-12-27 16:01:47.813734+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/ByHost/.GlobalPreferences..plist due to No such file or directory
+2026-12-27 16:01:47.813947+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 16:01:47.814049+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 16:01:47.819138+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 16:01:47.819344+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-27 16:01:47.819464+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/4E5E3DF0-68D2-4CFA-9A11-B1ACC994706C/data/Library/Preferences/ByHost/com.apple.WebKit.WebContent..plist due to No such file or directory
+2026-12-27 16:01:48.010 xcodebuild[31771:2543448] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-27 16:01:48.011 xcodebuild[31771:2543448] [MT] IDESchemeActionDeviceRecord: versionAndBuild = 27.2 (24B91016s), error = invalidDigitCount(91016).
+2026-12-27 16:01:48.014 xcodebuild[31771:2543448] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-27 16:01:48.014 xcodebuild[31771:2543448] [MT] IDESchemeActionDeviceRecord: versionAndBuild = 27.2 (24B91016s), error = invalidDigitCount(91016).
+2026-12-27 16:01:48.021 xcodebuild[31771:2543448] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-27 16:01:48.022 xcodebuild[31771:2543448] [MT] IDESchemeActionDeviceRecord: versionAndBuild = 27.2 (24B91016s), error = invalidDigitCount(91016).
+2026-12-27 16:01:48.738 xcodebuild[31771:2543448] [MT] IDETestOperationsObserverDebug: 47.441 elapsed -- Testing started completed.
+2026-12-27 16:01:48.739 xcodebuild[31771:2543448] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-27 16:01:48.739 xcodebuild[31771:2543448] [MT] IDETestOperationsObserverDebug: 47.441 sec, +47.441 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/_temp/out.oa42uQ/unit.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

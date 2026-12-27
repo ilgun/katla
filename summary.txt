@@ -1,0 +1,228 @@
+== build
+** TEST BUILD SUCCEEDED **
+== build took 61 s, exit 0
+== unit
+◇ Test run started.
+✔ Test theFirstLineWhollyVisibleIsKept() passed after 0.001 seconds.
+✔ Test theFirstAndTheLastLineCanBeKept() passed after 0.001 seconds.
+✔ Test aLineHoldsItsCharactersOnly() passed after 0.001 seconds.
+✔ Test aPushedPageKeepsItsOwnPlace() passed after 0.002 seconds.
+✔ Test anotherPageForgetsThePlace() passed after 0.017 seconds.
+✔ Test aPlaceIsFoundAgainAtAnotherWidth() passed after 0.323 seconds.
+✔ Suite AnchorTests passed after 0.348 seconds.
+✔ Test entriesComeWithTheirOwnTitles() passed after 0.020 seconds.
+​✔ Test anythingElseIsAFailureAndNotAnEmptyPage(_:) with 4 test cases passed after 0.592 seconds.
+✔ Test aNameGoesIntoTheAddressAndComesOutAgain() passed after 0.008 seconds.
+✔ Test anAuthorIsPushedOverTheTopicAndKeepsTheirPage() passed after 0.010 seconds.
+✔ Suite AuthorTests passed after 0.635 seconds.
+​✔ Test twoSpellingsOfOneName(_:_:) with 4 test cases passed after 0.048 seconds.
+​✔ Test twoDifferentAuthors(_:_:) with 4 test cases passed after 0.028 seconds.
+✔ Test aBlockIsStoredAndCanBeUndone() passed after 0.007 seconds.
+✔ Test aBlockedAuthorsEntriesGoEverywhereAtOnce() passed after 0.012 seconds.
+✔ Test theNextEntryTakesTheLineOfTheOneThatGoes() passed after 0.011 seconds.
+✔ Test withNothingAfterItTheEntryBeforeTakesTheLine() passed after 0.009 seconds.
+✔ Test aReportIsNeverSaidToHaveBeenSent() passed after 0.001 seconds.
+✔ Suite BlockingTests passed after 0.121 seconds.
+​✔ Test readsBothFormsOfTheList(_:) with 2 test cases passed after 0.004 seconds.
+✔ Test leavesOutWhatCannotBeOpenedAndKeepsEachOnce() passed after 0.001 seconds.
+​✔ Test aPageWithoutChannelsIsNoList(_:) with 5 test cases passed after 0.163 seconds.
+✔ Test readsAChannelsTopicsAndTheNextPage() passed after 0.001 seconds.
+​✔ Test noNextPageWithoutALinkToOne(_:) with 4 test cases passed after 0.089 seconds.
+✔ Test anEmptyChannelHasTheListButAMissingListIsAnError() passed after 0.001 seconds.
+​✔ Test addingAPageRepeatsNoTopic(_:) with 2 test cases passed after 0.048 seconds.
+✔ Test noPageIsAskedForTwice() passed after 0.003 seconds.
+​✔ Test bothFormsOfAnAddressAreOneChannel(_:_:) with 2 test cases passed after 0.005 seconds.
+​✔ Test anAnswerFromElsewhereIsNotTheChannel(_:) with 3 test cases passed after 0.003 seconds.
+​✔ Test anAnswerFromAnotherChannelAddressIsRead(_:) with 2 test cases passed after 0.001 seconds.
+✔ Test aPageThatBringsNothingNewIsTheLast() passed after 0.003 seconds.
+✔ Test pinnedComeFirstThenTheOthersInTurkishOrder() passed after 0.017 seconds.
+✔ Test everyChannelComesOnceAndAGonePinStays() passed after 0.001 seconds.
+✔ Test theSampleChannelsAreTheDesigns() passed after 0.042 seconds.
+✔ Test theSampleChannelWithTwoPages() passed after 0.001 seconds.
+✔ Test theSampleStatesOfTheChannelPages() passed after 0.234 seconds.
+✔ Suite ChannelTests passed after 0.712 seconds.
+✔ Test passingTheCheckRepeatsTheRequest() passed after 0.048 seconds.
+✔ Test givingUpFailsTheRequestAndTheNextTryAsksAgain() passed after 0.044 seconds.
+✔ Suite CheckRetryTests passed after 0.093 seconds.
+2026-12-27 16:01:19.908399+0000 Katla[32547:2545915] [ProcessSuspension] 0x1131f8480 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=32814, error: (null)
+2026-12-27 16:01:20.678793+0000 Katla[32547:2545903] [ProcessSuspension] 0x1131f80c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=32840, error: (null)
+✔ Test partsMadeInsideThePageStillLoad() passed after 2.575 seconds.
+2026-12-27 16:01:22.229284+0000 Katla[32547:2545903] [ProcessSuspension] 0x1131f83c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=32842, error: (null)
+✔ Suite ContentRulesTests passed after 3.839 seconds.
+2026-12-27 16:01:22.452699+0000 Katla[32547:2545903] [ProcessSuspension] 0x1131f8540 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess Background Assertion' for process with PID=32843, error: (null)
+2026-12-27 16:01:23.304857+0000 Katla[32547:2545903] [ProcessSuspension] 0x1131f8600 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=32843, error: (null)
+​✔ Test theTextCanBeRead(_:) with 16 test cases passed after 2.707 seconds.
+✔ Test theTypefaceIsBundled() passed after 0.017 seconds.
+✔ Test theTypefaceKeepsFAndIApart() passed after 0.242 seconds.
+​✔ Test theSymbolExists(_:) with 14 test cases passed after 0.660 seconds.
+​✔ Test theColourExists(_:) with 14 test cases passed after 0.034 seconds.
+✔ Suite DesignTests passed after 0.999 seconds.
+✔ Test theAppOpensOnGundemAndShowsTheListsInOrder() passed after 0.001 seconds.
+✔ Test aChannelIsTheSameByItsAddressAndNotItsName() passed after 0.001 seconds.
+✔ Test aTopicIsMarkedInEveryListItIsIn() passed after 0.001 seconds.
+✔ Test theMarkedRowOfAnotherListOpensThatListsVersion() passed after 0.005 seconds.
+✔ Test theSameRowInAnotherListIsWalkedFromThere() passed after 0.002 seconds.
+✔ Test nextTopicGoesOnIntoAPageLoadedForIt() passed after 0.004 seconds.
+✔ Test oneRequestAtATime() passed after 0.009 seconds.
+✔ Test aFailedPageWaitsForTheReader() passed after 0.013 seconds.
+✔ Test aRefreshStartsAgainWithTheFirstPage() passed after 0.009 seconds.
+✔ Test leavingTheChannelScreenForgetsAFailedLoad() passed after 0.002 seconds.
+✔ Test aPlaceStillWaitingIsNotCarriedToAnotherList() passed after 0.003 seconds.
+✔ Test aChannelFromTheChannelScreenStartsAtTheTop() passed after 0.004 seconds.
+✔ Test closedAChannelIsNotLeftUnderTheTopic() passed after 0.001 seconds.
+✔ Suite ListTests passed after 2.377 seconds.
+✔ Test onlyTheTopicsWithSomethingNewAreRows() passed after 0.015 seconds.
+✔ Test seenIsATopicWithItsNumber() passed after 0.001 seconds.
+✔ Test theDotComesAndGoes() passed after 0.007 seconds.
+✔ Test theListIsAskedForOnlyWithASessionAndItCanEndOne() passed after 0.007 seconds.
+✔ Test olayIsTheFourthListOnlyWithAnAccount() passed after 0.363 seconds.
+✔ Test theFollowLinkOfATopicsPage() passed after 0.001 seconds.
+✔ Test theSiteTakesAFollowOrDoesNot() passed after 0.106 seconds.
+✔ Test aRefusedFollowChangesBack() passed after 0.031 seconds.
+✔ Test tapsAreSentInTheirOrderAndTheLastOneCounts() passed after 0.479 seconds.
+✔ Test aFollowThatFindsNobodySignedInEndsTheSession() passed after 0.192 seconds.
+2026-12-27 16:01:30.694818+0000 Katla[32547:2545919] [ProcessSuspension] 0x1131f8a80 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=32930, error: (null)
+✔ Test theTopicIsFollowedAfterSigningIn() passed after 1.184 seconds.
+led to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=32932, error: (null)
+✔ Test vazgecForgetsWhatWasToBeFollowed() passed after 0.351 seconds.
+✔ Test theLibraryTellsAnEndedSessionFromAnEmptyList() passed after 0.135 seconds.
+✔ Suite OlayTests passed after 3.000 seconds.
+✔ Test readsTopicsAndSkipsAds() passed after 0.080 seconds.
+✔ Test readsDebe() passed after 0.001 seconds.
+✔ Test readsEntries() passed after 0.001 seconds.
+✔ Test rendersTextBreaksAndLinks() passed after 0.002 seconds.
+✔ Test dropsUnsafeLinks() passed after 0.001 seconds.
+✔ Test reportsUnknownPages() passed after 0.001 seconds.
+✔ Suite PageParserTests passed after 0.285 seconds.
+✔ Test recognisesChallenges() passed after 0.001 seconds.
+✔ Test mapsStatuses() passed after2026-12-27 16:01:31.911106+0000 Katla[32547:2545298] [cfprefsd] WebContent[32953] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.XuagCX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/com.apple.Accessibility.plist due to No such file or directory
+2026-12-27 16:01:32.590073+0000 Katla[32547:2545910] [ProcessSuspension] 0x1131f8e40 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=32953, error: (null)
+2026-12-27 16:01:32.632175+0000 Katla[32547:2545909] [ProcessSuspension] 0x1131f8f00 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=32951, error: (null)
+✔ Test contentRulesCompile() passed after 0.355 seconds.
+✔ Suite PageResponseTests passed after 0.815 seconds.
+✔ Test aPinIsStoredAndCanBeUndone() passed after 0.174 seconds.
+2026-12-27 16:01:32.817919+0000 Katla[32547:2545909] [ProcessSuspension] 0x1131f8300 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=32954, error: (null)
+✔ Test pinsMoveToTheFirstAndLastPlace() passed after 0.042 seconds.
+✔ Test aRenamedChannelKeepsItsPlace() passed after 0.011 seconds.
+✔ Test aPinHoldsForBothFormsOfItsAddress() passed after 0.008 seconds.
+✔ Test bothFormsStoredAreOnePin() passed after 0.003 seconds.
+✔ Test oneUnreadablePinDoesNotTakeTheOthers() passed after 0.003 seconds.
+✔ Test somethingElseInTheirPlaceIsNoPins() passed after 0.006 seconds.
+✔ Test theSampleHasFiveToStartWith() passed after 0.007 seconds.
+✔ Test theStoredFormDoesNotChange() passed after 0.004 seconds.
+✔ Suite PinTests passed after 0.282 seconds.
+✔ Test aFoldWhileCoastingKeepsThePlaceFromBeforeIt() passed after 0.001 seconds.
+​✔ Test aFoldWhileCoastingThatShowsFirstAsAnOffsetKeepsThePlace(offset:) with 2 test cases passed after 0.124 seconds.
+✔ Test aFoldWhileCoastingThatShowsFirstAsAMovedTextKeepsThePlace() passed after 0.001 seconds.
+✔ Test otherLinesAtTheSameWidthBringBackTheLineWithTheSameWords() passed after 0.411 seconds.
+✔ Test twoQuickFoldsKeepTheSamePlace() passed after 0.412 seconds.
+✔ Test theReadersScrollRightAfterAFoldWins() passed after 0.414 seconds.
+✔ Test aFoldWhileThePageLoadsHasNothingToPutBack() passed after 0.406 seconds.
+✔ Test aPageThatCannotScrollFarEnoughStillEndsTheRestoring() passed after 0.405 seconds.
+✔ Test aPageTurnCarriesNothingOver() passed after 0.002 seconds.
+✔ Test atTheTopThereIsNoPlace() passed after 0.404 seconds.
+✔ Suite PlaceKeeperTests passed after 2.586 seconds.
+✔ Test aPlaceIsKeptBelowTheTopOfWhatCanBeRead() passed after 0.001 seconds.
+✔ Suite PoseUnitTests passed after 0.001 seconds.
+✔ Test goingBackKeepsTheTopicMarked() passed after 0.001 seconds.
+✔ Test openingATopicAgainStartsItFresh() passed after 0.001 seconds.
+✔ Test wideningReopensTheTopicWithoutStartingItAgain() passed after 0.001 seconds.
+✔ Test closingAfterOnlyLookingGoesBackToTheList() passed after 0.001 seconds.
+✔ Test closingAfterReadingKeepsTheTopicOpen() passed after 0.001 seconds.
+✔ Test closingWithTheTopicAlreadyOpenKeepsIt() passed after 0.001 seconds.
+✔ Test twoCopiesOfOneAddressTurnTheirPagesApart() passed after 0.001 seconds.
+✔ Test aPushedPageKeepsItsStateAcrossFolding() passed after 0.001 seconds.
+✔ Test aPageStillOnThePathKeepsItsStateAtTheNextLink() passed after 0.001 seconds.
+✔ Test aPageBackedOutOfIsForgottenAtTheNextLink() passed after 0.001 seconds.
+✔ Test aLinkToThePageOnScreenStaysThere() passed after 0.001 seconds.
+✔ Test wideningWithNothingReadSelectsNothing() passed after 0.001 seconds.
+✔ Test nextAndPreviousWalkTheListTheReaderCameFrom() passed after 0.001 seconds.
+✔ Test aPageThatCannotBeReadIsAFailure() passed after 0.001 seconds.
+✔ Test aLoadedPageIsNotLoadedAgain() passed after 0.001 seconds.
+✔ Suite ReaderStateTests passed after 0.019 seconds.
+✔ Test theListRecedesAfterTwentyFourPoints() passed after 0.001 seconds.
+✔ Test choosingATopicOrATabRestoresTheList() passed after 0.001 seconds.
+✔ Test nextTopicAsksTheListToShowItAndStopsAtTheLast() passed after 0.001 seconds.
+✔ Test theCountIsTheListsOwnAndOnlyForItsFilteredTopic() passed after 0.001 seconds.
+✔ Test theListDoesNotRecedeUnderAFinger() passed after 0.001 seconds.
+✔ Test aListMadeAnewGoesWhereItWas() passed after 0.001 seconds.
+✔ Test aTopicThatCouldNotBeReachedSaysThePlaceIsKept() passed after 0.001 seconds.
+✔ Suite ReadingTests passed after 0.017 seconds.
+​✔ Test everySampleTopicOpens(_:) with 4 test cases passed after 0.057 seconds.
+✔ Suite SampleSourceTests passed after 0.057 seconds.
+✔ Test everyPageIsKeptAndOpensWithoutTheSite() passed after 0.091 seconds.
+​✔ Test aSaveStopsAtTheFirstFailureAndKeepsAnIncompleteCopy(_:) with 4 test cases passed after 0.030 seconds.
+✔ Test aBrokenResaveLeavesTheWholeCopy() passed after 0.011 seconds.
+✔ Test aBrokenResaveLeavesMostOfAPartialCopy() passed after 0.024 seconds.
+✔ Test aCancelledSaveStopsAskingAndSaysNothingWentWrong() passed after 0.113 seconds.
+✔ Test aBlockedAuthorStaysHiddenInACopy() passed after 0.016 seconds.
+✔ Test aSavedAddressGoesBackToTheSitesForSharing() passed after 0.001 seconds.
+✔ Suite SavedTests passed after 0.290 seconds.
+✔ Test aScrollNumbersNoLineAndDrawsNoEntryAgain() passed after 4.412 seconds.
+✔ Suite ScrollWorkTests passed after 4.419 seconds.
+​✔ Test theWordsAreLoweredTheTurkishWay(_:_:) with 4 test cases passed after 0.004 seconds.
+✔ Test theAddressKeepsSpacesAndPlusSigns() passed after 0.008 seconds.
+✔ Test theAnswerIsRead() passed after 0.004 seconds.
+​✔ Test anythingElseIsAFailureAndNotAnEmptyResult(_:) with 5 test cases passed after 0.015 seconds.
+✔ Test theSampleSourceAnswers() passed after 0.001 seconds.
+✔ Test aTopicOpenedFromTheSearchLiesOverIt() passed after 0.001 seconds.
+✔ Suite SearchTests passed after 0.050 seconds.
+✔ Test theSystemsSizeAndTheBundledFaceUntilTheReaderChooses() passed after 0.002 seconds.
+✔ Test choicesAreKept() passed after 0.010 seconds.
+✔ Test theBlockedAuthorsAreUnderTheSettings() passed after 0.001 seconds.
+✔ Test anotherSizeIsPutBackLikeAFold() passed after 0.406 seconds.
+✔ Suite SettingsTests passed after 0.429 seconds.
+​✔ Test signedInByTheNameInTheSitesBar(_:) with 3 test cases passed after 0.001 seconds.
+✔ Test signedOutByTheLoginLink() passed after 0.001 seconds.
+​✔ Test neitherMarkProvesNothing(_:) with 4 test cases passed after 0.011 seconds.
+✔ Test authorsOfEntriesAreNotTheReader() passed after 0.004 seconds.
+✔ Test onlyAPageThatSaysSoEndsASession() passed after 0.035 seconds.
+✔ Test theSiteIsAskedOnceALaunchAndOnlyWithAName() passed after 0.015 seconds.
+✔ Test aPageAfterTheSignInPageAsksAndANameClosesIt() passed after 0.037 seconds.
+✔ Test oneQuestionAtATimeAndALaterPageIsStillAskedAbout() passed after 0.143 seconds.
+✔ Test vazgecOnTheSignInPageChangesNothing() passed after 0.174 seconds.
+✔ Test pastTheSignInPageVazgecAsksOnceMore() passed after 0.303 seconds.
+✔ Test aFailedQuestionIsAskedAgainUntilTheSiteAnswers() passed after 0.392 seconds.
+✔ Test signingOutForgetsTheAccountAndNothingElse() passed after 0.067 seconds.
+2026-12-27 16:01:42.003717+0000 Katla[32547:2545910] [ProcessSuspension] 0x1131f8900 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess Foreground Assertion' for process with PID=33723, error: (null)
+2026-12-27 16:01:42.735099+0000 Katla[32547:2545910] [ProcessSuspension] 0x1131f89c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess Background Assertion' for process with PID=33723, error: (null)
+2026-12-27 16:01:42.758107+0000 Katla[32547:2545910] [ProcessSuspension] 0x1131f8c00 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=33723, error: (null)
+2026-12-27 16:01:42.771641+0000 Katla[32547:2545910] [ProcessSuspension] 0x1131f8cc0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=33725, error: (null)
+✔ Test theSignOutIsMarkedUntilTheSitesDataIsGone() passed after 0.792 seconds.
+ire RBS assertion 'WebProcess Background Assertion' for process with PID=33726, error: (null)
+2026-12-27 16:01:42.915273+0000 Katla[32547:2545910] [ProcessSuspension] 0x1131f9080 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=33726, error: (null)
+2026-12-27 16:01:42.945469+0000 Katla[32547:2545906] [ProcessSuspension] 0x1131f92c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=33728, error: (null)
+2026-12-27 16:01:43.073501+0000 Katla[32547:2548492] [ProcessSuspension] 0x1131f8840 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=32837, error: (null)
+✔ Test aSignOutCutShortIsFinishedBeforeTheSiteIsOpened() passed after 0.302 seconds.
+2026-12-27 16:01:43.993225+0000 Katla[32547:2545298] [cfprefsd] WebContent[0] Co✔ Test signingOutDoesNotWaitForASiteThatDoesNotOpen() passed after 0.368 seconds.
+2026-12-27 16:01:44.163692+0000 Katla[32547:2548492] [ProcessSuspension] 0x1131f8fc0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=33755, error: (null)
+2026-12-27 16:01:44.320217+0000 Katla[32547:2548475] [ProcessSuspension] 0x1131f9200 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=33758, error: (null)
+✔ Test theSignInPageWaitsForASignOutStillOnItsWay() passed after 0.412 seconds.
+✔ Test removingTheSitesDataTakesItsCookies() passed after 0.006 seconds.
+✔ Test theFrontPageSaysWhoIsSignedIn() passed after 0.067 seconds.
+✔ Test askingWhoIsSignedInNeverShowsTheCheck() passed after 0.006 seconds.
+2026-12-27 16:01:45.358327+0000 Katla[32547:2545910] [ProcessSuspension] 0x1131f9380 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=33783, error: (null)
+✔ Test theAddressShownIsTheRealOne() passed after 0.356 seconds.
+✔ Test onlyTheSignInPageItselfIsNotAskedAbout() passed after 0.001 seconds.
+✔ Test anAddressChangesWithoutALoadOnlyWithinItsSite() passed after 0.001 seconds.
+2026-12-27 16:01:45.886199+0000 Katla[32547:2545909] [ProcessSuspension] 0x1131f9440 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=33799, error: (null)
+2026-12-27 16:01:45.970877+0000 Katla[32547:2548492] [ProcessSuspension] 0x1131f9680 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=33812, error: (null)
+✔ Test aPageElsewhereIsReportedWhenItArrivesAndWhenItHasLoaded() passed after 1.272 seconds.
+✔ Test theWebViewIsLeftAlone() passed after 0.018 seconds.
+✔ Suite SignInTests passed after 5.877 seconds.
+2026-12-27 16:01:46.742267+0000 Katla[32547:2545909] [ProcessSuspension] 0x1131f8d80 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=33820, error: (null)
+✔ Test keepsSiteLinks() passed after 0.068 seconds.
+​✔ Test rejectsEverythingElse(href:) with 5 test cases passed after 0.059 seconds.
+✔ Test turnsPagesWithoutLosingFilters() passed after 0.001 seconds.
+✔ Test neverLeavesTheSite() passed after 0.001 seconds.
+✔ Test keepsEncodedCharacters() passed after 0.001 seconds.
+✔ Test knowsWhichPagesItCanShow() passed after 0.001 seconds.
+✔ Test keepsTurkishSearchTerms() passed after 0.009 seconds.
+✔ Suite SitePathTests passed after 0.142 seconds.
+✔ Test markingARowNeverChangesItsHeight() passed after 0.919 seconds.
+✔ Test theTitleWrapsSoonerWhenSemibold() passed after 0.013 seconds.
+✔ Suite TopicRowTests passed after 0.933 seconds.
+━ Test run with 172 tests in 25 suites passed after 31.761 seconds with 1 known issue.
+** TEST EXECUTE SUCCEEDED **
+== unit took 56 s, exit 0
+== total 119 s on the Mac
