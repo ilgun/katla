@@ -343,6 +343,7 @@ authors, saved and search.
 - Very large text under a table's fold.
 - A kept place on author pages: turning or folding can return them to their top. Not cheap with the
   keeper, which is made for topics.
+- Not built: one column at accessibility text sizes (`ax-open`). It belongs to milestone 7.
 
 ### Fewer repeats
 

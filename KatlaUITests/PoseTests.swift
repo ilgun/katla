@@ -127,6 +127,39 @@ final class PoseTests: XCTestCase {
         putBack()
     }
 
+    /// In one column another topic takes the place of the one on screen: one swipe still ends on
+    /// the list.
+    @MainActor
+    func testAnotherTopicLeavesNoScreenBehind() throws {
+        try launch(["-sample"])
+        open()
+        turn()
+        let first = app.staticTexts.matching(identifier: "topic:katlanan telefonla kitap okumak").firstMatch
+        let other = app.staticTexts.matching(identifier: "topic:formula 1").firstMatch
+        XCTAssertTrue(first.waitForExistence(timeout: 30))
+
+        first.tap()
+        XCTAssertTrue(app.buttons["Sonraki başlık"].firstMatch.waitForExistence(timeout: 10))
+        app.buttons["Sonraki başlık"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["sabah vapurunda çay içmek"].firstMatch.waitForExistence(timeout: 10),
+                      "The next topic is not shown")
+        Thread.sleep(forTimeInterval: 1)
+        swipeBack()
+        XCTAssertTrue(other.waitForExistence(timeout: 10) && other.isHittable, "One swipe did not reach the list")
+
+        first.tap()
+        half()
+        let next = app.buttons["next:sabah vapurunda çay içmek"]
+        XCTAssertTrue(next.waitForExistence(timeout: 10))
+        next.tap()
+        XCTAssertTrue(app.navigationBars.staticTexts["sabah vapurunda çay içmek"].waitForExistence(timeout: 10),
+                      "The topic picked under the fold is not shown")
+        Thread.sleep(forTimeInterval: 1)
+        swipeBack()
+        XCTAssertTrue(other.waitForExistence(timeout: 10) && other.isHittable, "One swipe did not reach the list")
+        putBack()
+    }
+
     @MainActor
     func testNothingTappableSitsOnTheFold() throws {
         try launch(["-sample", "-saved"])
