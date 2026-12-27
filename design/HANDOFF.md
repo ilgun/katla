@@ -18,7 +18,7 @@ Files here:
 Do not:
 
 - Hand-build the vertical strip on the right. The system draws it from toolbar items.
-- Add ads, analytics, login, voting or writing.
+- Add ads, analytics, voting, favourites, writing or messages. Signing in is optional and described in section 12; nothing else may ask for an account.
 - Use "Ekşi" as our brand, the site's logo, or its green drop.
 - Automate, bypass or pre-fill the site's verification check. The reader completes it.
 - Copy the images pixel by pixel. They show intent. System bars, sheets and menus should look like the system's own.
@@ -37,7 +37,7 @@ Do not:
 
 | Now | Becomes |
 |---|---|
-| `TabView` with one split view per tab | One split view and one shared selection. Tabs are toolbar items when closed and a segmented `Picker` over the list when open. Changing tab does not close the topic being read. |
+| `TabView` with one split view per tab | One split view and one shared selection. Tabs are toolbar items when closed and a segmented `Picker` over the list when open. Every other list is in the list menu (section 11). Changing tab does not close the topic being read. |
 | `selection` and `trail` as private state in `FeedScreen` | `ReaderState` (section 3), so a pose change cannot lose them |
 | Toolbar chevrons up and down turn pages | Chevron down means **next topic**. Paging moves to the end of the entries and to Sayfaya git. |
 | `Önceki` / `Sonraki` text buttons and a page menu | The five-part pager (section 6) |
@@ -65,7 +65,7 @@ Keep state outside the views, so that any layout can render it:
 
 ```
 ReaderState (observable)
-  tab: gundem | bugun | debe
+  list: bugun | gundem | debe | takip | channel(id)   // takip only with an account
   selectedTopic: Topic.ID?
   page: Int
   isFiltered: Bool             // topic opened showing only part of its entries
@@ -105,11 +105,11 @@ Give every toolbar item a title and a symbol. The vertical strip shows only the 
 
 | Screen | Items, top to bottom |
 |---|---|
-| List, closed | Search; then a group: gündem, bugün, debe; overflow: Kaydedilenler, Ayarlar |
-| List, open | Above the list: segmented `Picker` (gündem, bugün, debe) and search |
+| List, closed | Search; then a group: bugün, gündem, debe, takip (signed in only), Listeler. Listeler is a menu and replaces the overflow menu (section 11). |
+| List, open | Above the list: segmented `Picker` (bugün, gündem, debe, and takip when signed in), Listeler and search |
 | Topic | Back (closed only); then a group: Sonraki başlık, Sayfaya git; overflow: Önceki başlık, Çevrimdışı kaydet, Başlığı paylaş, Safari'de aç, Kaydedilenler, Ayarlar |
 
-- Use `.toolbar`, `ToolbarItemGroup`, and `ToolbarOverflowMenu` for the overflow items. Where the ellipsis sits is the system's decision. Contents: `list-menu`, `topic-menu`.
+- Use `.toolbar`, `ToolbarItemGroup`, and `ToolbarOverflowMenu` for the overflow items. Where the ellipsis sits is the system's decision. Contents: `topic-menu`. The list has no overflow menu of its own.
 - Give the tabs and Sonraki başlık the highest `visibilityPriority(_:)`.
 - The tabs share one selection. The selected one needs the selected accessibility trait in both forms.
 - Next topic, page and overflow keep the same order in every pose.
@@ -185,7 +185,11 @@ Give every toolbar item a title and a symbol. The vertical strip shows only the 
 
 | Item | SF Symbol |
 |---|---|
-| gündem, bugün, debe | `flame`, `clock`, `star` |
+| bugün, gündem, debe, takip | `clock`, `flame`, `star`, `person.2` |
+| Listeler | `list.bullet` |
+| Pin, pinned | `pin`, `pin.fill` |
+| Follow, following | `plus`, `checkmark` |
+| Address on the sign-in page | `lock` |
 | Search, overflow, back | `magnifyingglass`, `ellipsis`, `chevron.backward` |
 | Next, previous topic | `chevron.down`, `chevron.up` |
 | Go to page | `doc.text` |
@@ -220,6 +224,8 @@ Each one is its own branch and pull request, and ends with a green build, screen
    - Every text size up to AX5, in every pose: nothing truncated or overlapping.
    - VoiceOver reads an entry as text, author, date and favourites, with report and block as custom actions.
    - Contrast is at least 4.5:1, and targets are at least 44 x 44 pt.
+8. **Channels** (section 11). Can ship without milestone 9.
+9. **Signing in** (section 12). Needs milestone 8, because the two share the list switch.
 
 Add unit tests for the text anchor, blocking, next topic, and Turkish casing. Add UI tests for back and for fold continuity if the simulator can change pose from a test.
 
@@ -227,8 +233,148 @@ Add unit tests for the text anchor, blocking, next topic, and Turkish casing. Ad
 
 1. **Where reports are sent.** Not decided. Tracked in issue #2. Put sending behind a protocol, build the sheet against a stub, and ask before milestone 4 is called finished. Do not invent an address and do not show success for a report that was not sent.
 2. **App name and bundle identifier.** "Katla" and `io.github.ilgun.katla` are temporary. Keep them in `project.yml` only.
+3. **Unread messages.** The brief asked for a quiet mark for them. It is left out, because Katla cannot show messages and the mark would lead nowhere. The dot is for takip only.
 
 **Decided: iPhones other than Duo are out of scope for version 1** (issue #3). Do not build for them now. Keep layout free of device checks so they can be added later.
+
+## 11. Channels
+
+A channel is one of the site's groups of topics, such as #spor. It has a name, a one-line description and its own list for today. This section needs no account and can be built on its own.
+
+### Switching lists (`list`, `list-menu`, `list-menu-pinned`, and `-open`)
+
+- The order is the same in every pose and form: **bugün, gündem, debe, takip, Listeler**. takip is there only when signed in (section 12).
+- This moves bugün before gündem, which the app has the other way round. The app still opens on gündem.
+
+- bugün, gündem and debe stay one tap each. The last button of the group is **Listeler**, a `Menu`. It replaces the list's overflow menu.
+- Contents, in this order:
+  1. The pinned channels, in the reader's order.
+  2. Tüm kanallar, which opens the channel screen.
+  3. Only while a channel is on screen: Sabitle or Sabitlemeyi kaldır.
+  4. Kaydedilenler, Ayarlar.
+- The first item must be the one nearest the button. Closed, the menu opens upwards, so the first pinned channel is at the bottom, beside the thumb. Try `.menuOrder(.priority)` and check it on the device.
+- The menu is text only: no symbols, no counts. The current list has a check mark.
+- Nothing pinned: the menu starts with Tüm kanallar. Any number of pins works; the menu scrolls.
+- While a channel is on screen, Listeler has the selected look and the selected trait, and none of the tabs do. gündem is still one tap away.
+- No swiping between lists or channels, in any pose.
+- If the words in the segmented control do not fit at a larger text size, put Listeler and search on a second line. Never cut a word.
+
+### Inside a channel (`channel`, `channel-open`, `channel-menu`, `channel-portrait`, `channel-empty`)
+
+- Closed and in portrait, the channel's name is the list's title, where gündem's is. It costs no space.
+- Open, the name is one line (17 / 22 semibold) between the bar and the topics, because the bar has no room for it. It stays while the list scrolls. bugün, gündem, debe and takip do not have this line.
+- Rows, counts, the current row, fading and next topic work as in any list. Next topic moves through the channel.
+- A topic can be in several lists. It is marked as current in each of them.
+- Empty: Bugün başlık yok. Loading and failure use the list's own states (`list-loading`, `list-failed`) under the channel's name.
+
+### All channels (`channels`, `channels-none`, `channels-order`, `channels-loading`, `channels-failed`, `ax-channels`, and `-open`)
+
+- One more panel, like search, saved and settings. Closed it is pushed and a right swipe goes back. Open it takes the list's column and the topic stays on the right.
+- Pinned channels first, in the reader's order, then the others in Turkish alphabetical order. A channel appears once.
+- A row: name in `topicRow`, description in `meta` and `textSecondary`, at least 60 pt high, and a 44 x 44 pt pin at the right. Both texts wrap in full.
+- Tapping the row opens the channel's list and closes the panel. Going back from there is not needed; the list switch is right there.
+- Tapping the pin pins the channel at the end of the pinned ones. The rows below must not jump under the finger: keep the tapped row's neighbours in place while it moves.
+- Sırala shows only the pinned channels, with handles on the right, and Bitti ends it. Use the system's list reordering, started from the handle. It moves up and down only, and this screen has no entry text, so it does not compete with going back. Offer Yukarı taşı and Aşağı taşı as VoiceOver actions.
+- Sırala is hidden with fewer than two pins.
+- If the channels cannot be loaded, the pinned ones still show and still open.
+- Accessibility sizes: the pin moves below the description.
+
+### What is kept, and folding
+
+- Pins and their order are stored on the phone, with each channel's name, so the menu works without a connection. A channel that no longer exists keeps its pin and opens the failed state; Sabitlemeyi kaldır removes it.
+- `ReaderState` holds the list, the open panel and whether Sırala is on. Opening or closing the phone keeps the list, its scroll position, the topic and the place in the text. A menu may close.
+- Closed on a channel's list, then opened: the same channel is on the left, with its name line. Closed again: the same channel, with its name as the title.
+
+### Done when
+
+1. From any list, a pinned channel is two taps and gündem is one, closed and open. A UI test counts them, with no pins and with five.
+2. Pins and their order survive a restart and airplane mode.
+3. Fold ten times inside a channel, with a topic open in the middle of a long entry. The channel, the list position and the words on screen are the same every time.
+4. The back swipe test (20 out of 20) passes for a topic opened from a channel, and from the channel screen.
+
+## 12. Signing in
+
+Katla works fully without an account, and that is the normal way to use it. An account adds takip and following. Voting, favourites, writing and messages stay out.
+
+### Asking without pushing (`account`, `account-open`)
+
+- The only place that offers it is Ayarlar, in a Hesap section at the top: Giriş yap, and under it "İsteğe bağlı. Katla hesapsız da çalışır."
+- Nothing asks while reading: no banner, no launch screen, no locked tab. Signed out, takip does not exist in the strip, above the list or in the menu.
+- Takip et is visible to everyone. Signed out, tapping it opens `follow-signed-out`, which says why and that reading needs no account. Şimdi değil closes it, and it is never shown unless the reader taps again.
+
+### Before the site's page (`sign-in`, `sign-in-open`)
+
+- A sheet, on the trailing side when open: "Şifreni sitenin kendi sayfasına yazarsın. Katla onu görmez ve saklamaz. Katla yalnızca oturumu bu telefonda tutar, tarayıcı gibi."
+- Siteye geç opens the page. `follow-signed-out` says the same about the password, so do not show both.
+- These sentences are promises. Do not read, log or store what is typed on the page, and keep it out of crash reports and screenshots made for tests.
+
+### The site's page (`sign-in-page`, `sign-in-page-open`)
+
+- Full screen, as the site check: the page in a web view exactly as the site sends it, with Vazgeç below. The grey box in the image is that page.
+- Show the real address of the page above it, from the web view, updated as it changes. "sitenin adresi" in the image stands for it.
+- Do not restyle the page, fill it in or put our own fields before it. If the site shows its own check, the reader completes it there.
+- When the session exists, close the page and return to where the reader was. If they came from Takip et, follow that author, topic or channel then.
+- Vazgeç returns to the same place and changes nothing.
+
+### takip (`takip`, `takip-empty`, `list-menu-spor`, `list-menu-takip`, and `-open`)
+
+- The fourth list, after debe, in the strip, the segmented control and the portrait bar. Signing in moves none of the others.
+- Closed, the strip then has six buttons. **Check on a real Duo that the system shows them all.** If it does not, move search into Listeler as its last group, and keep the four lists and Listeler.
+- Open, the list column is about 348 pt wide instead of 312, so that four words fit. The segments use the `count` size (15 pt) and are as wide as their words, at least 44 pt.
+- Rows are topics with new entries from the authors, topics and channels the reader follows. The count is the number of new entries. It is information about the topic, like every other count, and appears nowhere else.
+- Opening a topic from takip shows the new entries, with Tüm entry'leri göster if the site filters them.
+- Blocked authors are left out, also when the reader follows them.
+
+### Something new (`new`, `new-open`)
+
+- An 8 pt dot in `link`, on takip's symbol when closed and beside the word when open. No number, no red, no animation, no notification.
+- It appears when takip has something the reader has not seen in the list, and goes when they open takip.
+- Check when the app opens and when a list is refreshed. Do not poll in the background.
+- VoiceOver says "takip, yeni entry var".
+
+### Following (`follow`, `following`, `topic-menu-follow`, `topic-menu-following`, `channel-menu-follow`)
+
+| Where | Not following | Following |
+|---|---|---|
+| Author's page, beside Engelle | Takip et | Takip ediliyor, with a check mark |
+| Topic's overflow menu | Başlığı takip et | Başlık takip ediliyor, with a check mark |
+| Listeler, inside a channel, after the pin item | Kanalı takip et | Kanal takip ediliyor, with a check mark |
+
+- Tapping the following state stops following at once, without a question. It can be undone with the next tap.
+- Change the label at once. If the site refuses, change it back and say so in one line. Never show a follow that did not happen.
+- The author's buttons move from beside the name (`author`) to a row under it, and wrap, so nothing is cut at large sizes. The topic menu's item comes after Önceki başlık.
+- Pinning and following are different things. A pin puts a channel in the menu, lives on the phone and needs no account. Following is kept by the site and feeds takip. Neither changes the other.
+
+### When the site ends the session (`session-ended`)
+
+- Reading goes on and nothing pops up. Only takip changes: Oturumun kapandı, with Giriş yap, which opens the site's page directly. Ayarlar shows Giriş yap again.
+- takip keeps its place and loses its dot until the reader signs in or signs out. Pins, saved topics and blocks are untouched.
+- A failed connection is not an ended session. Show Oturumun kapandı only when the site says so.
+
+### Signing out (`account-signed-in`, `account-signed-in-open`, `sign-out`)
+
+- Çıkış yap in Ayarlar, then a system alert that says what goes and what stays.
+- Goes: the session and what came with it, that is the name, takip and what is followed on this phone. Nothing changes in the reader's account on the site.
+- Stays: pinned channels, saved topics, blocked authors and settings.
+- If takip was on screen, show gündem. The topic being read stays open.
+- Remove the site's session data. The site check's clearance may be stored with it, so a new check can appear afterwards; that is expected.
+
+### Folding
+
+- Every sheet, alert and the site's page stay open, with what has been typed. Do not make a new web view.
+- The list, the panel, the topic and the place in the text stay as in section 11.
+- Signing in or out changes the list column's width when open. Keep the place in the text as for a fold.
+
+### Not verified
+
+How the site offers channels, takip, following and the end of a session has not been checked. Look first, and say what cannot be done before building it. Blocking and reading must never depend on it.
+
+### Done when
+
+1. Signed out, a UI test goes through every list, a topic, an author, saved and settings, and finds no takip and no request to sign in except Hesap in Ayarlar.
+2. Signing in, folding twice on the site's page and finishing returns to the same words in the same topic, with takip as the fourth list. A search of the app's storage and logs finds no password.
+3. With an expired session, every list except takip works, no message appears by itself, and signing in again is one tap from takip.
+4. After signing out, takip is gone, and pins, saved topics, blocked authors and settings are all still there. The back swipe test still passes, signed in and signed out.
 
 ## Apple references
 
