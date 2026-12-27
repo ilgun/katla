@@ -452,6 +452,34 @@ one, which such a sign-in may not accept).
 The alert's buttons stand side by side, as the system draws them. On the closed phone Ayarlar still has
 its sample of text, below Hesap. The sheet and the alert have the system's own shape.
 
+## Milestone 9, part 2: olay, following topics, the end of a session
+
+The list is called olay, as on the site, and holds followed topics only. Authors and channels have no
+follow buttons.
+
+### Done
+
+- olay is the fourth list, with an account or an ended session: `bell` in the strip, a segment above
+  the list, the fourth tab in the bottom bar. Its rows are the followed topics with something new.
+  Open, the list's column is 348 wide with four lists.
+- The dot: olay has a topic the reader has not seen in the list, or a higher number. Asked when the
+  app opens, after signing in and when a list is refreshed. What was seen is kept on the phone.
+- Başlığı takip et in a topic's menu. The label changes at once and back if the site does not take
+  it. Signed out it says why that needs signing in, and the topic is followed on coming back.
+- A topic opened from olay says how many new entries it shows.
+- An ended session shows only in olay, with Giriş yap.
+
+### Checked on the simulator
+
+With invented pages only: unit tests, walks signed out, signed in, ended and with a refused follow,
+and the open phone while the column grows.
+
+### Never met the live site
+
+The list's and the follow link's markup were taken from real pages looked at in a browser. Unproven:
+whether the site takes the follow request from the app, what a topic opened from olay looks like,
+how a session ends, and what a signed-out reader is shown at olay's address.
+
 ## Blocks App Store submission
 
 From App Review Guideline 1.2 (apps with user content) as understood here; check the current text.

@@ -187,6 +187,11 @@ final class OlayUITests: XCTestCase {
         attach("session-ended")
         app.buttons["Giriş yap"].tap()
         XCTAssertTrue(app.staticTexts["sign-in-address"].waitForExistence(timeout: 10), "Not one tap away")
+        // Signed in again, the list that was on screen loads.
+        fill("ornek okur", "uydurma-sifre-7391", in: app)
+        app.buttons["Bitti"].tap()
+        app.webViews.buttons["Giriş yap"].tap()
+        XCTAssertTrue(row("sabah vapurunda çay içmek").waitForExistence(timeout: 30), "olay did not load")
     }
 }
 
