@@ -157,7 +157,7 @@ final class ReadingTests: XCTestCase {
         }
         continueAfterFailure = false
         let app = XCUIApplication()
-        app.launchArguments = ["-sample", "-open-first"]
+        app.launchArguments = ["-sample", "-open-first", "-still"]
         app.launch()
         let window = app.windows.firstMatch
         waitUntilClosed(app)
@@ -230,7 +230,7 @@ final class ReadingTests: XCTestCase {
         }
         continueAfterFailure = false
         let app = XCUIApplication()
-        app.launchArguments = ["-sample", "-open-first", "-saved"]
+        app.launchArguments = ["-sample", "-open-first", "-saved", "-still"]
         app.launch()
         let window = app.windows.firstMatch
         waitUntilClosed(app)

@@ -372,6 +372,11 @@ Run 52041553198 on `fbbffbe` was red in `folds`, two tests. Both are explained.
 Entries are 22 on 35 while the phone stands on a table (`entryTable` in the tokens). The same words
 stay put through table, flat and back, and a screen step moves one screen less one 35 pt line.
 
+### Menus in UI tests
+
+Six tests that open "Daha Fazla" pass `-still` (debug builds: UIKit animations off): the system's menu
+animation was often never reported as finished, and XCTest waited 60 s twice. Every other test animates.
+
 ### One swipe too many
 
 On the closed phone, a swipe right that started on a list row opened that row (3 of 3 tries), for

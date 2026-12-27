@@ -7,7 +7,7 @@ final class SettingsUITests: XCTestCase {
     func testTheTextChangesAndThePlaceStays() {
         continueAfterFailure = false
         let app = XCUIApplication()
-        app.launchArguments = ["-sample"]
+        app.launchArguments = ["-sample", "-still"]
         app.launch()
         let window = app.windows.firstMatch
         waitUntilClosed(app)
