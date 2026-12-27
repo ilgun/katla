@@ -6,6 +6,7 @@ struct KatlaApp: App {
     @State private var saved = SavedStore.forLaunch()
     @State private var reader = ReaderState(blocks: .forLaunch())
     @State private var pins = PinList.forLaunch()
+    @State private var channels = ChannelList()
 
     init() {
         Typeface.register()
@@ -25,6 +26,17 @@ struct KatlaApp: App {
                 .onAppear { library.saved = saved }
                 .environment(reader)
                 .environment(pins)
+                .environment(channels)
+                // Opened again, the channel screen starts at the top.
+                .onChange(of: reader.panels.contains(.channels)) { _, isShown in
+                    if !isShown { channels.place = nil }
+                }
+                #if DEBUG
+                // For the tests of the channel screen: it is open from the start.
+                .onAppear {
+                    if ProcessInfo.processInfo.arguments.contains("-channels") { reader.show(.channels) }
+                }
+                #endif
         }
     }
 }
