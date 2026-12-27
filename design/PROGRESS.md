@@ -387,7 +387,7 @@ idle before each gesture, so a swipe that lands while the list is still sliding 
 
 ## Milestone 9, part 1: signing in and out
 
-Part of section 12. Takip, the dot, following, the signed-out follow sheet and the "session ended"
+Part of section 12. The list olay (followed topics), the dot, following, the signed-out follow sheet and the "session ended"
 message are not built; the state can already say that a session has ended.
 
 ### Done

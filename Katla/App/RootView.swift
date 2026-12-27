@@ -76,7 +76,7 @@ struct RootView: View {
             Button("Çıkış yap") { account.signOut() }
             Button("Vazgeç", role: .cancel) {}
         } message: {
-            Text("Bu telefondaki oturum kapanır ve takip listesi kalkar. Sabitlediğin kanallar, kaydettiklerin, engellediklerin ve ayarların kalır.")
+            Text("Bu telefondaki oturum kapanır ve olay listesi kalkar. Sabitlediğin kanallar, kaydettiklerin, engellediklerin ve ayarların kalır.")
         }
         .tint(Palette.textPrimary)
         // Measured behind everything and past the keyboard, which would otherwise make a tall window

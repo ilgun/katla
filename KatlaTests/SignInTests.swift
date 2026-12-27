@@ -77,7 +77,7 @@ struct SignInTests {
     /// The site's bar of an invented page, signed in.
     private nonisolated static let bar = """
         <div id="top-navigation"><ul>
-          <li class="buddy"><a href="/basliklar/m/takip">takip</a></li>
+          <li class="buddy"><a href="/basliklar/m/takip">olay</a></li>
           <li class="not-mobile"><a href="/biri/ornek-okur" title="ornek okur">ben</a></li>
         </ul></div>
         """
@@ -100,7 +100,7 @@ struct SignInTests {
 
     @Test(arguments: [
         "", "<ul class=\"topic-list\"><li><a href=\"/a--1\">a</a></li></ul>",
-        #"<div id="top-navigation"><ul><li class="buddy"><a href="/basliklar/m/takip">takip</a></li></ul></div>"#,
+        #"<div id="top-navigation"><ul><li class="buddy"><a href="/basliklar/m/takip">olay</a></li></ul></div>"#,
         #"<div id="top-navigation"><a href="/biri/">ben</a></div>"#,
     ])
     func neitherMarkProvesNothing(_ html: String) {
