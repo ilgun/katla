@@ -307,8 +307,9 @@ struct RootView: View {
                     .accessibilityHidden(true)
             }
         }
-        // A control made anew, so that the segments are laid out for their number.
-        .id(account.feeds.count)
+        // A control made anew, so that the segments are laid out for their number, and so that
+        // VoiceOver hears of the dot: a segment keeps the name it was made with.
+        .id("\(account.feeds.count) \(account.hasNew)")
     }
 
     private func name(of feed: Feed) -> String {
