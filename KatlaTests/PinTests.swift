@@ -81,6 +81,41 @@ struct PinTests {
         #expect(list.channels == [first, renamed, gone])
     }
 
+    @Test func aPinHoldsForBothFormsOfItsAddress() throws {
+        let defaults = try store("pins-forms")
+        let list = PinList(defaults: defaults)
+        let sport = try channel("spor"), science = try channel("bilim")
+        list.pin(sport)
+        list.pin(science)
+        let other = Channel(name: "#spor", description: "", path: try #require(SitePath(href: "/basliklar/m/kanal/spor")))
+
+        let again = PinList(defaults: defaults)
+        #expect(again.contains(other))
+        again.pin(other)
+        #expect(again.channels == [sport, science])
+        again.moveDown(other)
+        #expect(names(again) == ["#bilim", "#spor"])
+        again.moveUp(other)
+        #expect(names(again) == ["#spor", "#bilim"])
+
+        again.update(from: [other])
+        #expect(again.channels == [other, science], "The address listed now, in the same place")
+        let restarted = PinList(defaults: defaults)
+        #expect(restarted.channels == [other, science])
+        #expect(restarted.contains(sport))
+        restarted.unpin(sport)
+        #expect(PinList(defaults: defaults).channels == [science])
+    }
+
+    @Test func bothFormsStoredAreOnePin() throws {
+        let defaults = try store("pins-forms-stored")
+        defaults.set([
+            ["name": "#spor", "address": "/basliklar/m/kanal/spor"],
+            ["name": "#spor", "address": "/basliklar/kanal/spor"]
+        ], forKey: "pinnedChannels")
+        #expect(PinList(defaults: defaults).channels.map(\.path.value) == ["/basliklar/m/kanal/spor"])
+    }
+
     @Test func oneUnreadablePinDoesNotTakeTheOthers() throws {
         let defaults = try store("pins-damaged")
         let good = ["name": "#spor", "address": "/basliklar/kanal/spor", "description": "maçlar"]

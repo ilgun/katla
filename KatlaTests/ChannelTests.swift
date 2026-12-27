@@ -123,6 +123,63 @@ struct ChannelTests {
         #expect(all.next == nil, "Back to an earlier page")
     }
 
+    @Test(arguments: [("/basliklar/kanal/", "/basliklar/m/kanal/"), ("/basliklar/m/kanal/", "/basliklar/kanal/")])
+    func bothFormsOfAnAddressAreOneChannel(_ one: String, _ other: String) throws {
+        let first = try channel("#spor", one + "spor"), second = try channel("#spor", other + "spor")
+        #expect(first.id == second.id)
+        #expect(first.path != second.path, "Each keeps the address it was given")
+        let listed = try PageParser.channels(in: list(
+            item("#spor", one + "spor"), item("#spor", other + "spor"), item("#bilim", other + "bilim")))
+        #expect(listed.map(\.path.value) == [one + "spor", other + "bilim"])
+        let order = Channel.ordered(pinned: [first, second], listed: [second])
+        #expect(order.pinned == [second], "Once, at the address listed now")
+        #expect(order.others.isEmpty)
+        #expect(Channel.ordered(pinned: [], listed: [first, second]).others == [first])
+    }
+
+    /// Answers every request with a channel's markup, but from an address of its own.
+    private final class Elsewhere: PageSource {
+        let address: SitePath
+        let html: String
+
+        init(_ address: SitePath, _ html: String) {
+            self.address = address
+            self.html = html
+        }
+
+        func page(at path: SitePath) async throws -> SourcePage {
+            SourcePage(path: address, html: html)
+        }
+    }
+
+    @Test(arguments: ["/", "/basliklar/gundem", "/konu--12"])
+    func anAnswerFromElsewhereIsNotTheChannel(_ address: String) async throws {
+        let library = Library(source: Elsewhere(try path(address), topics(topic(1))))
+        let spor = try path("/basliklar/kanal/spor")
+        await #expect(throws: PageError.notFound) { try await library.channelPage(at: spor) }
+    }
+
+    @Test(arguments: ["/basliklar/m/kanal/spor", "/basliklar/kanal/sporlar?p=2"])
+    func anAnswerFromAnotherChannelAddressIsRead(_ address: String) async throws {
+        let library = Library(source: Elsewhere(try path(address), topics(topic(1))))
+        #expect(try await library.channelPage(at: try path("/basliklar/kanal/spor")).topics.count == 1)
+    }
+
+    @Test func aPageThatBringsNothingNewIsTheLast() throws {
+        func page(_ items: String, _ number: Int) throws -> ChannelPage {
+            try PageParser.channelPage(in: topics(items, more: "/basliklar/kanal/spor?p=\(number)"))
+        }
+        var all = try page(topic(1) + topic(2), 2)
+        all.add(try page(topic(1) + topic(2), 3))
+        #expect(all.next == nil)
+        #expect(all.topics.count == 2)
+        all = try page(topic(1), 2)
+        all.add(try page(topic(2), 3))
+        #expect(all.next?.value == "/basliklar/kanal/spor?p=3")
+        all.add(try page(topic(2, "2026-10-11") + topic(1), 4))
+        #expect(all.next == nil)
+    }
+
     @Test func pinnedComeFirstThenTheOthersInTurkishOrder() throws {
         let names = [
             "#zaman", "#üzüm", "#uzay", "#şehir", "#spor", "#öykü", "#oyun", "#istatistik", "#ilişkiler",

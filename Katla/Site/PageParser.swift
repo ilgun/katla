@@ -38,7 +38,7 @@ enum PageParser {
             guard let link = item.at_xpath("./h3/a[@href]"),
                   let path = link["href"].flatMap(SitePath.init(href:)), path.isChannel,
                   let name = link.text?.collapsingWhitespace, !name.isEmpty,
-                  seen.insert(path).inserted
+                  seen.insert(path.channelKey).inserted
             else { return nil }
             return Channel(name: name, description: item.at_xpath("./p")?.text?.collapsingWhitespace ?? "", path: path)
         }

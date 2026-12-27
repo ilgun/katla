@@ -7,22 +7,22 @@ struct Channel: Identifiable, Hashable {
     /// Empty where the site gives none.
     let description: String
     /// The address the site gave. It is not the name ("#yeme-içme" is at ".../yeme%20icme"), and it
-    /// is what makes two channels the same.
+    /// is what makes two channels the same, in either of its two forms.
     let path: SitePath
 
-    var id: SitePath { path }
+    var id: SitePath { path.channelKey }
 
     /// Where the site lists its channels.
     static let listPath = SitePath(href: "/kanallar")!
 
     /// The order of the channel screen: the pinned ones in the reader's order, then the others in
     /// Turkish alphabetical order, every channel once. A pin the site no longer lists stays; where
-    /// it does list one, its name and description are the ones shown.
+    /// it does list one, its name, description and address are the ones used.
     static func ordered(pinned: [Channel], listed: [Channel]) -> (pinned: [Channel], others: [Channel]) {
-        let byPath = Dictionary(listed.map { ($0.path, $0) }, uniquingKeysWith: { first, _ in first })
+        let byPath = Dictionary(listed.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         var seen = Set<SitePath>()
-        let first = pinned.filter { seen.insert($0.path).inserted }.map { byPath[$0.path] ?? $0 }
-        let rest = listed.filter { seen.insert($0.path).inserted }.sorted(by: precedes)
+        let first = pinned.filter { seen.insert($0.id).inserted }.map { byPath[$0.id] ?? $0 }
+        let rest = listed.filter { seen.insert($0.id).inserted }.sorted(by: precedes)
         return (first, rest)
     }
 
@@ -46,13 +46,16 @@ struct ChannelPage {
         self.next = next
     }
 
-    /// Adds the page that was at `next`. Whether it holds only its own topics or all so far is not
-    /// known, so a topic that is already there stays where it is and does not come again.
+    /// Adds the page that was at `next`. A page that brings nothing new is the last one, whatever
+    /// it links to, or a site that always offers one more would be asked for ever.
+    /// Whether a page holds only its own topics or all so far is not known, so a topic that is
+    /// already there stays where it is and does not come again.
     mutating func add(_ page: ChannelPage) {
         var seen = Set(topics.map(Self.key))
-        topics += page.topics.filter { seen.insert(Self.key($0)).inserted }
+        let new = page.topics.filter { seen.insert(Self.key($0)).inserted }
+        topics += new
         if let next { added.insert(next) }
-        next = page.next.flatMap { added.contains($0) ? nil : $0 }
+        next = new.isEmpty ? nil : page.next.flatMap { added.contains($0) ? nil : $0 }
     }
 
     /// A topic is the same one whatever filter its link carries, such as "?day=".

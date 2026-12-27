@@ -19,7 +19,7 @@ final class PinList {
             guard let pin = item as? [String: Any],
                   let name = pin["name"] as? String, !name.isEmpty,
                   let path = (pin["address"] as? String).flatMap(SitePath.init(href:)), path.isChannel,
-                  seen.insert(path).inserted
+                  seen.insert(path.channelKey).inserted
             else { return nil }
             return Channel(name: name, description: pin["description"] as? String ?? "", path: path)
         }
@@ -39,7 +39,7 @@ final class PinList {
     }
 
     func contains(_ channel: Channel) -> Bool {
-        channels.contains { $0.path == channel.path }
+        channels.contains { $0.id == channel.id }
     }
 
     /// At the end. A channel that is pinned already stays where it is.
@@ -51,7 +51,7 @@ final class PinList {
 
     func unpin(_ channel: Channel) {
         guard contains(channel) else { return }
-        channels.removeAll { $0.path == channel.path }
+        channels.removeAll { $0.id == channel.id }
         store()
     }
 
@@ -71,8 +71,8 @@ final class PinList {
         swap(channel, with: 1)
     }
 
-    /// Takes over what the site now calls the pinned channels. Their places are kept, and so is a
-    /// pin the site no longer lists.
+    /// Takes over what the site now calls the pinned channels and where it now has them. Their places
+    /// are kept, and so is a pin the site no longer lists.
     func update(from listed: [Channel]) {
         let updated = Channel.ordered(pinned: channels, listed: listed).pinned
         guard updated != channels else { return }
@@ -81,7 +81,7 @@ final class PinList {
     }
 
     private func swap(_ channel: Channel, with step: Int) {
-        guard let index = channels.firstIndex(where: { $0.path == channel.path }),
+        guard let index = channels.firstIndex(where: { $0.id == channel.id }),
               channels.indices.contains(index + step)
         else { return }
         channels.swapAt(index, index + step)

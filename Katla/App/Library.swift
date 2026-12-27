@@ -37,8 +37,12 @@ final class Library {
     }
 
     /// The first page is at the channel's own address, each later one at the `next` before it.
+    /// An answer from anywhere but a channel is not shown under this one's name. Which channel is not
+    /// asked: the site may rename or respell an address.
     func channelPage(at path: SitePath) async throws -> ChannelPage {
-        try PageParser.channelPage(in: await source.page(at: path).html)
+        let page = try await source.page(at: path)
+        guard page.path.isChannel else { throw PageError.notFound }
+        return try PageParser.channelPage(in: page.html)
     }
 
     func search(_ term: String) async throws -> SearchResults {
