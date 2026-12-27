@@ -192,6 +192,8 @@ struct RootView: View {
           }
           // Padding and not a safe area: a list's rows run on into a safe area, and can be pressed there.
           .padding(.trailing, clear)
+          // Else the column's own material shows in what the padding leaves.
+          .background(Palette.background.ignoresSafeArea())
           .navigationSplitViewColumnWidth(min: half ?? 260, ideal: half ?? 312, max: half ?? 380)
         } detail: {
             NavigationStack(path: topicRoutes) {
@@ -211,6 +213,7 @@ struct RootView: View {
                 }
             }
             .padding(.leading, clear)
+            .background(Palette.background.ignoresSafeArea())
         }
         .navigationSplitViewStyle(.balanced)
     }
