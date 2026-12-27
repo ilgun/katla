@@ -187,18 +187,13 @@ struct RootView: View {
                         tabItems
                     }
                 }
-                .navigationDestination(for: ReaderState.Panel.self) { PanelScreen(panel: $0) }
+                .navigationDestination(for: ReaderState.Panel.self) { panel in
+                    PanelScreen(panel: panel)
+                        // A line of its own: what is pushed lies over the one of the stack.
+                        .overlay(alignment: .trailing) { if isOpen { ColumnLine() } }
+                }
           }
-          // The system draws no line between the columns on this background. Over the whole stack,
-          // so the settings, the search and the saved topics have it too.
-          .overlay(alignment: .trailing) {
-              if isOpen {
-                  Palette.separator
-                      .frame(width: 1)
-                      .ignoresSafeArea(edges: .vertical)
-                      .allowsHitTesting(false)
-              }
-          }
+          .overlay(alignment: .trailing) { if isOpen { ColumnLine() } }
           // Wider with four lists, so that no word is cut.
           .navigationSplitViewColumnWidth(min: 260, ideal: account.feeds.count > 3 ? 348 : 312, max: 380)
         } detail: {
@@ -416,6 +411,16 @@ private struct ReadingScreen: View {
         } else {
             TopicScreen(screen: screen)
         }
+    }
+}
+
+/// Between the columns, where the system draws no line on this background.
+private struct ColumnLine: View {
+    var body: some View {
+        Palette.separator
+            .frame(width: 1)
+            .ignoresSafeArea(edges: .vertical)
+            .allowsHitTesting(false)
     }
 }
 
