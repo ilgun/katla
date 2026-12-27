@@ -46,7 +46,12 @@ build() {
 }
 
 unit() {
-  tests unit "✔|✘|Test run" -skip-testing:KatlaUITests
+  tests unit "✔|✘|Test run" -skip-testing:KatlaUITests || return
+  # A test that stood still for ten minutes passed all the same (run 52169968109).
+  if grep -E "✔ Test [^ ]+\(.* passed after [0-9]{3,}\." "$out/unit.log"; then
+    echo "error: this unit test took far too long"
+    return 1
+  fi
 }
 
 load() { sysctl -n vm.loadavg | awk '{ print $2 }'; }

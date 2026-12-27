@@ -355,6 +355,12 @@ struct SignInTests {
         try await wait { page.webView.url != nil }
     }
 
+    /// Screen Time's record of visits, which only a registered browser may delete.
+    @Test func aSignOutLeavesOnlyWhatItMayNotDelete() {
+        let left = WKWebsiteDataStore.allWebsiteDataTypes().subtracting(WebSession.siteDataTypes)
+        #expect(left == [WKWebsiteDataTypeScreenTime])
+    }
+
     @Test func removingTheSitesDataTakesItsCookies() async throws {
         let store = WKWebsiteDataStore.nonPersistent()
         let cookie = try #require(HTTPCookie(properties: [

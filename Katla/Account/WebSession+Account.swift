@@ -69,9 +69,14 @@ extension WebSession: AccountSite {
         }
     }
 
+    /// Everything a site can leave, without Screen Time's record of visits. The system lets only
+    /// registered browsers delete that one, and each request holds a thread of Swift's pool until
+    /// that service has started.
+    static let siteDataTypes = WKWebsiteDataStore.allWebsiteDataTypes().subtracting([WKWebsiteDataTypeScreenTime])
+
     /// The store is this app's own and holds only what the site's pages left, so all of it goes,
     /// without reading any of it.
     static func removeSiteData(from store: WKWebsiteDataStore) async {
-        await store.removeData(ofTypes: WKWebsiteDataStore.allWebsiteDataTypes(), modifiedSince: .distantPast)
+        await store.removeData(ofTypes: siteDataTypes, modifiedSince: .distantPast)
     }
 }

@@ -402,7 +402,7 @@ build and the pictures in every pose.
 ### Not checked
 
 - A real phone and the live site: what a second page or an empty channel looks like there.
-- VoiceOver and very large text: the owner needs neither.
+- VoiceOver and very large text: not part of this version.
 - Pulling to refresh in an empty channel.
 
 ### Choices made
@@ -462,6 +462,9 @@ Part of section 12: signing in and out. olay and following are in part 2 below.
   launch when a name is stored, and after the sign-in page has led elsewhere.
 - Signing out asks the site for at most 5 seconds, then removes all website data. A mark is kept from
   the tap until the data is gone, and the next launch finishes what was cut short.
+- Screen Time's record of visits is not asked to be removed: the system refuses that to an app that is
+  not a registered browser. Each request also holds one of the app's threads until that service has
+  started. On the check's Macs, with three cores, the unit tests stood still for ten minutes over it.
 - The site's check lies over the sign-in page, and its stand-in in debug builds now stays hidden for
   requests that must not ask.
 - Under the keyboard nothing on the sign-in page moves: the page keeps its height, the field being
