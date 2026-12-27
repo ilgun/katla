@@ -6,7 +6,7 @@ import Foundation
 final class SampleSource: PageSource {
     /// A state to hold the app in for a picture or a test: "list-loading", "list-failed", "loading",
     /// "failed" or "empty". A channel's topics are a list; the channels themselves have
-    /// "channels-loading" and "channels-failed".
+    /// "channels-loading" and "channels-failed", and "channels-long" for more than fit a screen.
     private let state: String?
 
     init(state: String? = nil) {
@@ -27,7 +27,11 @@ final class SampleSource: PageSource {
             return SourcePage(path: path, html: html)
         default: break
         }
-        if isChannels { return SourcePage(path: path, html: Self.channelsHTML) }
+        if isChannels {
+            // With 21 more, which sort after the others, the list is about as long as the site's.
+            let more = state == "channels-long" ? Self.moreChannels : []
+            return SourcePage(path: path, html: Self.channelsHTML(Self.channels + more))
+        }
         if path.isChannel { return SourcePage(path: path, html: try Self.channelHTML(at: path)) }
         if path.value.hasPrefix("/autocomplete/query") {
             return SourcePage(path: path, html: Self.completions(for: path))
@@ -148,7 +152,13 @@ final class SampleSource: PageSource {
     static let pinned = ["#spor", "#teknoloji", "#bilim", "#edebiyat", "#yemek-içmek"]
         .compactMap { name in channels.first { $0.name == name } }
 
-    private static let channelsHTML = #"<ul id="channel-follow-list" data-login-url="/giris">"# + channels.map {
+    private static let moreChannels = (1...21).map { number in
+        let name = "zz-deneme-\(number < 10 ? "0" : "")\(number)"
+        return Channel(name: "#" + name, description: "deneme kanalı", path: SitePath(href: "/basliklar/kanal/" + name)!)
+    }
+
+    private static func channelsHTML(_ channels: [Channel]) -> String {
+        #"<ul id="channel-follow-list" data-login-url="/giris">"# + channels.map {
         """
         <li>
           <button type="button" class="channel-button" data-follow-url="" data-followed="false">takip et</button>
@@ -156,7 +166,8 @@ final class SampleSource: PageSource {
           <p>\($0.description)</p>
         </li>
         """
-    }.joined() + "</ul>"
+        }.joined() + "</ul>"
+    }
 
     /// #teknoloji is design/screens/channel.png and #seyahat is channel-empty.png. #spor has two
     /// pages, with rows the site gives no number, and one topic that is on both.
