@@ -210,40 +210,41 @@ private struct PinOrder: View {
 
     var body: some View {
         List {
-            PinnedLabel {
-                LabelButton("Bitti") { reader.isSortingPins = false }
-            }
-            .plainRow(trailing: 0)
-            ForEach(pins.channels) { channel in
-                ChannelText(channel: channel)
-                    .accessibilityElement(children: .combine)
-                    .accessibilityIdentifier("channel:\(channel.name)")
-                    .accessibilityActions {
-                        if channel.id != pins.channels.first?.id {
-                            Button("Yukarı taşı") { pins.moveUp(channel) }
+            Section {
+                ForEach(pins.channels) { channel in
+                    ChannelText(channel: channel)
+                        .accessibilityElement(children: .combine)
+                        .accessibilityIdentifier("channel:\(channel.name)")
+                        .accessibilityActions {
+                            if channel.id != pins.channels.first?.id {
+                                Button("Yukarı taşı") { pins.moveUp(channel) }
+                            }
+                            if channel.id != pins.channels.last?.id {
+                                Button("Aşağı taşı") { pins.moveDown(channel) }
+                            }
                         }
-                        if channel.id != pins.channels.last?.id {
-                            Button("Aşağı taşı") { pins.moveDown(channel) }
-                        }
-                    }
-                    .plainRow()
+                        .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20))
+                        .listRowSeparator(.hidden)
+                        .listRowBackground(Palette.background)
+                }
+                .onMove { pins.move(fromOffsets: $0, toOffset: $1) }
+            } header: {
+                // The list's own header. As a row, or above the list, it was a place where a channel
+                // dragged a little too far up could not be let go: it jumped back.
+                PinnedLabel {
+                    LabelButton("Bitti") { reader.isSortingPins = false }
+                }
+                .textCase(nil)
+                .background(Palette.background)
+                .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 0))
             }
-            .onMove { pins.move(fromOffsets: $0, toOffset: $1) }
+            .listSectionSeparator(.hidden)
         }
         .listStyle(.plain)
-        .environment(\.defaultMinListRowHeight, 44)
         .environment(\.editMode, .constant(.active))
         .scrollContentBackground(.hidden)
         // The system puts its handles at the list's own edge; this brings them in line with the rest.
         .padding(.trailing, 20)
-    }
-}
-
-private extension View {
-    func plainRow(trailing: CGFloat = 20) -> some View {
-        listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: trailing))
-            .listRowSeparator(.hidden)
-            .listRowBackground(Palette.background)
     }
 }
 

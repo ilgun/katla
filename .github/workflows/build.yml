@@ -13,8 +13,8 @@ jobs:
   build:
     name: ${{ matrix.part }}
     runs-on: xcode-27
-    # The folds part poses the phone many times over, each pose a switch of displays.
-    timeout-minutes: ${{ matrix.part == 'folds' && 90 || 60 }}
+    # Every part folds the phone or takes pictures, each pose a slow switch of displays.
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
@@ -52,7 +52,11 @@ jobs:
         run: ci/run.sh folds "ReadingTests TargetSizeTests/testOpen"
       - name: Folding while reading, and every pose
         if: matrix.part == 'folds'
-        run: ci/run.sh folds "FoldTests PoseTests ChannelFoldTests ChannelsScreenTests/testOpenAndFolded"
+        run: ci/run.sh folds "FoldTests PoseTests"
+      # In the part with the most time left: the folds part took over an hour with these.
+      - name: Folding in a channel
+        if: ${{ !cancelled() && matrix.part == 'tests' }}
+        run: ci/run.sh folds "ChannelFoldTests ChannelsScreenTests/testOpenAndFolded"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

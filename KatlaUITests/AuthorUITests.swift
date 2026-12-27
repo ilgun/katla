@@ -27,10 +27,8 @@ final class AuthorUITests: XCTestCase {
         app.buttons["Engeli kaldır"].tap()
         XCTAssertTrue(app.staticTexts["pazar günü sesini kısıp açık bıraktığın tek yayın."].waitForExistence(timeout: 10))
 
-        swipeBack(window)
-        XCTAssertTrue(app.buttons["Sayfaya git"].waitForExistence(timeout: 10), "Back did not reach the topic")
-        swipeBack(window)
-        XCTAssertTrue(app.staticTexts.matching(identifier: "topic:formula 1").firstMatch.waitForExistence(timeout: 10))
+        swipeBack(window, to: app.buttons["Sayfaya git"], "the topic")
+        swipeBack(window, to: app.staticTexts.matching(identifier: "topic:formula 1").firstMatch, "the list")
 
         app.buttons["Ara"].firstMatch.tap()
         let field = app.textFields.firstMatch
@@ -42,16 +40,24 @@ final class AuthorUITests: XCTestCase {
         attach("search-authors")
         author.tap()
         XCTAssertTrue(app.buttons["Engelle"].waitForExistence(timeout: 10))
-        swipeBack(window)
-        XCTAssertTrue(author.waitForExistence(timeout: 10), "Back did not reach the results")
+        swipeBack(window, to: author, "the results")
     }
 
+    /// What is tested here is where going back leads; that one swipe is enough is BackSwipeTests' matter.
+    /// This class is the first on a Mac that has just started. In two checks the system began to go
+    /// back and cancelled within 0.1 s: the half second of the drag reached the app in one go. So a
+    /// swipe that did not take is made once more, and said.
     @MainActor
-    private func swipeBack(_ window: XCUIElement) {
-        let from = window.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.45))
-        from.press(forDuration: 0, thenDragTo: from.withOffset(CGVector(dx: 270, dy: 0)),
-                   withVelocity: .default, thenHoldForDuration: 0)
-        Thread.sleep(forTimeInterval: 1)
+    private func swipeBack(_ window: XCUIElement, to place: XCUIElement, _ name: String) {
+        for attempt in 1...2 {
+            let from = window.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.45))
+            from.press(forDuration: 0, thenDragTo: from.withOffset(CGVector(dx: 270, dy: 0)),
+                       withVelocity: .default, thenHoldForDuration: 0)
+            Thread.sleep(forTimeInterval: 1)
+            if place.waitForExistence(timeout: 10) { return }
+            print("back swipe AUTHOR swipe \(attempt) did not reach \(name)")
+        }
+        XCTFail("Back did not reach \(name)")
     }
 
     @MainActor
