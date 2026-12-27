@@ -214,7 +214,6 @@ pose() { # open | close | turn | upright | half | flat
     upright) hinge orient portrait ;;
     half) hinge half && echo "hinge reads $(hinge get)" ;;
     flat) hinge open && echo "hinge reads $(hinge get)" ;;
-    angle) hinge get > "$TEST_RUNNER_FOLD_DIR/angle" ;;
     *) return 1 ;;
   esac
 }
@@ -275,7 +274,6 @@ shots() {
   start -sample; shoot open-list
   states open
   start -sample -open-first; shoot open-topic
-  hinge half --wait; shoot half-topic
 }
 
 release() {
