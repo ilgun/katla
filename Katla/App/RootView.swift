@@ -130,7 +130,7 @@ struct RootView: View {
                 .presentationPlacement(hasTwoColumns ? .trailing : .automatic)
         case .signIn:
             SignInSheet()
-                .presentationDetents([.height(420), .large])
+                .presentationDetents([.height(360), .large])
                 .presentationPlacement(hasTwoColumns ? .trailing : .automatic)
         }
     }

@@ -20,7 +20,8 @@ struct SiteScreen<Caption: View>: View {
                 content(pageHeight: nil)
             }
         }
-        .background(Palette.background)
+        // All of it, so that nothing shows through under the keyboard.
+        .background { Palette.background.ignoresSafeArea() }
     }
 
     private func content(pageHeight: CGFloat?) -> some View {
@@ -76,5 +77,8 @@ struct SignInScreen: View {
                 }
             }
         }
+        // With the keyboard over half the closed phone, a page that made room for it would be a
+        // strip. It stays as tall as it was and scrolls the field into view itself, as in Safari.
+        .ignoresSafeArea(.keyboard)
     }
 }
