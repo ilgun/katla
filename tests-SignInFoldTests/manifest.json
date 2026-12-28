@@ -1,0 +1,134 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "5A9EEF21-3ED4-4C7A-B605-8B6D4364F808",
+        "deviceName" : "iPhone Duo (hinge)",
+        "exportedFileName" : "C03B321F-E946-4605-BD10-A61183DF5B71.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "sign-out-open-1_0_32893BB7-0DCE-4CD7-8BA8-D3EAC37AD819.png",
+        "timestamp" : 1798419881.657
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "5A9EEF21-3ED4-4C7A-B605-8B6D4364F808",
+        "deviceName" : "iPhone Duo (hinge)",
+        "exportedFileName" : "F6C6FE61-511B-42F6-B16E-D224E1AD68BB.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "sign-out-open-0_0_5BE04C09-79D0-46B7-8348-244F29F6B066.png",
+        "timestamp" : 1798419881.256
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "5A9EEF21-3ED4-4C7A-B605-8B6D4364F808",
+        "deviceName" : "iPhone Duo (hinge)",
+        "exportedFileName" : "70A56F0E-6658-43AA-8FCA-C5C742D9DE18.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "account-signed-in-open-1_0_0C1D0ED0-4A4F-4B83-97F2-D5ACE3432345.png",
+        "timestamp" : 1798419877.876
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "5A9EEF21-3ED4-4C7A-B605-8B6D4364F808",
+        "deviceName" : "iPhone Duo (hinge)",
+        "exportedFileName" : "89AECEA5-C741-4033-9441-E144718ED617.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "account-signed-in-open-0_0_78924C69-0DF2-476C-9356-B1E436AC8AAF.png",
+        "timestamp" : 1798419877.562
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "5A9EEF21-3ED4-4C7A-B605-8B6D4364F808",
+        "deviceName" : "iPhone Duo (hinge)",
+        "exportedFileName" : "17AEBE79-595D-471A-BF1E-830BCC466447.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "sign-in-page-keyboard-1_0_926C9036-003E-45C0-99FA-582596491F88.png",
+        "timestamp" : 1798419873.994
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "5A9EEF21-3ED4-4C7A-B605-8B6D4364F808",
+        "deviceName" : "iPhone Duo (hinge)",
+        "exportedFileName" : "400495D3-9209-4DD6-8994-1280679A07FB.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "sign-in-page-keyboard-0_0_0E808286-0865-4F78-93C6-314BB6CCD80E.png",
+        "timestamp" : 1798419873.599
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "5A9EEF21-3ED4-4C7A-B605-8B6D4364F808",
+        "deviceName" : "iPhone Duo (hinge)",
+        "exportedFileName" : "F73B2E9F-18C6-420D-A006-E83D25652940.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "sign-in-page-close-1_0_86367D1E-844C-42A3-9191-6265CA7BC00F.png",
+        "timestamp" : 1798419853.226
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "5A9EEF21-3ED4-4C7A-B605-8B6D4364F808",
+        "deviceName" : "iPhone Duo (hinge)",
+        "exportedFileName" : "975824D0-DAFF-4D61-9CCA-C5382F1430D1.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "sign-in-page-close-0_0_98BF8B1F-D9FC-42A3-9475-2E4DEED51B07.png",
+        "timestamp" : 1798419852.927
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "5A9EEF21-3ED4-4C7A-B605-8B6D4364F808",
+        "deviceName" : "iPhone Duo (hinge)",
+        "exportedFileName" : "14D0E653-88D6-42F9-B762-9FA4637AA512.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "sign-in-page-open-1_0_A6DF08FD-C2B7-4236-8FBC-0A59E90DEE99.png",
+        "timestamp" : 1798419838.419
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "5A9EEF21-3ED4-4C7A-B605-8B6D4364F808",
+        "deviceName" : "iPhone Duo (hinge)",
+        "exportedFileName" : "99636E9B-9C5C-4011-826B-8050D997DFD4.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "sign-in-page-open-0_0_B14BFFEE-7447-4050-8231-0AC762CEE09E.png",
+        "timestamp" : 1798419838.037
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "5A9EEF21-3ED4-4C7A-B605-8B6D4364F808",
+        "deviceName" : "iPhone Duo (hinge)",
+        "exportedFileName" : "3BD1BD6A-B9EB-49AD-B892-89D2769F4004.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "sign-in-open-1_0_073C00C7-A11E-4D30-BDC9-2D8E3843FCE4.png",
+        "timestamp" : 1798419769.968
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "5A9EEF21-3ED4-4C7A-B605-8B6D4364F808",
+        "deviceName" : "iPhone Duo (hinge)",
+        "exportedFileName" : "39C2FC28-771E-4EEA-8E51-E6057F7DA24A.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "sign-in-open-0_0_ED8BFA30-4145-4CEF-880F-15D3F17E6BA8.png",
+        "timestamp" : 1798419769.489
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "5A9EEF21-3ED4-4C7A-B605-8B6D4364F808",
+        "deviceName" : "iPhone Duo (hinge)",
+        "exportedFileName" : "81051A8D-9344-481B-BC52-905272F7D3F1.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "account-open-1_0_2AE63825-BDCA-4CDD-A24A-01D51793D3CB.png",
+        "timestamp" : 1798419765.643
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "5A9EEF21-3ED4-4C7A-B605-8B6D4364F808",
+        "deviceName" : "iPhone Duo (hinge)",
+        "exportedFileName" : "D894479C-B439-4478-AB1C-592C7A6CB30B.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "account-open-0_0_0C3CB428-FE04-44C0-BE7B-034DC7D0A423.png",
+        "timestamp" : 1798419765.22
+      }
+    ],
+    "testIdentifier" : "SignInFoldTests/testWhatWasTypedAndThePlaceSurviveFolding()",
+    "testIdentifierURL" : "test://com.apple.xcode/Katla/KatlaUITests/SignInFoldTests/testWhatWasTypedAndThePlaceSurviveFolding"
+  }
+]

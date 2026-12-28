@@ -1,0 +1,216 @@
+Command line invocation:
+    /Applications/Xcode_27.1.app/Contents/Developer/usr/bin/xcodebuild test-without-building -destination id=5A9EEF21-3ED4-4C7A-B605-8B6D4364F808 -derivedDataPath /Users/runner/work/_temp/derived -parallel-testing-enabled NO -collect-test-diagnostics never -resultBundlePath /Users/runner/work/_temp/out.z9AR6h/ui-OlayFoldTests.xcresult "-only-testing:KatlaUITests/OlayFoldTests" -project Katla.xcodeproj -scheme Katla CODE_SIGNING_ALLOWED=NO
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  Kanna: https://github.com/tid-kijyun/Kanna @ 6.1.0
+
+Writing result bundle at path:
+	/Users/runner/work/_temp/out.z9AR6h/ui-OlayFoldTests.xcresult
+
+2026-12-28 01:07:20.088 xcodebuild[31594:325183] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-28 01:07:20.088 xcodebuild[31594:325183] [MT] IDESchemeActionDeviceRecord: versionAndBuild = 27.2 (24B91016s), error = invalidDigitCount(91016).
+2026-12-28 01:07:26.307711+0000 KatlaUITests-Runner[33010:328620] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-28 01:07:35.311.
+Test Suite 'KatlaUITests.xctest' started at 2026-12-28 01:07:35.313.
+Test Suite 'OlayFoldTests' started at 2026-12-28 01:07:35.314.
+Test Case '-[KatlaUITests.OlayFoldTests testSigningInOnTheOpenPhoneKeepsThePlace]' started.
+    t =     0.02s Start Test at 2026-12-28 01:07:35.331
+    t =     0.20s Set Up
+    t =     0.22s Open io.github.ilgun.katla
+    t =     0.23s     Launch io.github.ilgun.katla
+2026-12-28 01:07:36.606 xcodebuild[31594:325183] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-28 01:07:36.607 xcodebuild[31594:325183] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-12-28 01:07:36.743 xcodebuild[31594:325183] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-28 01:07:36.744 xcodebuild[31594:325183] [MT] IDESchemeActionDeviceRecord: versionAndBuild = 27.2 (24B91016s), error = invalidDigitCount(91016).
+    t =     3.76s         Setting up automation session
+objc[33010]: Class UIAccessibilityLoaderWebShared is implemented in both /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.pkA1rc/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x108aec310) and /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.pkA1rc/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x108bb8398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =    11.47s         Wait for io.github.ilgun.katla to idle
+    t =    14.31s Find the Window (First Match)
+    t =    14.43s Find the Window (First Match)
+    t =    26.17s Interface orientation changed to Landscape Left
+    t =    26.20s Find the Window at {{0.0, 0.0}, {466.0, 678.0}}
+    t =    26.24s Find the Window at {{0.0, -0.0}, {951.0, 669.0}}
+    t =    26.26s Waiting 30.0s for "topic:formula 1" StaticText to exist
+    t =    27.29s     Checking `Expect predicate `existsNoRetry == 1` for object "topic:formula 1" StaticText`
+    t =    27.29s         Checking existence of `"topic:formula 1" StaticText`
+    t =    27.79s Checking existence of `"topic:kütüphanede uyuyakalmak" StaticText`
+    t =    28.21s Find the "topic:kütüphanede uyuyakalmak" StaticText
+    t =    28.63s Checking existence of `"topic:kütüphanede uyuyakalmak" StaticText`
+    t =    29.15s Find the "topic:kütüphanede uyuyakalmak" StaticText
+    t =    29.60s Checking existence of `"topic:kütüphanede uyuyakalmak" StaticText`
+    t =    30.05s Find the "topic:kütüphanede uyuyakalmak" StaticText
+    t =    30.48s Checking existence of `"topic:kütüphanede uyuyakalmak" StaticText`
+    t =    30.79s Find the "topic:kütüphanede uyuyakalmak" StaticText
+    t =    31.10s Checking existence of `"topic:kütüphanede uyuyakalmak" StaticText`
+    t =    31.38s Find the "topic:kütüphanede uyuyakalmak" StaticText
+    t =    31.73s Checking existence of `"topic:kütüphanede uyuyakalmak" StaticText`
+    t =    32.44s Find the "topic:kütüphanede uyuyakalmak" StaticText
+    t =    32.72s Checking existence of `"topic:kütüphanede uyuyakalmak" StaticText`
+    t =    33.09s Find the "topic:kütüphanede uyuyakalmak" StaticText
+    t =    33.39s Checking existence of `"topic:kütüphanede uyuyakalmak" StaticText`
+    t =    33.70s Find the "topic:kütüphanede uyuyakalmak" StaticText
+    t =    34.06s Checking existence of `"topic:kütüphanede uyuyakalmak" StaticText`
+    t =    34.41s Find the "topic:kütüphanede uyuyakalmak" StaticText
+    t =    34.79s Checking existence of `"topic:kütüphanede uyuyakalmak" StaticText`
+    t =    35.22s Find the "topic:kütüphanede uyuyakalmak" StaticText
+    t =    35.65s Checking existence of `"topic:kütüphanede uyuyakalmak" StaticText`
+    t =    36.35s Find the "topic:kütüphanede uyuyakalmak" StaticText
+    t =    36.57s Checking existence of `"topic:kütüphanede uyuyakalmak" StaticText`
+    t =    36.80s Find the "topic:kütüphanede uyuyakalmak" StaticText
+    t =    37.09s Tap "topic:kütüphanede uyuyakalmak" StaticText
+    t =    37.09s     Wait for io.github.ilgun.katla to idle
+    t =    37.10s     Find the "topic:kütüphanede uyuyakalmak" StaticText
+    t =    37.30s     Check for interrupting elements affecting "topic:kütüphanede uyuyakalmak" StaticText
+    t =    37.39s         Wait for com.apple.springboard to idle
+    t =    37.55s     Synthesize event
+    t =    37.90s     Wait for io.github.ilgun.katla to idle
+    t =    38.40s Waiting 30.0s for StaticText (First Match) to exist
+    t =    39.40s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    39.40s         Checking existence of `StaticText (First Match)`
+    t =    39.51s Find the StaticText (First Match)
+    t =    39.63s Waiting 30.0s for "okuma salonu" Link to exist
+    t =    40.67s     Checking `Expect predicate `existsNoRetry == 1` for object "okuma salonu" Link`
+    t =    40.67s         Checking existence of `"okuma salonu" Link`
+    t =    40.83s Find the "okuma salonu" Link
+    t =    41.06s Press Window (First Match)[0.60, 0.75] for 0.1 seconds, then drag to Window (First Match)[0.60, 0.75] -> (0.0, -250.0) with velocity of 250.00 pixels per second, and then hold for 0.5 seconds 
+    t =    41.06s     Wait for io.github.ilgun.katla to idle
+    t =    41.07s     Find the Window (First Match)
+    t =    41.10s     Check for interrupting elements affecting Window
+    t =    41.21s         Wait for com.apple.springboard to idle
+    t =    41.32s     Synthesize event
+    t =    41.32s         Find the Window at {{0.0, -0.0}, {951.0, 669.0}}
+    t =    41.34s         Find the Window at {{0.0, -0.0}, {951.0, 669.0}}
+    t =    41.38s         Find the Window at {{0.0, -0.0}, {951.0, 669.0}}
+    t =    41.40s         Find the Window at {{0.0, -0.0}, {951.0, 669.0}}
+    t =    41.43s         Find the Window at {{0.0, -0.0}, {951.0, 669.0}}
+    t =    43.24s     Wait for io.github.ilgun.katla to idle
+    t =    43.25s Find the "https://eksisozluk.com/?q=uyku" Link
+    t =    43.44s Press Window at {{0.0, -0.0}, {951.0, 669.0}}[0.60, 0.75] for 0.1 seconds, then drag to Window at {{0.0, -0.0}, {951.0, 669.0}}[0.60, 0.75] -> (0.0, -241.3) with velocity of 250.00 pixels per second, and then hold for 0.5 seconds 
+    t =    43.44s     Wait for io.github.ilgun.katla to idle
+    t =    43.44s     Find the Window at {{0.0, -0.0}, {951.0, 669.0}}
+    t =    43.46s     Check for interrupting elements affecting Window
+    t =    43.54s         Wait for com.apple.springboard to idle
+    t =    43.66s     Synthesize event
+    t =    43.66s         Find the Window at {{0.0, -0.0}, {951.0, 669.0}}
+    t =    43.70s         Find the Window at {{0.0, -0.0}, {951.0, 669.0}}
+    t =    43.73s         Find the Window at {{0.0, -0.0}, {951.0, 669.0}}
+    t =    43.76s         Find the Window at {{0.0, -0.0}, {951.0, 669.0}}
+    t =    43.79s         Find the Window at {{0.0, -0.0}, {951.0, 669.0}}
+    t =    45.58s     Wait for io.github.ilgun.katla to idle
+    t =    45.59s Find the "https://eksisozluk.com/?q=uyku" Link
+    t =    45.80s Find the "https://eksisozluk.com/?q=uyku" Link
+    t =    46.00s Find the "https://eksisozluk.com/?q=uyku" Link
+    t =    46.23s Find the "topic:kütüphanede uyuyakalmak" StaticText
+    t =    46.57s Tap "Daha Fazla" Button
+    t =    46.57s     Wait for io.github.ilgun.katla to idle
+    t =    46.58s     Find the "Daha Fazla" Button
+    t =    46.77s     Check for interrupting elements affecting "BottomOverflowBarButtonItem" Button
+    t =    46.85s         Wait for com.apple.springboard to idle
+    t =    46.95s     Synthesize event
+    t =    47.29s     Wait for io.github.ilgun.katla to idle
+    t =    47.92s Tap "Başlığı takip et" Button
+    t =    47.92s     Wait for io.github.ilgun.katla to idle
+    t =    47.93s     Find the "Başlığı takip et" Button
+    t =    48.32s     Check for interrupting elements affecting "Başlığı takip et" Button
+    t =    48.56s         Wait for com.apple.springboard to idle
+    t =    48.65s     Synthesize event
+    t =    49.01s     Wait for io.github.ilgun.katla to idle
+    t =    49.29s Waiting 10.0s for "Siteye geç" Button to exist
+    t =    50.32s     Checking `Expect predicate `existsNoRetry == 1` for object "Siteye geç" Button`
+    t =    50.32s         Checking existence of `"Siteye geç" Button`
+    t =    51.79s Added attachment named 'follow-signed-out-open-0'
+    t =    52.19s Added attachment named 'follow-signed-out-open-1'
+    t =    52.19s Tap "Siteye geç" Button
+    t =    52.19s     Wait for io.github.ilgun.katla to idle
+    t =    52.20s     Find the "Siteye geç" Button
+    t =    52.37s     Check for interrupting elements affecting "Siteye geç" Button
+    t =    52.53s         Wait for com.apple.springboard to idle
+    t =    52.65s     Synthesize event
+    t =    52.98s     Wait for io.github.ilgun.katla to idle
+    t =    53.87s Waiting 30.0s for TextField (First Match) to exist
+    t =    54.94s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    54.94s         Checking existence of `TextField (First Match)`
+    t =    55.46s         Capturing element debug description
+    t =    55.88s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    55.88s         Checking existence of `TextField (First Match)`
+    t =    56.42s         Capturing element debug description
+    t =    56.94s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    56.94s         Checking existence of `TextField (First Match)`
+    t =    57.55s         Capturing element debug description
+    t =    57.93s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    57.94s         Checking existence of `TextField (First Match)`
+    t =    58.47s         Capturing element debug description
+    t =    58.89s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    58.89s         Checking existence of `TextField (First Match)`
+    t =    59.47s         Capturing element debug description
+    t =    59.87s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    59.87s         Checking existence of `TextField (First Match)`
+    t =    60.39s         Capturing element debug description
+    t =    60.89s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    60.89s         Checking existence of `TextField (First Match)`
+    t =    61.70s Tap TextField (First Match)
+    t =    61.71s     Wait for io.github.ilgun.katla to idle
+    t =    61.71s     Find the TextField (First Match)
+    t =    62.06s     Check for interrupting elements affecting "ad" TextField
+    t =    62.17s         Wait for com.apple.springboard to idle
+    t =    62.29s     Synthesize event
+    t =    62.65s     Wait for io.github.ilgun.katla to idle
+    t =    63.98s Type 'ornek okur' into "ad" TextField
+    t =    63.98s     Wait for io.github.ilgun.katla to idle
+    t =    64.11s     Find the "ad" TextField
+    t =    64.83s     Check for interrupting elements affecting "ad" TextField
+    t =    64.95s         Wait for com.apple.springboard to idle
+    t =    65.06s     Synthesize event
+    t =    65.44s     Wait for io.github.ilgun.katla to idle
+    t =    65.44s Tap SecureTextField (First Match)
+    t =    65.44s     Wait for io.github.ilgun.katla to idle
+    t =    65.45s     Find the SecureTextField (First Match)
+    t =    65.79s     Check for interrupting elements affecting "sifre" SecureTextField
+    t =    65.92s         Wait for com.apple.springboard to idle
+    t =    66.03s     Synthesize event
+    t =    66.33s     Wait for io.github.ilgun.katla to idle
+    t =    66.45s Type '<redacted>' into "sifre" SecureTextField
+    t =    66.45s     Wait for io.github.ilgun.katla to idle
+    t =    66.52s     Find the "sifre" SecureTextField
+    t =    66.90s     Check for interrupting elements affecting "sifre" SecureTextField
+    t =    67.03s         Wait for com.apple.springboard to idle
+    t =    67.13s     Synthesize event
+    t =    67.64s     Wait for io.github.ilgun.katla to idle
+    t =    67.64s Tap "Bitti" Button
+    t =    67.64s     Wait for io.github.ilgun.katla to idle
+    t =    67.65s     Find the "Bitti" Button
+    t =    67.80s     Check for interrupting elements affecting "Bitti" Button
+    t =    67.89s         Wait for com.apple.springboard to idle
+    t =    67.98s     Synthesize event
+    t =    68.29s     Wait for io.github.ilgun.katla to idle
+    t =    68.45s Tap "Giriş yap" Button
+    t =    68.45s     Wait for io.github.ilgun.katla to idle
+    t =    68.46s     Find the "Giriş yap" Button
+    t =    68.57s     Check for interrupting elements affecting "Giriş yap" Button
+    t =    68.67s         Wait for com.apple.springboard to idle
+    t =    68.76s     Synthesize event
+    t =    69.05s     Wait for io.github.ilgun.katla to idle
+    t =    69.20s Waiting 30.0s for "sign-in-address" StaticText to not exist
+    t =    70.22s     Checking `Expect predicate `existsNoRetry == 0` for object "sign-in-address" StaticText`
+    t =    70.22s         Checking existence of `"sign-in-address" StaticText`
+    t =    70.31s Get number of matches for: Descendants matching type Button
+    t =    72.37s Find the "topic:kütüphanede uyuyakalmak" StaticText
+    t =    72.82s Find the "https://eksisozluk.com/?q=uyku" Link
+    t =    73.09s Find the Button (Element at index 3)
+    t =    74.32s Added attachment named 'new-open-0'
+    t =    74.58s Added attachment named 'new-open-1'
+    t =    74.58s Tap "Daha Fazla" Button
+    t =    74.58s     Wait for io.github.ilgun.katla to idle
+    t =    74.59s     Find the "Daha Fazla" Button
+    t =    74.82s     Check for interrupting elements affecting "BottomOverflowBarButtonItem" Button
+    t =    74.94s         Wait for com.apple.springboard to idle
+    t =    75.08s     Synthesize event
+    t =    75.38s     Wait for io.github.ilgun.katla to idle
+    t =    75.49s Waiting 10.0s for "Başlık takip ediliyor" Button to exist

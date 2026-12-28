@@ -1,0 +1,77 @@
+== build
+** TEST BUILD SUCCEEDED **
+== build took 19 s, exit 0
+== ui=SignInUITests
+Load before the UI tests: 23.51 on 3 cores
+Load after waiting 20 s: 17.41
+io.github.ilgun.katla: 92179
+The first launch took 10 s, load 29.99
+Test Case '-[KatlaUITests.SignInUITests testAnEndedSessionGoesStraightToThePage]' started.
+Test Case '-[KatlaUITests.SignInUITests testAnEndedSessionGoesStraightToThePage]' passed (27.599 seconds).
+Test Case '-[KatlaUITests.SignInUITests testSigningInAndOut]' started.
+Test Case '-[KatlaUITests.SignInUITests testSigningInAndOut]' passed (89.627 seconds).
+	 Executed 2 tests, with 0 failures (0 unexpected) in 117.226 (117.257) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 117.226 (117.260) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 117.226 (117.261) seconds
+** TEST EXECUTE SUCCEEDED **
+getpwuid_r did not find a match for uid 501
+The password is not in the app's data or in its 97701 lines of log.
+Skipped export for SignInUITests/testAnEndedSessionGoesStraightToThePage(): no matching attachments
+
+Exported 10 attachments for: SignInUITests/testSigningInAndOut():
+File: 483650D5-277A-48CB-B24E-EFD579F86D60.png, suggested name: "sign-out-1_0_7FEAB857-EDCF-46CB-93C6-3B91605A9EE9.png"
+File: B05BD3CF-98CF-4611-A704-4F4CDEC46C4B.png, suggested name: "sign-out-0_0_DEF5C25C-A758-4F54-9A6F-002EA8AD9A69.png"
+File: 7EE2A049-0D32-405A-B959-9FDC5E98BC6A.png, suggested name: "account-signed-in-1_0_2B265B1B-438F-48FE-9059-27DF0F675C78.png"
+File: D9CEB2F1-B7CB-4638-AD04-6829DB5EEC26.png, suggested name: "account-signed-in-0_0_F16ED5E5-08A1-47EE-833C-9CF3BD670D64.png"
+File: 78E58018-0365-4E45-BC0A-3E1EEB155B4B.png, suggested name: "sign-in-page-1_0_8DA7D7E6-CA75-4626-A44B-0222F6A7B2C0.png"
+File: C8BE08ED-9C6A-4A15-8DD9-0BF3B4FFCD8A.png, suggested name: "sign-in-page-0_0_23D2E659-A8B4-49EC-BFC2-8F30DBEEE7F9.png"
+File: 5077EDD8-42C5-4FA2-9C03-AD9F86411A70.png, suggested name: "sign-in-1_0_6A3F6924-C135-4337-A42A-B6FAA5C10122.png"
+File: CB249B6F-2009-4570-930F-750AE656892C.png, suggested name: "sign-in-0_0_A80A5CAD-DD67-4F8D-8A46-4AC1F97CABB4.png"
+File: 6A031560-8006-44AF-A0FF-C04C254DC7A0.png, suggested name: "account-1_0_2002E727-82A4-403F-A9F8-DF9391725BC0.png"
+File: DE8DCC77-8F39-402D-BDEC-BC0BA9602F6E.png, suggested name: "account-0_0_291E443E-1B5D-449D-9AA1-5070F0A844AF.png"
+
+Generated manifest file with attachment details: /Users/runner/work/_temp/out.z9AR6h/tests-SignInUITests/manifest.json
+Hinge angle after the tests: 0.0
+== ui=SignInUITests took 193 s, exit 0
+== folds=SignInFoldTests
+Load before the UI tests: 97.81 on 3 cores
+Load after waiting 91 s: 31.03
+Stopping com.apple.PosterBoard in the simulator
+Stopping com.apple.contacts.postersyncd in the simulator
+Load now: 17.76
+io.github.ilgun.katla: 9566
+The first launch took 47 s, load 95.42
+Test Case '-[KatlaUITests.SignInFoldTests testWhatWasTypedAndThePlaceSurviveFolding]' started.
+Test Case '-[KatlaUITests.SignInFoldTests testWhatWasTypedAndThePlaceSurviveFolding]' passed (222.370 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 222.370 (222.399) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 222.370 (222.405) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 222.370 (222.409) seconds
+** TEST EXECUTE SUCCEEDED **
+Exported 14 attachments for: SignInFoldTests/testWhatWasTypedAndThePlaceSurviveFolding():
+File: C03B321F-E946-4605-BD10-A61183DF5B71.png, suggested name: "sign-out-open-1_0_32893BB7-0DCE-4CD7-8BA8-D3EAC37AD819.png"
+File: F6C6FE61-511B-42F6-B16E-D224E1AD68BB.png, suggested name: "sign-out-open-0_0_5BE04C09-79D0-46B7-8348-244F29F6B066.png"
+File: 70A56F0E-6658-43AA-8FCA-C5C742D9DE18.png, suggested name: "account-signed-in-open-1_0_0C1D0ED0-4A4F-4B83-97F2-D5ACE3432345.png"
+File: 89AECEA5-C741-4033-9441-E144718ED617.png, suggested name: "account-signed-in-open-0_0_78924C69-0DF2-476C-9356-B1E436AC8AAF.png"
+File: 17AEBE79-595D-471A-BF1E-830BCC466447.png, suggested name: "sign-in-page-keyboard-1_0_926C9036-003E-45C0-99FA-582596491F88.png"
+File: 400495D3-9209-4DD6-8994-1280679A07FB.png, suggested name: "sign-in-page-keyboard-0_0_0E808286-0865-4F78-93C6-314BB6CCD80E.png"
+File: F73B2E9F-18C6-420D-A006-E83D25652940.png, suggested name: "sign-in-page-close-1_0_86367D1E-844C-42A3-9191-6265CA7BC00F.png"
+File: 975824D0-DAFF-4D61-9CCA-C5382F1430D1.png, suggested name: "sign-in-page-close-0_0_98BF8B1F-D9FC-42A3-9475-2E4DEED51B07.png"
+File: 14D0E653-88D6-42F9-B762-9FA4637AA512.png, suggested name: "sign-in-page-open-1_0_A6DF08FD-C2B7-4236-8FBC-0A59E90DEE99.png"
+File: 99636E9B-9C5C-4011-826B-8050D997DFD4.png, suggested name: "sign-in-page-open-0_0_B14BFFEE-7447-4050-8231-0AC762CEE09E.png"
+File: 3BD1BD6A-B9EB-49AD-B892-89D2769F4004.png, suggested name: "sign-in-open-1_0_073C00C7-A11E-4D30-BDC9-2D8E3843FCE4.png"
+File: 39C2FC28-771E-4EEA-8E51-E6057F7DA24A.png, suggested name: "sign-in-open-0_0_ED8BFA30-4145-4CEF-880F-15D3F17E6BA8.png"
+File: 81051A8D-9344-481B-BC52-905272F7D3F1.png, suggested name: "account-open-1_0_2AE63825-BDCA-4CDD-A24A-01D51793D3CB.png"
+File: D894479C-B439-4478-AB1C-592C7A6CB30B.png, suggested name: "account-open-0_0_0C3CB428-FE04-44C0-BE7B-034DC7D0A423.png"
+
+Generated manifest file with attachment details: /Users/runner/work/_temp/out.z9AR6h/tests-SignInFoldTests/manifest.json
+Hinge angle after the tests: 0.0
+/Users/runner/work/_temp/try/ci/run.sh: line 276: 99136 Terminated: 15          answer_folds "$dir"
+== folds=SignInFoldTests took 472 s, exit 0
+== folds=OlayFoldTests
+Load before the UI tests: 64.17 on 3 cores
+Load after waiting 91 s: 18.35
+io.github.ilgun.katla: 31152
+The first launch took 10 s, load 31.13
+Test Case '-[KatlaUITests.OlayFoldTests testSigningInOnTheOpenPhoneKeepsThePlace]' started.
+== stopped after 900 s
+== total 906 s on the Mac
