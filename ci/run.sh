@@ -46,7 +46,12 @@ build() {
 }
 
 unit() {
-  tests unit "✔|✘|Test run" -skip-testing:KatlaUITests
+  tests unit "✔|✘|Test run" -skip-testing:KatlaUITests || return
+  # A test that stood still for ten minutes passed all the same (run 52169968109).
+  if grep -E "✔ Test [^ ]+\(.* passed after [0-9]{3,}\." "$out/unit.log"; then
+    echo "error: this unit test took far too long"
+    return 1
+  fi
 }
 
 load() { sysctl -n vm.loadavg | awk '{ print $2 }'; }
@@ -102,8 +107,33 @@ first_launch() {
   xcrun simctl terminate "$HINGE_DEVICE" "$app" || true
 }
 
+# The promise to the reader: the password typed into the invented sign-in page is kept nowhere, not
+# in the app's data and not in its log. Only after the test that types it has passed. It sees what the
+# log stores in readable form, as os_log's public values; what print writes is not stored at all.
+promise() { # log of the tests, when they began
+  local data log="$out/app-log.txt"
+  grep -q "testSigningInAndOut\]' passed" "$out/$1.log" || return 0
+  data=$(xcrun simctl get_app_container "$HINGE_DEVICE" "$app" data) || return 1
+  if grep -ralF 'uydurma-sifre-7391' "$data"; then
+    echo "error: the password is in the app's data, in the files above"
+    # On a Mac that stays on, what was found would fail the next run too.
+    xcrun simctl uninstall "$HINGE_DEVICE" "$app" || true
+    return 1
+  fi
+  xcrun simctl spawn "$HINGE_DEVICE" log show --start "$2" --info --debug --style compact \
+    --predicate 'process == "Katla"' > "$log" || return 1
+  # A log with nothing in it would prove nothing.
+  grep -q "Katla" "$log" || { echo "error: the app's log is empty"; return 1; }
+  if grep -qF 'uydurma-sifre-7391' "$log"; then
+    echo "error: the password is in the app's log"
+    return 1
+  fi
+  echo "The password is not in the app's data or in its $(wc -l < "$log" | tr -d ' ') lines of log."
+  rm -f "$log"
+}
+
 ui() { # [Class/test], or several with spaces between
-  local result=0 angle name log=ui only=()
+  local result=0 angle name log=ui only=() since
   # A name of its own for each call, so that two in one job do not overwrite each other.
   [[ -z ${1:-} ]] || log=ui-${1//[^A-Za-z]/-}
   for name in ${1:-}; do
@@ -114,7 +144,9 @@ ui() { # [Class/test], or several with spaces between
   closed_first || return
   settle
   first_launch
+  since=$(date '+%Y-%m-%d %H:%M:%S')
   tests "$log" "back swipe|Test Case|Executed" "${only[@]}" || result=$?
+  promise "$log" "$since" || result=1
   # The pictures the tests took, such as the list after going back.
   xcrun xcresulttool export attachments --path "$out/$log.xcresult" --output-path "$out/tests${log#ui}" || true
   angle=$(hinge get)

@@ -66,7 +66,8 @@ enum PageParser {
             title: (heading["data-title"] ?? heading.text ?? "").collapsingWhitespace,
             entries: entries,
             number: pager?["data-currentpage"].flatMap(Int.init) ?? 1,
-            count: pager?["data-pagecount"].flatMap(Int.init) ?? 1
+            count: pager?["data-pagecount"].flatMap(Int.init) ?? 1,
+            follow: FollowLink.read(document)
         )
     }
 

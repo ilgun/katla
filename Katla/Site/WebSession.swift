@@ -12,6 +12,8 @@ final class WebSession: NSObject, PageSource {
     private(set) var needsReader = false
 
     @ObservationIgnored let webView: WKWebView
+    /// Called each time the site has been opened.
+    @ObservationIgnored var onOpen: (() -> Void)?
     @ObservationIgnored private var state = State.idle
     @ObservationIgnored private var waiters: [CheckedContinuation<Void, any Error>] = []
     @ObservationIgnored private var watchdog: Task<Void, Never>?
@@ -21,6 +23,10 @@ final class WebSession: NSObject, PageSource {
     @ObservationIgnored private var mainFrameStatus = 0
     @ObservationIgnored private var mainFrameIsChallenge = false
     @ObservationIgnored private var hasContentRules = false
+    /// Removes what a sign-out of an earlier launch could not, before the site is opened.
+    @ObservationIgnored private var leftover: Task<Void, Never>?
+    /// How long signing out waits for the site, opening it included.
+    @ObservationIgnored var leaveLimit = Duration.seconds(5)
 
     private enum State { case idle, opening, ready }
 
@@ -38,7 +44,11 @@ final class WebSession: NSObject, PageSource {
     }
     #endif
 
-    override init() {
+    override convenience init() {
+        self.init(defaults: LaunchDefaults.current)
+    }
+
+    init(defaults: UserDefaults) {
         let configuration = WKWebViewConfiguration()
         configuration.websiteDataStore = .default()
         configuration.defaultWebpagePreferences.preferredContentMode = .mobile
@@ -46,6 +56,16 @@ final class WebSession: NSObject, PageSource {
         webView = WKWebView(frame: .zero, configuration: configuration)
         super.init()
         webView.navigationDelegate = self
+        if defaults.bool(forKey: Account.leavingKey) {
+            leftover = Task { [store = configuration.websiteDataStore] in
+                await Self.removeSiteData(from: store)
+                defaults.removeObject(forKey: Account.leavingKey)
+            }
+        }
+    }
+
+    func finishLeaving() async {
+        await leftover?.value
     }
 
     func page(at path: SitePath) async throws -> SourcePage {
@@ -70,15 +90,52 @@ final class WebSession: NSObject, PageSource {
     /// For saving: with no session open, or once the site asks for its check, this stops rather
     /// than showing the check or going through the front door again.
     func quietPage(at path: SitePath) async throws -> SourcePage {
+        try await quiet(path, asWholePage: false)
+    }
+
+    /// The same for a page as a browser gets it, with the site's bars: only those say who is
+    /// signed in.
+    func quietWholePage(at path: SitePath) async throws -> SourcePage {
+        try await quiet(path, asWholePage: true)
+    }
+
+    private func quiet(_ path: SitePath, asWholePage: Bool) async throws -> SourcePage {
         try await open(asking: false)
+        // Nobody waits any more for a sign-out that took too long, and it must not reach a later
+        // session.
+        if asWholePage { try Task.checkCancellation() }
         let session = openings
-        let (response, address) = try await fetch(path)
+        let (response, address) = try await fetch(path, asWholePage: asWholePage)
         guard !response.isChallenge else {
             // Unless another request has already gone through the front door again.
             if state == .ready, openings == session { state = .idle }
             throw PageError.verificationCancelled
         }
         return SourcePage(path: address, html: try response.html())
+    }
+
+    /// The request the site's own script makes, without a body. Returns the answer's text. An
+    /// answer from another address, such as the sign-in page, is not the site taking it.
+    func post(_ path: SitePath) async throws -> String {
+        for isRetry in [false, true] {
+            try await open()
+            let session = openings
+            let (response, address) = try await fetch(path, method: "POST")
+            if !response.isChallenge {
+                let body = try response.html()
+                guard address == path || SignedInMarks.read(body) == .signedOut else { throw PageError.unexpectedPage }
+                return body
+            }
+            // A request stopped by the check was not taken, so it can be made again.
+            if state == .ready, openings == session { state = .idle }
+            if isRetry { break }
+        }
+        throw PageError.verificationCancelled
+    }
+
+    /// The next request goes through the front door again, with what the store holds then.
+    func forgetOpening() {
+        if state == .ready { state = .idle }
     }
 
     func cancelVerification() {
@@ -99,10 +156,12 @@ final class WebSession: NSObject, PageSource {
     }
 
     private func load() async {
+        await leftover?.value
+        guard state == .opening else { return }
         #if DEBUG
         if let standIn {
-            needsReader = true
             standIn.show(webView)
+            showCheck()
             return
         }
         #endif
@@ -151,6 +210,7 @@ final class WebSession: NSObject, PageSource {
         let pending = waiters
         waiters = []
         pending.forEach { $0.resume(with: result) }
+        if case .success = result { onOpen?() }
     }
 
     private func isShowingChallenge() async -> Bool {
@@ -182,14 +242,22 @@ final class WebSession: NSObject, PageSource {
 
     // MARK: - Requests
 
-    private func fetch(_ path: SitePath) async throws -> (PageResponse, SitePath) {
+    /// With this header the site answers with parts of pages, which the lists and topics are read from.
+    static func headers(wholePage: Bool) -> [String: String] {
+        wholePage ? [:] : ["X-Requested-With": "XMLHttpRequest"]
+    }
+
+    private func fetch(
+        _ path: SitePath, asWholePage: Bool = false, method: String = "GET"
+    ) async throws -> (PageResponse, SitePath) {
         #if DEBUG
         if let standIn { return try await standIn.fetch(path) }
         #endif
         let script = """
         const response = await fetch(url, {
+          method: method,
           credentials: 'include',
-          headers: { 'X-Requested-With': 'XMLHttpRequest' },
+          headers: headers,
           signal: AbortSignal.timeout(20000)
         });
         return {
@@ -202,7 +270,12 @@ final class WebSession: NSObject, PageSource {
         let result: Any?
         do {
             result = try await webView.callAsyncJavaScript(
-                script, arguments: ["url": path.url.absoluteString], in: nil, contentWorld: .page
+                script,
+                arguments: [
+                    "url": path.url.absoluteString, "method": method,
+                    "headers": Self.headers(wholePage: asWholePage),
+                ],
+                in: nil, contentWorld: .page
             )
         } catch {
             throw PageError.offline

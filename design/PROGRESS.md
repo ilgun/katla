@@ -402,7 +402,7 @@ build and the pictures in every pose.
 ### Not checked
 
 - A real phone and the live site: what a second page or an empty channel looks like there.
-- VoiceOver and very large text: the owner needs neither.
+- VoiceOver and very large text: not part of this version.
 - Pulling to refresh in an empty channel.
 
 ### Choices made
@@ -447,6 +447,78 @@ text sizes) is not.
   near its edge was tried and worked.
 - `performAccessibilityAudit` is not used: it also reported the favourites, which cannot be
   tapped, and missed the white on the current page.
+
+## Milestone 9, part 1: signing in and out
+
+Part of section 12: signing in and out. olay and following are in part 2 below.
+
+### Done
+
+- Hesap comes first in Ayarlar. The sheet with the promises, the site's sign-in page over the whole
+  screen with its real address, signing out with its alert.
+- The sign-in page is left alone: no script, no message handler, no content rules, no reading of the
+  page or of cookie values. The app keeps only the name the site shows and the state.
+- Whether the reader is signed in is read from a whole page of the site's front, quietly: once a
+  launch when a name is stored, and after the sign-in page has led elsewhere.
+- Signing out asks the site for at most 5 seconds, then removes all website data. A mark is kept from
+  the tap until the data is gone, and the next launch finishes what was cut short.
+- Screen Time's record of visits is not asked to be removed: the system refuses that to an app that is
+  not a registered browser. Each request also holds one of the app's threads until that service has
+  started. On the check's Macs, with three cores, the unit tests stood still for ten minutes over it.
+- The site's check lies over the sign-in page, and its stand-in in debug builds now stays hidden for
+  requests that must not ask.
+- Under the keyboard nothing on the sign-in page moves: the page keeps its height, the field being
+  typed in is scrolled into view and Vazgeç is back when the keyboard goes. A screen that made room
+  for the keyboard left a strip of the page on the closed phone.
+
+### Checked on the simulator
+
+With invented pages only: unit tests, the walk on the closed phone, the sheet, page and alert through
+folds (what was typed stays, the topic behind is at the same words), and a search for the typed
+password in the app's data and log. The tests and the search were seen to fail against code broken on
+purpose.
+
+### Never met the live site
+
+The marks for signed in (a link to the reader's own page inside `#top-navigation`) were taken from
+real pages looked at in a browser; Katla itself has never asked the site for them. Also unproven:
+`/giris` leading to `/`, `/terk`, the site's check during signing in, and signing in through Google or
+Apple (a page that wants a new window opens in the same one, which such a sign-in may not accept).
+
+### Differences from the images
+
+The alert's buttons stand side by side, as the system draws them. On the closed phone Ayarlar still has
+its sample of text, below Hesap. The sheet and the alert have the system's own shape.
+
+## Milestone 9, part 2: olay, following topics, the end of a session
+
+The list is called olay, as on the site, and holds followed topics only. Authors and channels have no
+follow buttons.
+
+### Done
+
+- olay is the fourth list, with an account or an ended session: `bell` in the strip, a segment above
+  the list, the fourth tab in the bottom bar. Its rows are the followed topics with something new.
+  Open, the list's column is 348 wide with four lists.
+- The dot: olay has a topic the reader has not seen in the list, or a higher number. Asked when the
+  app opens, after signing in and when a list is refreshed. What was seen is kept on the phone.
+- Başlığı takip et in a topic's menu. The label changes at once and back if the site does not take
+  it. Signed out it says why that needs signing in, and the topic is followed on coming back.
+- A topic opened from olay says how many new entries it shows.
+- An ended session shows only in olay, with Giriş yap.
+- When the session changes, olay is forgotten at that moment, and loaded again if it is on screen. A
+  view used to do this. It could come after the new list, which then stayed on "Yükleniyor".
+
+### Checked on the simulator
+
+With invented pages only: unit tests, walks signed out, signed in, ended and with a refused follow,
+and the open phone while the column grows.
+
+### Never met the live site
+
+The list's and the follow link's markup were taken from real pages looked at in a browser. Unproven:
+whether the site takes the follow request from the app, what a topic opened from olay looks like,
+how a session ends, and what a signed-out reader is shown at olay's address.
 
 ## Blocks App Store submission
 

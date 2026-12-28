@@ -6,6 +6,7 @@ struct TopicScreen: View {
     @Environment(Library.self) private var library
     @Environment(ReaderState.self) private var reader
     @Environment(SavedStore.self) private var saved
+    @Environment(Account.self) private var account
     @Environment(\.isOpenLayout) private var isOpen
     @Environment(\.listCanFade) private var listCanFade
     /// The system's own, which leaves the app; the one set below reads links here.
@@ -44,6 +45,7 @@ struct TopicScreen: View {
                     .padding(.bottom, 8)
                     .opacity(showsSaveStatus ? 1 : 0)
             }
+            .overlay(alignment: .bottom) { followFailure }
             .task(id: state.request) { await state.load(from: library) }
             // Out here: the column of entries goes while all of them are hidden.
             .onChange(of: reader.blocks.names) {
@@ -57,6 +59,42 @@ struct TopicScreen: View {
                 reader.follow(path, from: state.address)
                 return .handled
             })
+    }
+
+    /// One line, for a few seconds.
+    @ViewBuilder
+    private var followFailure: some View {
+        if account.followFailure == state.address.unfiltered {
+            Text("Takip değiştirilemedi.")
+                .font(Typeface.meta)
+                .foregroundStyle(Palette.textPrimary)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 12)
+                .background(Palette.surface, in: Capsule())
+                .padding(.bottom, 8)
+                .task {
+                    try? await Task.sleep(for: .seconds(4))
+                    if !Task.isCancelled { account.followFailure = nil }
+                }
+        }
+    }
+
+    private var followItem: some View {
+        let isFollowed = account.state.isSignedIn && state.isFollowed(account)
+        return Button(
+            isFollowed ? "Başlık takip ediliyor" : "Başlığı takip et", systemImage: isFollowed ? "checkmark" : "plus"
+        ) {
+            reader.keepOpen()
+            switch account.state {
+            case .signedIn: state.toggleFollowed(account)
+            // Only ever by a tap, and each tap asks once.
+            case .signedOut: reader.sheet = .follow(state.address.unfiltered)
+            // A reader whose session has ended has read the promises already.
+            case .ended: account.openSignInPage(following: state.address.unfiltered)
+            }
+        }
+        // Signed in, what there is to change is known once the page is here.
+        .disabled(account.state.isSignedIn && state.page == nil)
     }
 
     @ViewBuilder
@@ -151,7 +189,7 @@ struct TopicScreen: View {
     private var filterLine: some View {
         HStack(alignment: .firstTextBaseline) {
             if let count = reader.todayCount(for: screen) {
-                Text("bugün \(count) entry")
+                Text(screen.path.isTracked ? "\(count) yeni entry" : "bugün \(count) entry")
                     .foregroundStyle(Palette.textSecondary)
             }
             Spacer(minLength: 12)
@@ -191,12 +229,14 @@ struct TopicScreen: View {
 
     private func noEntries(_ page: TopicPage) -> some View {
         let isFiltered = page.path.isFiltered
+        let isTracked = page.path.isTracked
         return ContentUnavailableView {
-            Text(isFiltered ? "Bugün entry yok" : "Entry yok")
+            Text(isTracked ? "Yeni bir şey yok" : isFiltered ? "Bugün entry yok" : "Entry yok")
                 .font(Typeface.button)
                 .foregroundStyle(Palette.textPrimary)
         } description: {
-            Text(isFiltered ? "Bu başlığa bugün yazılmamış. Eskilerini okuyabilirsin." : "Bu sayfada entry yok.")
+            Text(isTracked ? "Bu başlıkta yeni entry yok. Eskilerini okuyabilirsin."
+                 : isFiltered ? "Bu başlığa bugün yazılmamış. Eskilerini okuyabilirsin." : "Bu sayfada entry yok.")
                 .font(Typeface.meta)
                 .foregroundStyle(Palette.textSecondary)
         } actions: {
@@ -282,6 +322,7 @@ struct TopicScreen: View {
                     .disabled(reader.neighbor(-1) == nil)
             }
             // A single entry's page is not the topic.
+            if state.address.isTopic { followItem }
             if state.address.isTopic {
                 Button("Çevrimdışı kaydet", systemImage: "arrow.down.to.line") {
                     reader.keepOpen()

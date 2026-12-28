@@ -49,12 +49,12 @@ jobs:
       - name: UI tests on the closed phone
         if: matrix.part == 'phone'
         run: ci/run.sh ui
-      - name: The open phone while reading
-        if: ${{ !cancelled() && matrix.part == 'phone' }}
-        run: ci/run.sh folds "ReadingTests TargetSizeTests/testOpen"
       - name: Folding while reading, and every pose
         if: matrix.part == 'folds'
-        run: ci/run.sh folds "FoldTests PoseTests"
+        run: ci/run.sh folds "FoldTests PoseTests SignInFoldTests OlayFoldTests"
+      - name: The open phone while reading
+        if: ${{ !cancelled() && matrix.part == 'folds' }}
+        run: ci/run.sh folds "ReadingTests TargetSizeTests/testOpen"
       # Here because this part has the most time left.
       - name: Folding in a channel
         if: ${{ !cancelled() && matrix.part == 'tests' }}

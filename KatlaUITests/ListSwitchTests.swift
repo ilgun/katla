@@ -24,7 +24,7 @@ final class ListSwitchTests: ListSwitchCase {
     }
 
     func testAPinnedChannelIsTwoTapsAndGundemOne() {
-        start(["-pinned"])
+        start(["-pinned", "-still"])
         XCTAssertTrue(row("formula 1").waitForExistence(timeout: 30))
         assertChosen("gündem", "at the start")
         let frame = lists.frame
@@ -71,7 +71,7 @@ final class ListSwitchTests: ListSwitchCase {
 
     /// Without pins, in a channel that is empty today: pinned and unpinned from the menu.
     func testAnEmptyChannelIsPinnedAndUnpinnedFromTheMenu() {
-        start(["-channel", "seyahat"])
+        start(["-channel", "seyahat", "-still"])
         XCTAssertTrue(app.staticTexts["Bugün başlık yok"].waitForExistence(timeout: 30))
         XCTAssertTrue(app.staticTexts["Bu kanala bugün yazılmamış."].exists)
         attach("channel-empty")
@@ -95,7 +95,7 @@ final class ListSwitchTests: ListSwitchCase {
 
     /// From a list to the screen Kanallar, a pin there, the channel, and the pin undone again.
     func testTheWholeWayFromTheListToAPinAndBack() {
-        start([])
+        start(["-still"])
         XCTAssertTrue(row("formula 1").waitForExistence(timeout: 30))
         tap(lists)
         tap(app.buttons["Tüm kanallar"])

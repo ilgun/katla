@@ -1,5 +1,4 @@
 import SwiftUI
-import WebKit
 
 extension EnvironmentValues {
     /// Whether there is room for both columns. Decided once, by the window: a column inside a
@@ -14,6 +13,7 @@ extension EnvironmentValues {
 struct RootView: View {
     @Environment(Library.self) private var library
     @Environment(ReaderState.self) private var reader
+    @Environment(Account.self) private var account
     @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var window = WindowShape()
     /// Counts the split views made; a new number makes a new one.
@@ -32,7 +32,8 @@ struct RootView: View {
             if let session = library.session {
                 // Always in the window, so the page keeps running; only its place changes.
                 VerificationView(session: session)
-                    .zIndex(session.needsReader ? 1 : -1)
+                    // Also over the sign-in page: the question after it may be waiting for this check.
+                    .zIndex(session.needsReader ? 3 : -1)
                     .accessibilityHidden(!session.needsReader)
             }
             // Sidebars are translucent; without this the hidden page would show through them.
@@ -50,7 +51,13 @@ struct RootView: View {
                         .onAppear { isBornCollapsed = !isRegular }
                 }
             }
-            .accessibilityHidden(library.session?.needsReader ?? false)
+            .accessibilityHidden(library.session?.needsReader ?? false || account.page != nil)
+            if let page = account.page {
+                // Over everything, and here for every pose, so that folding leaves it alone.
+                SignInScreen(page: page) { account.closeSignInPage() }
+                    .zIndex(2)
+                    .accessibilityHidden(library.session?.needsReader ?? false)
+            }
         }
         .sheet(item: Bindable(reader).sheet) { sheet in
             self.content(of: sheet)
@@ -64,6 +71,12 @@ struct RootView: View {
             Button("Vazgeç", role: .cancel) {}
         } message: { _ in
             Text("Entry'lerini artık görmezsin. Ayarlar, Engellenen yazarlar'dan geri alabilirsin.")
+        }
+        .alert("Çıkış yapılsın mı?", isPresented: Bindable(reader).signOutAsked) {
+            Button("Çıkış yap") { account.signOut() }
+            Button("Vazgeç", role: .cancel) {}
+        } message: {
+            Text("Bu telefondaki oturum kapanır ve olay listesi kalkar. Sabitlediğin kanallar, kaydettiklerin, engellediklerin ve ayarların kalır.")
         }
         .tint(Palette.textPrimary)
         // Measured behind everything and past the keyboard, which would otherwise make a tall window
@@ -118,6 +131,10 @@ struct RootView: View {
                 .presentationDetents([.large])
                 // Open, on the side of the entries it is about.
                 .presentationPlacement(hasTwoColumns ? .trailing : .automatic)
+        case .signIn, .follow:
+            SignInSheet(following: sheet.topicToFollow)
+                .presentationDetents([.height(360), .large])
+                .presentationPlacement(hasTwoColumns ? .trailing : .automatic)
         }
     }
 
@@ -165,19 +182,15 @@ struct RootView: View {
                         tabItems
                     }
                 }
-                .navigationDestination(for: ReaderState.Panel.self) { PanelScreen(panel: $0) }
+                .navigationDestination(for: ReaderState.Panel.self) { panel in
+                    PanelScreen(panel: panel)
+                        // A line of its own: what is pushed lies over the one of the stack.
+                        .overlay(alignment: .trailing) { if isOpen { ColumnLine() } }
+                }
           }
-          // The system draws no line between the columns on this background. Over the whole stack,
-          // so the settings, the search and the saved topics have it too.
-          .overlay(alignment: .trailing) {
-              if isOpen {
-                  Palette.separator
-                      .frame(width: 1)
-                      .ignoresSafeArea(edges: .vertical)
-                      .allowsHitTesting(false)
-              }
-          }
-          .navigationSplitViewColumnWidth(min: 260, ideal: 312, max: 380)
+          .overlay(alignment: .trailing) { if isOpen { ColumnLine() } }
+          // Wider with four lists, so that no word is cut.
+          .navigationSplitViewColumnWidth(min: 260, ideal: account.feeds.count > 3 ? 348 : 312, max: 380)
         } detail: {
             NavigationStack(path: topicRoutes) {
                 Group {
@@ -240,7 +253,7 @@ struct RootView: View {
         }
     }
 
-    /// Open, above the list: the three lists, Listeler and search.
+    /// Open, above the list: the lists, Listeler and search.
     private var tabPicker: some View {
         HStack(spacing: 6) {
             feedPicker
@@ -265,11 +278,32 @@ struct RootView: View {
             get: { reader.list.feed },
             set: { if let feed = $0 { reader.list = .feed(feed) } })
         return Picker("Liste", selection: feed) {
-            ForEach(Feed.allCases) { feed in
-                Text(feed.title).tag(Feed?.some(feed))
+            ForEach(account.feeds) { feed in
+                Text(feed.title)
+                    .accessibilityLabel(name(of: feed))
+                    .tag(Feed?.some(feed))
             }
         }
         .pickerStyle(.segmented)
+        // Beside the last word, which is olay: the system's segments hold a word or a picture.
+        .overlay(alignment: .trailing) {
+            if account.hasNew {
+                Circle()
+                    .fill(Palette.link)
+                    .frame(width: 8, height: 8)
+                    .padding(.trailing, 7)
+                    .offset(y: -6)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+        }
+        // A control made anew, so that the segments are laid out for their number, and so that
+        // VoiceOver hears of the dot: a segment keeps the name it was made with.
+        .id("\(account.feeds.count) \(account.hasNew)")
+    }
+
+    private func name(of feed: Feed) -> String {
+        feed == .olay && account.hasNew ? String(localized: "olay, yeni entry var") : feed.title
     }
 
     /// The bar has no room for a channel's name, so it has a line of its own that stays.
@@ -300,11 +334,15 @@ struct RootView: View {
     /// Closed, the tabs are ordinary toolbar items; the system stacks them in its strip.
     private var tabItems: some ToolbarContent {
         ToolbarItemGroup(placement: .bottomBar) {
-            ForEach(Feed.allCases) { feed in
+            ForEach(account.feeds) { feed in
                 // A toggle, so that the system draws the chosen tab as chosen.
                 let isChosen = reader.list == .feed(feed)
                 Toggle(isOn: Binding(get: { isChosen }, set: { _ in reader.list = .feed(feed) })) {
-                    Label(feed.title, systemImage: feed.symbol)
+                    if feed == .olay, account.hasNew {
+                        Label { Text(name(of: feed)) } icon: { Image(uiImage: Self.bellWithDot) }
+                    } else {
+                        Label(feed.title, systemImage: feed.symbol)
+                    }
                 }
                 .tint(Palette.textSecondary)
                 .accessibilityAddTraits(isChosen ? .isSelected : [])
@@ -315,6 +353,19 @@ struct RootView: View {
         }
         .visibilityPriority(.high)
     }
+
+    /// The strip shows only a symbol, so the dot is drawn into it. In its own colours: a tinted
+    /// picture would be one colour.
+    private static let bellWithDot: UIImage = {
+        let symbol = UIImage(systemName: "bell", withConfiguration: UIImage.SymbolConfiguration(pointSize: 17, weight: .medium))?
+            .withTintColor(UIColor(Palette.textSecondary), renderingMode: .alwaysOriginal) ?? UIImage()
+        let size = CGSize(width: symbol.size.width + 8, height: symbol.size.height + 4)
+        return UIGraphicsImageRenderer(size: size).image { context in
+            symbol.draw(at: CGPoint(x: 4, y: 4))
+            UIColor(Palette.link).setFill()
+            context.cgContext.fillEllipse(in: CGRect(x: size.width - 8, y: 0, width: 8, height: 8))
+        }.withRenderingMode(.alwaysOriginal)
+    }()
 
     private var nothingChosen: some View {
         ContentUnavailableView {
@@ -358,6 +409,16 @@ private struct ReadingScreen: View {
     }
 }
 
+/// Between the columns, where the system draws no line on this background.
+private struct ColumnLine: View {
+    var body: some View {
+        Palette.separator
+            .frame(width: 1)
+            .ignoresSafeArea(edges: .vertical)
+            .allowsHitTesting(false)
+    }
+}
+
 private struct PanelScreen: View {
     let panel: ReaderState.Panel
 
@@ -379,45 +440,14 @@ private struct PanelScreen: View {
 /// The site's own check, shown only when it needs a tap.
 private struct VerificationView: View {
     let session: WebSession
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        Group {
-            // At the largest sizes the words would squeeze the site's page out of sight.
-            if typeSize.isAccessibilitySize {
-                ScrollView { check(pageHeight: 420) }
-            } else {
-                check(pageHeight: nil)
-            }
-        }
-        .background(Palette.background)
-    }
-
-    private func check(pageHeight: CGFloat?) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text("Site kısa bir kontrol istiyor")
-                .font(Typeface.topicTitle)
-                .foregroundStyle(Palette.textPrimary)
-                .accessibilityAddTraits(.isHeader)
+        SiteScreen(title: "Site kısa bir kontrol istiyor", webView: session.webView) {
+            session.cancelVerification()
+        } caption: {
             Text("Bazen isteğin bir insandan geldiğini doğrulamak istiyorlar. Tamamlayınca kaldığın yerden devam edersin.")
                 .font(Typeface.topicRow)
                 .foregroundStyle(Palette.text)
-                .padding(.top, 12)
-            BrowserHost(webView: session.webView)
-                .frame(height: pageHeight)
-                .clipShape(RoundedRectangle(cornerRadius: 20))
-                .padding(.vertical, 20)
-            CapsuleButton("Vazgeç") { session.cancelVerification() }
         }
-        .padding(28)
-        .frame(maxWidth: 806, maxHeight: .infinity, alignment: .topLeading)
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
-}
-
-private struct BrowserHost: UIViewRepresentable {
-    let webView: WKWebView
-
-    func makeUIView(context: Context) -> WKWebView { webView }
-    func updateUIView(_ view: WKWebView, context: Context) {}
 }

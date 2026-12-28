@@ -11,7 +11,8 @@ sponsored by Ekşi Teknoloji.
 - Pages load through a WebKit session on the phone and are redrawn as native screens. There is no server.
 - The hidden web page may load only the site itself and Cloudflare's check, so ads and trackers never load.
 - If the site asks for a check that needs a tap, the app shows it and then gets out of the way.
-- No analytics, no accounts, no tracking.
+- No analytics, no tracking, and no accounts of Katla's own. Signing in to the site is optional and
+  happens on the site's own page; the app never sees the password.
 
 ## Building
 

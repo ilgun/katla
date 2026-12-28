@@ -30,8 +30,15 @@ final class ReaderState {
         case pages(Screen)
         case share(URL)
         case report(Entry.ID, author: String)
+        case signIn
+        /// Signing in is asked for to follow this topic.
+        case follow(SitePath)
 
         var id: Self { self }
+
+        var topicToFollow: SitePath? {
+            if case .follow(let topic) = self { topic } else { nil }
+        }
     }
 
     var sheet: Sheet?
@@ -79,6 +86,8 @@ final class ReaderState {
 
     /// Whom the reader has been asked about blocking. Here for the same reason as the sheet.
     var blockAsked: String?
+    /// Whether the reader has been asked about signing out.
+    var signOutAsked = false
 
     let blocks: BlockList
 
@@ -164,6 +173,16 @@ final class ReaderState {
 
     func setTopics(_ topics: [TopicSummary], in list: Listing) {
         setList(ChannelPage(topics: topics, next: nil), in: list)
+    }
+
+    /// What is kept of olay belongs to the session it came with, and without an account there is no
+    /// such list. Called at the change itself: a view that saw to this could come after the list of
+    /// the new session had loaded, and threw that one away.
+    func sessionChanged(to state: Account.State) {
+        let olay = Listing.feed(.olay)
+        lists[olay] = nil
+        listTops[olay] = nil
+        if state == .signedOut, list == olay { list = .feed(.popular) }
     }
 
     /// Adds the next page, if there is one, one request at a time.
@@ -372,6 +391,10 @@ final class TopicState {
     /// Kept while another page of the same topic loads, or fails to.
     private(set) var title: String?
     @ObservationIgnored private var shown: Request?
+    /// Whether the reader follows the topic, as last tapped; a page loaded anew says it itself.
+    var followed: Bool?
+    @ObservationIgnored var followTurn = 0
+    @ObservationIgnored var followSending: Task<Void, Never>?
 
     @ObservationIgnored private let blocks: BlockList?
 
@@ -411,6 +434,7 @@ final class TopicState {
         failure = nil
         page = nil
         shown = nil
+        followed = nil
         do {
             let loaded = try await library.topicPage(at: wanted.path)
             guard !Task.isCancelled, wanted == request else { return }

@@ -43,6 +43,7 @@ final class SampleSource: PageSource {
         case "/basliklar/gundem": Self.feed
         case "/basliklar/bugun/1": Self.today
         case "/debe": Self.debe
+        case "/basliklar/olay": Self.olay
         default: Self.topicHTML(at: path)
         }
         return SourcePage(path: path, html: html)
@@ -84,6 +85,14 @@ final class SampleSource: PageSource {
     private static let today = list(topics.enumerated().reversed().map { index, topic in
         item("/ornek-baslik--\(index + 1)?day=2026-12-25", "\(topic.0) <small>\(topic.1)</small>")
     })
+
+    /// Followed topics: three with something new, one without.
+    static let olay = #"<ul class="topic-list">"#
+        + [(2, "2"), (21, "1"), (6, "1")].map { number, count in
+            #"<li class="new-update"><a href="/ornek-baslik--\#(number)?a=tracked&snapshot=1">"#
+                + "\(topics[number - 1].0) <small>\(count)</small></a></li>"
+        }.joined()
+        + #"<li><a class="empty-index-item" href="/ornek-baslik--3?a=tracked&snapshot=1">formula 1</a></li></ul>"#
 
     private static let debe = list(debeTitles.enumerated().map { index, title in
         item("/entry/\(900 + index)", #"<span class="caption">\#(title)</span>"#)
