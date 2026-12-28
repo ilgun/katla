@@ -175,10 +175,14 @@ final class ReaderState {
         setList(ChannelPage(topics: topics, next: nil), in: list)
     }
 
-    /// So that the list is asked for anew when it is next on screen.
-    func forget(_ list: Listing) {
-        lists[list] = nil
-        listTops[list] = nil
+    /// What is kept of olay belongs to the session it came with, and without an account there is no
+    /// such list. Called at the change itself: a view that saw to this could come after the list of
+    /// the new session had loaded, and threw that one away.
+    func sessionChanged(to state: Account.State) {
+        let olay = Listing.feed(.olay)
+        lists[olay] = nil
+        listTops[olay] = nil
+        if state == .signedOut, list == olay { list = .feed(.popular) }
     }
 
     /// Adds the next page, if there is one, one request at a time.

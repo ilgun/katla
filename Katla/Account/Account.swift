@@ -36,8 +36,11 @@ final class Account {
         didSet {
             store()
             if case .signedIn = state {} else { hasNew = false }
+            if state != oldValue { onChange?(state) }
         }
     }
+    /// Called at the change itself, before any view has seen it.
+    @ObservationIgnored var onChange: ((State) -> Void)?
 
     /// The dot: olay has something the reader has not seen in the list.
     private(set) var hasNew = false

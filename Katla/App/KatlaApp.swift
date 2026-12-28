@@ -30,6 +30,7 @@ struct KatlaApp: App {
                 .environment(account)
                 .onAppear {
                     library.saved = saved
+                    account.onChange = reader.sessionChanged
                     account.attach(library.session)
                 }
                 .environment(reader)

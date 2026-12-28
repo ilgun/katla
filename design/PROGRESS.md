@@ -506,6 +506,8 @@ follow buttons.
   it. Signed out it says why that needs signing in, and the topic is followed on coming back.
 - A topic opened from olay says how many new entries it shows.
 - An ended session shows only in olay, with Giriş yap.
+- When the session changes, olay is forgotten at that moment, and loaded again if it is on screen. A
+  view used to do this. It could come after the new list, which then stayed on "Yükleniyor".
 
 ### Checked on the simulator
 

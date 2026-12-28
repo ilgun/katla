@@ -78,11 +78,6 @@ struct RootView: View {
         } message: {
             Text("Bu telefondaki oturum kapanır ve olay listesi kalkar. Sabitlediğin kanallar, kaydettiklerin, engellediklerin ve ayarların kalır.")
         }
-        // What is kept of olay belongs to the session it came with.
-        .onChange(of: account.state) {
-            reader.forget(.feed(.olay))
-            if account.state == .signedOut, reader.list == .feed(.olay) { reader.list = .feed(.popular) }
-        }
         .tint(Palette.textPrimary)
         // Measured behind everything and past the keyboard, which would otherwise make a tall window
         // wide while the reader types.

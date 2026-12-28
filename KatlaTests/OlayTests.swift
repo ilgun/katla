@@ -133,6 +133,33 @@ struct OlayTests {
         #expect(!account.hasNew)
     }
 
+    /// At the change itself. When a view saw to it, it could come after the list of the new session
+    /// had loaded, and olay stayed on "Yükleniyor" (run 52188162933).
+    @Test func aChangeOfSessionForgetsOlayAtOnceAndNothingElseDoes() async throws {
+        let site = FakeSite()
+        let account = signedIn(site)
+        let reader = ReaderState()
+        let olay = Listing.feed(.olay)
+        account.onChange = reader.sessionChanged
+        reader.list = olay
+        reader.setTopics(rows([(1, "2")]), in: olay)
+
+        // The same name again is no change.
+        site.marks = .signedIn("ornek okur")
+        account.siteOpened()
+        try await wait { !account.isAsking }
+        #expect(reader.lists[olay] != nil)
+
+        account.sessionEnded()
+        #expect(reader.lists[olay] == nil)
+        #expect(reader.list == olay, "An ended session still has its list")
+
+        reader.setTopics(rows([(1, "2")]), in: olay)
+        account.signOut()
+        #expect(reader.lists[olay] == nil)
+        #expect(reader.list == .feed(.popular))
+    }
+
     @Test func olayIsTheFourthListOnlyWithAnAccount() {
         let site = FakeSite()
         #expect(Account(site: site, defaults: defaults).feeds == [.today, .popular, .debe])

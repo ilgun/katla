@@ -98,8 +98,8 @@ struct TopicList: View {
                 emptyChannel
             }
         }
-        // Also when a session is back: olay is then to be loaded while it is on screen.
-        .task(id: Wanted(list: list, isEnded: isEnded(list))) {
+        // Also when the session changes: olay is then to be loaded while it is on screen.
+        .task(id: Wanted(list: list, session: list == .feed(.olay) ? account.state : nil)) {
             // With the dot on, what is kept of olay is not what the dot speaks of.
             if reader.lists[list] == nil || (list == .feed(.olay) && account.hasNew) {
                 await load(list)
@@ -109,9 +109,9 @@ struct TopicList: View {
         }
     }
 
-    private struct Wanted: Hashable {
+    private struct Wanted: Equatable {
         let list: Listing
-        let isEnded: Bool
+        let session: Account.State?
     }
 
     private func place(_ proxy: ScrollViewProxy) {
