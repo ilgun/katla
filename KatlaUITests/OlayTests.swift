@@ -174,6 +174,26 @@ final class OlayUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Başlığı takip et"].waitForExistence(timeout: 10))
     }
 
+    /// Not for main: how often the list stays empty after signing in again.
+    @MainActor
+    func testProbeOrder() {
+        for round in 1...8 {
+            launch(["-account", "ended"])
+            row("formula 1").tap()
+            XCTAssertTrue(app.buttons["ornek yazar"].firstMatch.waitForExistence(timeout: 10))
+            back()
+            olay.tap()
+            XCTAssertTrue(app.staticTexts["Oturumun kapandı"].waitForExistence(timeout: 10))
+            app.buttons["Giriş yap"].tap()
+            XCTAssertTrue(app.staticTexts["sign-in-address"].waitForExistence(timeout: 10), "Not one tap away")
+            fill("ornek okur", "uydurma-sifre-7391", in: app)
+            app.buttons["Bitti"].tap()
+            app.webViews.buttons["Giriş yap"].tap()
+            let isThere = row("sabah vapurunda çay içmek").waitForExistence(timeout: 10)
+            print("back swipe OLAYPROBE round \(round): \(isThere ? "loaded" : "STUCK")")
+        }
+    }
+
     @MainActor
     func testAnEndedSessionIsOnlyOlaysBusiness() {
         launch(["-account", "ended"])

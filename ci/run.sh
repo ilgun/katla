@@ -146,7 +146,9 @@ ui() { # [Class/test], or several with spaces between
   first_launch
   since=$(date '+%Y-%m-%d %H:%M:%S')
   tests "$log" "back swipe|Test Case|Executed" "${only[@]}" || result=$?
-  promise "$log" "$since" || result=1
+  xcrun simctl spawn "$HINGE_DEVICE" log show --start "$since" --style compact \
+    --predicate 'process == "Katla" AND eventMessage CONTAINS "OLAYPROBE"' > "$out/order.txt" || true
+  echo "The order in the app:"; sed -E 's/^[0-9-]+ //' "$out/order.txt" | cut -c1-120
   # The pictures the tests took, such as the list after going back.
   xcrun xcresulttool export attachments --path "$out/$log.xcresult" --output-path "$out/tests${log#ui}" || true
   angle=$(hinge get)

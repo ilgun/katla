@@ -80,6 +80,7 @@ struct RootView: View {
         }
         // What is kept of olay belongs to the session it came with.
         .onChange(of: account.state) {
+            NSLog("OLAYPROBE forgot, there was \(reader.lists[.feed(.olay)] == nil ? "nothing" : "A LOADED LIST")")
             reader.forget(.feed(.olay))
             if account.state == .signedOut, reader.list == .feed(.olay) { reader.list = .feed(.popular) }
         }

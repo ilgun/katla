@@ -204,6 +204,7 @@ struct TopicList: View {
         do {
             let page = try await library.firstPage(of: list)
             reader.setList(page, in: list)
+            if list == .feed(.olay) { NSLog("OLAYPROBE loaded") }
             if list == .feed(.olay) { account.saw(page.topics) }
             if page.topics.isEmpty, list.feed != nil, list != .feed(.olay) { failures[list] = String(localized: "Burada henüz başlık yok.") }
             if library.opensFirstTopic, reader.currentTopic == nil { reader.selection = page.topics.first?.path }
